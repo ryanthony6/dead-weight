@@ -1,8 +1,8 @@
 # Dead Weight
 
-<a href="media/trailer.mp4"><img src="media/trailer.gif" width="100%" alt="Gameplay: throwing the anchor, the Drop, the whale and the bosses"></a>
+<a href="https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@6ce890f/media/trailer.mp4"><img src="media/trailer.gif" width="100%" alt="Gameplay: throwing the anchor, the Drop, the whale and the bosses"></a>
 
-*Click for the [full 30-second trailer with sound](media/trailer.mp4).*
+*Click to watch the [full 30-second trailer with sound](https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@6ce890f/media/trailer.mp4).*
 
 Your ship went down and the crew won't stay down. You are the last diver aboard, and the only weapon left is the anchor.
 
