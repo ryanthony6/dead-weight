@@ -1,0 +1,83 @@
+# Dead Weight
+
+[![Gameplay: throwing the anchor, the Drop, the whale and the bosses](media/trailer.gif)](media/trailer.mp4)
+
+*Click for the [full 30-second trailer with sound](media/trailer.mp4).*
+
+Your ship went down and the crew won't stay down. You are the last diver aboard, and the only weapon left is the anchor.
+
+Dead Weight is a top-down pixel action roguelite made with Godot. A run goes down through 18 rooms and takes about 15 minutes.
+Something bigger is asleep below that.
+
+## Play
+
+**[Download DeadWeight.exe](../../releases/latest)** (Windows, 64-bit), then double-click it. Nothing to install.
+
+The file isn't signed, so Windows may say it comes from an unknown publisher. Choose **More info**, then **Run anyway**.
+
+On other systems, open the project in [Godot 4.8](https://godotengine.org) and press F5. Only Windows has been tested.
+
+## How it works
+
+You have one anchor and two buttons.
+
+| | Anchor in hand | Anchor out |
+|---|---|---|
+| **Attack** | Throw it | Haul it back through everything on the way |
+| **Move** | Roll | Zip along the chain to it and slam |
+
+So every throw asks: bring the anchor to me, or bring me to the anchor?
+
+Press attack just as it reaches your hand and the next throw is a **Heave**, much harder than usual. Mashing spoils it.
+
+The anchor does more than hit things. Stuck in the floor, it holds you against currents and a rolling deck. It hooks mines and
+powder kegs so you can fling them, trips anyone who runs into the tight chain, and knocks enemies overboard. Land enough good hits and
+you can call a ghost whale up through the floor.
+
+| Keys | Keyboard and mouse | Gamepad |
+|---|---|---|
+| Walk, aim | WASD, mouse | Left stick, right stick |
+| Attack | Left click or J | RT |
+| Roll or zip | Right click, Space or K | LT |
+| Whale | Q or middle click | LB |
+| Buy | E | A |
+| Pause | Esc | Start |
+
+## What's down there
+
+| | |
+|---|---|
+| ![The Wreck](media/shot-wreck.png) **The Wreck.** The deck still rolls and the cannons still fire. | ![The Reef](media/shot-reef.png) **The Reef.** Currents, geysers and coral that bounces the anchor. |
+| ![The Trench](media/shot-trench.png) **The Trench.** Dark, mined, and full of holes. Light the crystals. | ![The Drop](media/shot-drop.png) **The Drop.** Sink between depths. Faster pays better. |
+
+- 9 kinds of enemy and 4 bosses
+- 28 charms that change the throw, the chain, the haul and the slam
+- Goals besides fighting: ring the bells, haul the strongbox, cross the drop
+- 4 anchors and permanent upgrades to buy with brass
+- Keyboard and mouse, keyboard only, or gamepad
+
+The [player's guide](docs/guide.md) covers enemies, charms and bosses. It has spoilers.
+
+## Working on it
+
+Open the folder in Godot 4.8. To export, install the Windows export templates and run:
+
+```
+godot --headless --path . --export-release "Windows" build/DeadWeight.exe
+```
+
+All art, sound, music and lettering is made by the Python scripts in [`tools/`](tools), which need numpy and Pillow. No outside assets are used.
+Run them from inside `tools`:
+
+```
+python make_actors.py
+python make_font.py
+python make_world.py
+python make_extra.py
+python make_sleeper.py
+python make_audio.py
+```
+
+- [docs/architecture.md](docs/architecture.md): how the code fits together, sprite sheets, sounds, and test flags
+- [docs/design.md](docs/design.md): the ideas and rules behind the game
+- [tools/trailer](tools/trailer): how the trailer is recorded and cut

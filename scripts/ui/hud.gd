@@ -1,0 +1,382 @@
+class_name UiHud
+extends Control
+## In-run display. Polls Game.run every frame, so nothing has to tell it about changes.
+
+const AIR := Vector2(12, 12)
+const COIN := Vector2(10, 10)
+const CHARM := Vector2(20, 20)
+const WHALE := Vector2(20, 14)
+const PHASES := {&"sleeper": [0.65, 0.3]}  # by enemy kind; other bosses have no marks on the bar
+const OBJECTIVES := [&"bells", &"salvage", &"crossing"]  # frames 6 to 8 of rewards.png
+
+var ui: UI
+var boss: Node
+var _boss_name := ""
+var _boss_lag := 1.0
+var _boss_in := 0.0
+var _boss_marks: Array[float] = []  # shares of health where a phase ends
+
+var _goal := ""
+var _goal_part := -1.0
+var _goal_in := 0.0  # 0 hidden, 1 shown
+var _goal_on := false
+var _breach := 0.0  # the meter as drawn, chasing the real one
+var _was_breach := 0.0
+var _curse := &""
+
+var _hp := 0
+var _shield := 0
+var _pearls := 0
+var _brass := 0
+var _charms := {}
+var _pops := {}  # what popped -> time left
+var _hurt := 0.0
+var _t := 0.0
+var _edge: ColorRect
+
+
+func _ready() -> void:
+	UiKit.full_rect(self)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_edge = ColorRect.new()
+	_edge.mouse_filter = MOUSE_FILTER_IGNORE
+	_edge.show_behind_parent = true
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://scripts/ui/edge.gdshader")
+	_edge.material = m
+	UiKit.full_rect(_edge)
+	add_child(_edge)
+
+
+## Forget old values so a new run doesn't start with everything popping.
+func snap() -> void:
+	var run: Game.Run = Game.run
+	_pops.clear()
+	_hurt = 0.0
+	if run:
+		_hp = run.hp
+		_shield = run.shield
+		_pearls = run.pearls
+		_brass = run.brass
+		_charms = run.charms.duplicate()
+		_breach = run.breach
+		_curse = run.curse
+
+
+func set_boss(b: Node) -> void:
+	boss = b
+	_boss_in = 0.0
+	_boss_lag = 1.0
+	if b:
+		var n := String(b.title)
+		_boss_name = n.left(1).to_upper() + n.substr(1)
+		_boss_marks.assign(PHASES.get(b.get("kind"), []))
+
+
+## The last text stays up while it slides away, so a finished objective doesn't just blink out.
+func set_objective(text: String, part: float) -> void:
+	if text:
+		if text != _goal and _goal_in > 0.0:
+			_pops["goal"] = 0.25
+		_goal = text
+		_goal_part = part
+	_goal_on = not text.is_empty()
+
+
+func bottom() -> float:
+	return 57.0 if _goal_in > 0.0 else 36.0
+
+
+static func rooms_left(n: int) -> String:
+	return "last room" if n <= 1 else "%d rooms left" % n
+
+
+func low_air() -> bool:
+	return Game.run != null and Game.run.hp == 1 and visible
+
+
+func _process(dt: float) -> void:
+	var run: Game.Run = Game.run
+	if not visible or run == null:
+		return
+	var frozen := get_tree().paused
+	_t += dt
+	for k: Variant in _pops.keys():
+		_pops[k] -= dt
+		if _pops[k] <= 0.0:
+			_pops.erase(k)
+	_watch(run)
+	_hurt = maxf(_hurt - dt * 2.5, 0.0)
+	_goal_in = move_toward(_goal_in, 1.0 if _goal_on else 0.0, dt * 5.0)
+	_breach = move_toward(_breach, run.breach, dt * (0.6 if run.breach > _breach else 2.5))
+	var danger := 0.0
+	if low_air() and not frozen:
+		danger = 0.25 + 0.3 * maxf(sin(_t * 4.5), 0.0)
+	_edge.visible = danger > 0.0 or _hurt > 0.0
+	_edge.material.set_shader_parameter("amount", maxf(danger, _hurt * 0.65))
+	_edge.material.set_shader_parameter("size", size)
+	if is_instance_valid(boss):
+		_boss_in = minf(_boss_in + dt * 2.0, 1.0)
+		_boss_lag = maxf(move_toward(_boss_lag, _boss_part(), dt * 0.35), _boss_part())
+	else:
+		boss = null
+	queue_redraw()
+
+
+func _watch(run: Game.Run) -> void:
+	if run.hp < _hp:
+		_hurt = 1.0
+		for i in range(run.hp, _hp):
+			_pops["air%d" % i] = 0.35
+	elif run.hp > _hp:
+		for i in range(_hp, run.hp):
+			_pops["air%d" % i] = 0.2
+	if run.shield < _shield:
+		_pops["shield"] = 0.35
+	if run.pearls != _pearls:
+		_pops["pearls"] = 0.12
+	if run.brass != _brass:
+		_pops["brass"] = 0.12
+	for id: StringName in run.charms:
+		if run.charms[id] != _charms.get(id, 0):
+			_pops["charm%s" % id] = 0.6
+			_charms[id] = run.charms[id]
+	if run.curse != _curse:
+		_curse = run.curse
+		_pops["curse"] = 0.6
+	if run.breach >= 1.0 and _was_breach < 1.0:
+		_pops["whale"] = 0.6
+	_was_breach = run.breach
+	_hp = run.hp
+	_shield = run.shield
+	_pearls = run.pearls
+	_brass = run.brass
+
+
+func _boss_part() -> float:
+	return clampf(boss.hp / maxf(boss.max_hp, 1.0), 0.0, 1.0) if is_instance_valid(boss) else 0.0
+
+
+func _draw() -> void:
+	var run: Game.Run = Game.run
+	if run == null:
+		return
+	var jolt := Vector2(roundf(sin(_hurt * 40.0) * 3.0 * _hurt), 0)
+	# dark backing, because the north wall behind this is busy
+	var bubbles := run.max_hp + run.shield
+	var low := UiKit.text_width("Low air") + 6.0 if run.hp == 1 else 0.0
+	_backing(Rect2(3, 3, minf(bubbles, 10) * 13 + 5 + low, 18 + (13 if bubbles > 10 else 0)))
+	_draw_air(run, Vector2(6, 6) + jolt)
+	_draw_purse(run)
+	_draw_place(run)
+	_draw_charms(run)
+	_draw_whale(run)
+	_draw_streak(run)
+	if _goal_in > 0.0:
+		_draw_objective(run)
+	if boss:
+		_draw_boss()
+
+
+func _backing(r: Rect2) -> void:
+	draw_rect(r, Color(UiKit.INK, 0.6))
+
+
+func _draw_air(run: Game.Run, at: Vector2) -> void:
+	var per_row := 10
+	for i in run.max_hp + run.shield:
+		var p := at + Vector2(i % per_row * 13, i / per_row * 13)
+		var frame := 2 if i >= run.max_hp else (0 if i < run.hp else 1)
+		var pop: float = _pops.get("air%d" % i, 0.0)
+		if frame == 0 and (pop > 0.0 or (run.hp == 1 and sin(_t * 9.0) > 0.0)):
+			p.y -= 2
+		UiKit.draw_icon(self, "hud_air", frame, AIR, p)
+		if frame == 1 and pop > 0.0:
+			_burst(p + AIR / 2.0, 1.0 - pop / 0.35, UiKit.FOAM)
+	if _pops.has("shield"):
+		_burst(at + Vector2((run.max_hp + run.shield) * 13 + 6, 6), 1.0 - _pops.shield / 0.35, UiKit.GOLD)
+	if run.hp == 1 and sin(_t * 9.0) > -0.3:
+		UiKit.text(self, at + Vector2((run.max_hp + run.shield) * 13 + 5, 1), "Low air", UiKit.CORAL)
+
+
+## A bubble bursting: eight dots flying outward.
+func _burst(center: Vector2, t: float, color: Color, from := 4.0) -> void:
+	for k in 8:
+		var p := center + Vector2.from_angle(k * TAU / 8.0) * (from + t * from * 2.2)
+		var s := 2.0 if t < 0.5 else 1.0
+		draw_rect(Rect2(p.round(), Vector2(s, s)), Color(color, 1.0 - t * 0.6))
+
+
+func _draw_purse(run: Game.Run) -> void:
+	var y := 23 + (13 if run.max_hp + run.shield > 10 else 0)
+	var wide := UiKit.text_width(str(maxi(run.pearls, run.brass)))
+	_backing(Rect2(3, y - 2, wide + 22, 26 if run.brass > 0 else 14))
+	for entry: Array in [["pearl", "pearls", run.pearls], ["brass", "brass", run.brass]]:
+		if entry[0] == "brass" and entry[2] == 0:
+			continue
+		var up := -2 if _pops.has(entry[1]) else 0
+		UiKit.draw_icon(self, entry[0], 0, COIN, Vector2(7, y + up))
+		UiKit.text(self, Vector2(20, y + up), str(entry[2]), UiKit.GOLD if up else UiKit.CREAM)
+		y += 12
+	if run.curse:
+		_draw_curse(run, y + 3)
+
+
+func _draw_curse(run: Game.Run, y: float) -> void:
+	var s := rooms_left(run.curse_rooms)
+	var up := roundf(absf(sin(_pops.get("curse", 0.0) * 10.0)) * 4.0)
+	var plate := Rect2(3, y - 1, UiKit.text_width(s) + 23, 14)
+	_backing(plate)
+	draw_rect(Rect2(plate.position, Vector2(1, plate.size.y)), UiKit.CORAL)
+	UiKit.draw_icon(self, "curses", UiKit.CURSES.keys().find(run.curse), Vector2(12, 12), Vector2(6, y - up))
+	UiKit.text(self, Vector2(21, y + 1 - up), s, UiKit.CORAL)
+
+
+func _draw_place(run: Game.Run) -> void:
+	var right := size.x - 7.0
+	var wide := maxf(UiKit.text_width(UiKit.depth_name(run.depth)), 62.0)
+	_backing(Rect2(right - wide - 4, 3, wide + 8, 27))
+	UiKit.text(self, Vector2(right, 5), UiKit.depth_name(run.depth), UiKit.CREAM, 10, UiKit.RIGHT)
+	var here := UiKit.room_in(run.depth, run.room)
+	var last := UiKit.rooms_in(run.depth) - 1
+	var x := right - last * 10.0 - 8.0
+	for i in last + 1:
+		var c := Vector2(x + i * 10.0 + 3.0, 23)
+		var tint := UiKit.GOLD if i < here else (UiKit.CREAM if i == here else UiKit.STEEL)
+		if i == last:  # the boss is a red diamond
+			tint = UiKit.CORAL if i >= here else UiKit.GOLD
+			for d in range(-4, 5):
+				var h := 4 - absi(d)
+				draw_rect(Rect2(c.x + d, c.y - h - 1, 1, h * 2 + 3), UiKit.INK)
+			for d in range(-3, 4):
+				var h := 3 - absi(d)
+				draw_rect(Rect2(c.x + d, c.y - h, 1, h * 2 + 1), tint)
+		else:
+			var r := 3.0 if i == here else 2.0
+			draw_rect(Rect2(c - Vector2(r, r) - Vector2.ONE, Vector2(r, r) * 2 + Vector2.ONE * 3), UiKit.INK)
+			draw_rect(Rect2(c - Vector2(r, r), Vector2(r, r) * 2 + Vector2.ONE), tint)
+			if i > here:
+				draw_rect(Rect2(c - Vector2(r - 1, r - 1), Vector2(r - 1, r - 1) * 2 + Vector2.ONE), UiKit.DEEP)
+
+
+## In a boss room the bar has the bottom centre, so the charms keep to the left of it.
+func _charms_per_row() -> int:
+	return maxi(int(((_boss_bar().position.x if boss else size.x - 95.0) - 7.0) / 22.0), 1)
+
+
+## Lowest line tips may reach down to: above the charm rows and the boss's name.
+func floor_line() -> float:
+	var rows := ceili(Game.run.charms.size() / float(_charms_per_row())) if Game.run else 0
+	return size.y - 38.0 - maxi(rows - 1, 0) * 22.0
+
+
+func _draw_charms(run: Game.Run) -> void:
+	var per_row := _charms_per_row()
+	var i := 0
+	for id: StringName in run.charms:
+		var p := Vector2(5 + i % per_row * 22, size.y - 25 - i / per_row * 22)
+		var pop: float = _pops.get("charm%s" % id, 0.0)
+		if pop > 0.0:
+			p.y -= roundf(absf(sin(pop * 10.0)) * 6.0)
+		var tone := Color(1, 1, 1, 0.4) if boss and i >= per_row and pop <= 0.0 else Color.WHITE  # don't hide the floor
+		UiKit.draw_icon(self, "charms", Charms.index(id), CHARM, p, 1.0, tone)
+		if run.charms[id] > 1:
+			UiKit.text(self, p + Vector2(22, 11), str(run.charms[id]), Color(UiKit.CREAM, tone.a), 10, UiKit.RIGHT)
+		i += 1
+
+
+## The whale meter: an outline that fills from the tail. Full, it bobs, glows and names its key.
+func _draw_whale(run: Game.Run) -> void:
+	var big := WHALE * 2.0
+	var at := Vector2(size.x - big.x - 6.0, size.y - big.y - 5.0)
+	var ready := run.breach >= 1.0
+	var wave := sin(_t * 5.0)
+	if ready:
+		at.y -= roundf(1.0 + wave * 2.0)
+		for r: float in [24.0, 18.0]:
+			draw_circle(at + big / 2.0, r + wave, Color(UiKit.FOAM, 0.1))
+	UiKit.draw_icon(self, "whale_icon", 0, WHALE, at, 2.0)
+	var fill := ceilf(WHALE.x * _breach)
+	if fill > 0.0:
+		var tint := Color.WHITE if ready else Color(0.72, 0.86, 0.92)
+		draw_texture_rect_region(UiKit.tex("whale_icon"), Rect2(at, Vector2(fill, WHALE.y) * 2.0),
+			Rect2(WHALE.x, 0, fill, WHALE.y), tint)
+	if _pops.has("whale"):
+		_burst(at + big / 2.0, 1.0 - _pops.whale / 0.6, UiKit.FOAM, 14.0)
+	if ready:
+		var key: String = UiNotices.KEYS[ui.device].special
+		var w := UiKit.text_width(key) + 7.0
+		var cap := Rect2(at.x - w - 3.0, size.y - 22.0, w, 14)
+		draw_rect(cap.grow(1), UiKit.INK)
+		draw_rect(cap, UiKit.NAVY if wave < 0.4 else UiKit.BLUE)
+		draw_rect(Rect2(cap.position + Vector2(0, 13), Vector2(w, 1)), UiKit.GOLD)
+		UiKit.text(self, cap.position + Vector2(4, 2), key, UiKit.GOLD, 10, UiKit.LEFT, false)
+
+
+func _draw_objective(run: Game.Run) -> void:
+	var right := size.x - 7.0 + roundf((1.0 - _goal_in) * 40.0)
+	var a := _goal_in
+	var up := 2.0 if _pops.has("goal") else 0.0
+	var w := UiKit.text_width(_goal)
+	var icon := OBJECTIVES.find(run.objective)
+	var plate := Rect2(right - w - 5, 32, w + 9, 21 if _goal_part >= 0.0 else 15)
+	if icon >= 0:
+		plate = plate.grow_individual(17, 0, 0, 0)
+	draw_rect(plate, Color(UiKit.INK, 0.7 * a))
+	draw_rect(Rect2(plate.end.x - 1, plate.position.y, 1, plate.size.y), Color(UiKit.GOLD, a))
+	if icon >= 0:
+		UiKit.draw_icon(self, "rewards", 6 + icon, Vector2(16, 16), plate.position + Vector2(1, 0), 1.0, Color(1, 1, 1, a))
+	UiKit.text(self, Vector2(right, 34 - up), _goal, Color(UiKit.GOLD if up else UiKit.CREAM, a), 10, UiKit.RIGHT)
+	if _goal_part < 0.0:
+		return
+	var hurry := _goal_part < 0.35
+	var bar := Rect2(right - w, 47, w, 3)
+	draw_rect(bar.grow(1), Color(UiKit.INK, a))
+	var tint := UiKit.GOLD if not hurry else (UiKit.CORAL if sin(_t * 14.0) > 0.0 else UiKit.CREAM)
+	draw_rect(Rect2(bar.position, Vector2(roundf(w * clampf(_goal_part, 0.0, 1.0)), 3)), Color(tint, a))
+
+
+func _draw_streak(run: Game.Run) -> void:
+	if run.streak <= 0:
+		return
+	# sits above the whale, which keeps the corner
+	var at := Vector2(size.x - 7.0, size.y - 62.0)
+	UiKit.text(self, at, "Heave x%d" % run.streak, UiKit.GOLD, 10, UiKit.RIGHT)
+	for i in 5:
+		var r := Rect2(at.x - 44 + i * 9, at.y + 14, 7, 4)
+		draw_rect(r.grow(1), UiKit.INK)
+		draw_rect(r, UiKit.GOLD if i < run.streak else UiKit.NAVY)
+
+
+## Bottom centre: at the top it would sit on the boss itself.
+func _boss_bar() -> Rect2:
+	var w := clampf(size.x - 296.0, 170.0, 280.0)
+	return Rect2(roundf((size.x - w) / 2.0), size.y - 14.0, w, 6)
+
+
+func _draw_boss() -> void:
+	var bar := _boss_bar()
+	var pips := _boss_marks.size() + 1 if _boss_marks else 0
+	var wide := UiKit.text_width(_boss_name) + 12.0 + pips * 10.0
+	var plate := Rect2(roundf((size.x - wide) / 2.0), bar.position.y - 16.0, wide, 13)
+	_backing(plate)
+	UiKit.text(self, plate.position + Vector2(6, 2), _boss_name, UiKit.CREAM)
+	draw_rect(bar.grow(2), UiKit.INK)
+	draw_rect(bar.grow(1), UiKit.SAND)
+	draw_rect(bar, UiKit.DEEP)
+	var full := bar.size.x * ease(_boss_in, 0.4)
+	draw_rect(Rect2(bar.position, Vector2(roundf(full * _boss_lag), 6)), UiKit.CREAM)
+	var part := _boss_part()
+	var now := roundf(full * part)
+	draw_rect(Rect2(bar.position, Vector2(now, 6)), UiKit.RED)
+	draw_rect(Rect2(bar.position, Vector2(now, 2)), UiKit.CORAL)
+	for m in _boss_marks:  # where the next phase begins
+		var x := bar.position.x + roundf(bar.size.x * m)
+		draw_rect(Rect2(x - 2, bar.position.y - 3, 4, 12), UiKit.INK)
+		draw_rect(Rect2(x - 1, bar.position.y - 2, 2, 10), UiKit.GOLD if part > m else UiKit.STEEL)
+	for i in pips:  # one seal per phase, broken from the left as they pass
+		var broken := i < _boss_marks.size() and part <= _boss_marks[i]
+		var c := plate.position + Vector2(wide - pips * 10.0 + i * 10.0, 6)
+		for d in range(-3, 4):
+			var h := 3 - absi(d)
+			draw_rect(Rect2(c.x + d, c.y - h, 1, h * 2 + 1), UiKit.STEEL if broken else UiKit.LIME)

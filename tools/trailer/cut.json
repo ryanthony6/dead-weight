@@ -1,0 +1,50 @@
+{
+  "about": "The edit, in frames at 60 a second. The boss track runs at 48 frames a bar, so cuts sit on multiples of 48 from its first beat (frame 288). in = first frame used of the take, text = [words, first frame, last frame, size, y] counted inside the shot.",
+  "shots": [
+    {"take": "title_1", "in": 2, "len": 144},
+    {"take": "wreck_1", "in": 72, "len": 336, "text": [["The crew won't stay down.", 44, 134, 20, 214], ["One anchor.", 146, 238, 30, 206], ["Two buttons.", 242, 332, 30, 206]]},
+    {"take": "cannon_1", "in": 101, "len": 96},
+    {"take": "overboard_1", "in": 74, "len": 96},
+    {"take": "deck_1", "in": 408, "len": 144},
+    {"take": "geyser_1", "in": 106, "len": 96},
+    {"take": "dark_1", "in": 86, "len": 144},
+    {"take": "drop_1", "in": 716, "len": 144, "text": [["Go deeper.", 10, 100, 30, 206]]},
+    {"take": "whale_1", "in": 103, "len": 96},
+    {"take": "bosun_3", "in": 667, "len": 48},
+    {"take": "clam_1", "in": 613, "len": 48},
+    {"take": "undertow_2", "in": 1002, "len": 48},
+    {"take": "sleeper_1", "in": 112, "len": 96, "sound": 0.8},
+    {"take": "sleeper_1", "in": 492, "len": 120, "sound": 0.8},
+    {"take": "card_1", "in": 2, "len": 144, "sound": 0.8, "text": [["Free on GitHub, for Windows", 48, 144, 20, 142]]}
+  ],
+  "music": [
+    {"file": "title", "from": 0.0, "at": 0, "len": 288, "gain": 1.6, "fade": 0.12},
+    {"file": "boss", "from": 0.0, "at": 288, "len": 1152, "gain": 1.7, "fade": 0.05},
+    {"file": "sleeper", "from": 0.0, "at": 1656, "len": 144, "gain": 1.5, "fade": 0.7}
+  ],
+  "sound": 0.6,
+  "gif": [
+    {"take": "wreck_1", "in": 206, "len": 96},
+    {"take": "cannon_1", "in": 112, "len": 60},
+    {"take": "overboard_1", "in": 78, "len": 60},
+    {"take": "deck_1", "in": 460, "len": 88},
+    {"take": "dark_1", "in": 92, "len": 72},
+    {"take": "drop_1", "in": 740, "len": 84},
+    {"take": "whale_1", "in": 106, "len": 92},
+    {"take": "bosun_3", "in": 669, "len": 36},
+    {"take": "clam_1", "in": 613, "len": 36},
+    {"take": "undertow_2", "in": 1002, "len": 44},
+    {"take": "sleeper_1", "in": 520, "len": 88}
+  ],
+  "gif_colors": 128,
+  "stills": [
+    ["cover", "card_1", 200],
+    ["shot-wreck", "deck_1", 398],
+    ["shot-reef", "clam_1", 1117],
+    ["shot-trench", "dark_1", 176],
+    ["shot-drop", "drop_1", 745],
+    ["shot-whale", "whale_1", 138],
+    ["shot-undertow", "undertow_2", 1020],
+    ["shot-sleeper", "sleeper_1", 610]
+  ]
+}

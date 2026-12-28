@@ -1,0 +1,62 @@
+class_name Charms
+## Every charm in the game. The order here is the frame order in charms.png.
+
+enum { COMMON, RARE, EPIC }
+
+const LIST := {
+	&"fluke": {name = "Heavy Fluke", text = "Anchor hits deal 25% more damage.", tier = COMMON, max = 4},
+	&"chain": {name = "Long Chain", text = "Throw 25% further.", tier = COMMON, max = 2},
+	&"grease": {name = "Whale Grease", text = "Haul 30% faster and 20% harder.", tier = COMMON, max = 3},
+	&"boots": {name = "Cork Boots", text = "Move 12% faster. Roll again sooner.", tier = COMMON, max = 2},
+	&"lung": {name = "Spare Lung", text = "One more air, filled right away.", tier = COMMON, max = 3},
+	&"barbs": {name = "Barbed Chain", text = "The chain cuts enemies that touch it.", tier = RARE, max = 3},
+	&"skip": {name = "Skipping Stone", text = "Throws bounce off walls one more time.", tier = RARE, max = 2},
+	&"twin": {name = "Twin Flukes", text = "Throws send out two ghost anchors.", tier = EPIC, max = 2},
+	&"elmo": {name = "St. Elmo's Fire", text = "Hits arc lightning to 2 nearby enemies.", tier = EPIC, max = 3},
+	&"undertow": {name = "Riptide", text = "Hauling drags enemies along with the anchor.", tier = RARE, max = 1},
+	&"cold": {name = "Black Ice", text = "Hits chill enemies and slow them by 40%.", tier = COMMON, max = 2},
+	&"powder": {name = "Powder Slam", text = "Slams are 40% wider and set enemies alight.", tier = RARE, max = 3},
+	&"depth": {name = "Depth Charge", text = "Zipping leaves a bomb where you stood.", tier = RARE, max = 2},
+	&"whirl": {name = "Whirlpool", text = "At rest, the anchor pulls enemies in.", tier = RARE, max = 2},
+	&"bell": {name = "Diving Bell", text = "Start each room with a shield for one hit.", tier = RARE, max = 2},
+	&"leech": {name = "Leech Tooth", text = "Every 14 kills give back 1 air.", tier = RARE, max = 2},
+	&"rhythm": {name = "Shanty Rhythm", text = "The Heave window lasts 50% longer.", tier = COMMON, max = 2},
+	&"chorus": {name = "Chorus", text = "Your Heave streak counts double.", tier = RARE, max = 1},
+	&"crusher": {name = "Hull Breaker", text = "Wall smacks deal triple damage.", tier = COMMON, max = 2},
+	&"last": {name = "Last Breath", text = "At 1 air, deal 60% more damage.", tier = RARE, max = 1},
+	&"magpie": {name = "Magpie", text = "40% more pearls, and they fly to you.", tier = COMMON, max = 2},
+	&"cheap": {name = "Cheap Shot", text = "The first hit on a fresh enemy deals 75% more.", tier = COMMON, max = 2},
+	&"echo": {name = "Echo", text = "Slams strike a second time.", tier = EPIC, max = 2},
+	&"ballast": {name = "Ballast", text = "Deal 40% more damage, but move 12% slower.", tier = RARE, max = 1},
+	&"horn": {name = "Whaler's Horn", text = "The whale meter fills 40% faster.", tier = COMMON, max = 2},
+	&"tripwire": {name = "Tripwire", text = "Tripped enemies stay down longer and take damage.", tier = RARE, max = 2},
+	&"gaff": {name = "Gaff Hook", text = "Things you fling hit twice as hard.", tier = RARE, max = 2},
+	&"pirate": {name = "Walk the Plank", text = "Overboard enemies pay triple and fill the whale meter.", tier = COMMON, max = 1},
+}
+
+const TIER_NAMES := ["Common", "Rare", "Epic"]
+
+
+static func index(id: StringName) -> int:
+	return LIST.keys().find(id)
+
+
+## Picks `count` different charms the run can still take. `luck` 0..1 shifts the odds toward rarer ones.
+static func roll(owned: Dictionary, count: int, luck := 0.0) -> Array[StringName]:
+	var pool := {}
+	for id: StringName in LIST:
+		if owned.get(id, 0) < LIST[id].max:
+			pool[id] = [10.0, 5.0 + 6.0 * luck, 1.6 + 5.0 * luck][LIST[id].tier]
+	var out: Array[StringName] = []
+	while out.size() < count and not pool.is_empty():
+		var total := 0.0
+		for w: float in pool.values():
+			total += w
+		var r := randf() * total
+		for id: StringName in pool:
+			r -= pool[id]
+			if r <= 0.0:
+				out.append(id)
+				pool.erase(id)
+				break
+	return out

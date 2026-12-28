@@ -1,0 +1,17 @@
+[remap]
+
+importer="font_data_bmfont"
+type="FontFile"
+uid="uid://dgbtdo3103ra5"
+path="res://.godot/imported/dw.fnt-1736f1d3d1383cbbe88680d920dda4f1.fontdata"
+
+[deps]
+
+source_file="res://assets/fonts/dw.fnt"
+dest_files=["res://.godot/imported/dw.fnt-1736f1d3d1383cbbe88680d920dda4f1.fontdata"]
+
+[params]
+
+fallbacks=[]
+compress=true
+scaling_mode=1
