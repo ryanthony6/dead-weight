@@ -81,3 +81,10 @@ python make_audio.py
 - [docs/architecture.md](docs/architecture.md): how the code fits together, sprite sheets, sounds, and test flags
 - [docs/design.md](docs/design.md): the ideas and rules behind the game
 - [tools/trailer](tools/trailer): how the trailer is recorded and cut
+
+## Licence
+
+[MIT](LICENSE), for the code and for the art, sound, music and lettering. Use, change or sell any of it, as long as you keep the copyright notice.
+
+`DeadWeight.exe` contains the Godot Engine, which has its own [MIT licence](https://godotengine.org/license):
+Copyright (c) 2014-present Godot Engine contributors, Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur.
