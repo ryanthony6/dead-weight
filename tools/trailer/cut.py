@@ -135,8 +135,8 @@ def pipe(args, shots, step=1):
 def mp4():
     out = os.path.join(MEDIA, "trailer.mp4")
     sound = soundtrack()
-    pipe(["-i", sound, "-map", "0:v", "-map", "1:a", "-vf", "scale=1920:1080:flags=neighbor,format=yuv420p",
-          "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-maxrate", "14M", "-bufsize", "20M", "-af", level(sound),
+    pipe(["-i", sound, "-map", "0:v", "-map", "1:a", "-vf", "scale=1440:810:flags=neighbor,format=yuv420p",
+          "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "27", "-maxrate", "2500k", "-bufsize", "5M", "-af", level(sound),
           "-ar", str(RATE), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], CUT["shots"])
     print("trailer.mp4 %.1f MB" % (os.path.getsize(out) / 1e6))
 

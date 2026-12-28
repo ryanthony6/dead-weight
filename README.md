@@ -1,6 +1,6 @@
 # Dead Weight
 
-[![Gameplay: throwing the anchor, the Drop, the whale and the bosses](media/trailer.gif)](media/trailer.mp4)
+<a href="media/trailer.mp4"><img src="media/trailer.gif" width="100%" alt="Gameplay: throwing the anchor, the Drop, the whale and the bosses"></a>
 
 *Click for the [full 30-second trailer with sound](media/trailer.mp4).*
 
