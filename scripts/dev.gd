@@ -399,7 +399,7 @@ class Bot:
 					p.want_dodge = 0.05
 					return true
 		var gap := here.distance_to(at)
-		var reach: float = Anchor.REACH * Game.ANCHORS[Game.run.anchor].range * (1.0 + 0.25 * Game.run.stacks(&"chain"))
+		var reach: float = Anchor.REACH * Game.ANCHORS[Game.run.anchor].range * (1.0 + 0.2 * Game.run.stacks(&"chain"))
 		if Breach.can(Game.run) and not b.gone and here.distance_to(b.global_position) < 150.0 and not tip.get("wait", false):
 			p.aim = here.direction_to(b.global_position)
 			p.want_special = 0.05

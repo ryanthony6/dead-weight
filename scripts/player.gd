@@ -211,7 +211,7 @@ static func slide(body: CharacterBody2D, motion: Vector2) -> void:
 
 func top_speed() -> float:
 	var s := SPEED if anchor.state == Anchor.HELD else FREE_SPEED
-	return s * (1.0 + 0.12 * Game.run.stacks(&"boots")) * (0.88 if Game.run.stacks(&"ballast") else 1.0) \
+	return s * (1.0 + 0.1 * Game.run.stacks(&"boots")) * (0.88 if Game.run.stacks(&"ballast") else 1.0) \
 			* (0.85 if Game.run.weakness == &"leaden" else 1.0) * (1.0 - 0.13 * mini(burden, 3))
 
 
@@ -314,7 +314,7 @@ func on_catch(clean: bool) -> void:
 
 
 func _heave_window() -> float:
-	return HEAVE_WINDOW * (1.0 + 0.5 * Game.run.stacks(&"rhythm")) * (0.65 if Game.run.weakness == &"brittle" else 1.0)
+	return HEAVE_WINDOW * (1.0 + 0.35 * Game.run.stacks(&"rhythm")) * (0.65 if Game.run.weakness == &"brittle" else 1.0)
 
 
 func heave_left() -> float:
@@ -338,11 +338,11 @@ func dodge_ready() -> float:
 
 
 func roll_gap() -> float:
-	return ROLL_WAIT * (1.0 - 0.25 * Game.run.stacks(&"boots")) * (1.6 if Game.run.weakness == &"dazzled" else 1.0)
+	return ROLL_WAIT * (1.0 - 0.2 * Game.run.stacks(&"boots")) * (1.6 if Game.run.weakness == &"dazzled" else 1.0)
 
 
 func zip_gap() -> float:
-	return ZIP_WAIT * (1.0 - 0.15 * Game.run.stacks(&"boots")) * (1.6 if Game.run.weakness == &"waterlogged" else 1.0)
+	return ZIP_WAIT * (1.0 - 0.12 * Game.run.stacks(&"boots")) * (1.6 if Game.run.weakness == &"waterlogged" else 1.0)
 
 
 # --------------------------------------------------------------- roll and zip
@@ -465,7 +465,7 @@ func _zip(dt: float) -> void:
 ## `reach` widens it; echoes need that to catch what the first slam threw back.
 func slam(pos: Vector2, power := 1.0, reach := 1.0) -> void:
 	var powder: int = Game.run.stacks(&"powder")
-	var r: float = SLAM_RADIUS * (1.0 + 0.4 * powder) * sqrt(Game.ANCHORS[Game.run.anchor].radius) * reach
+	var r: float = SLAM_RADIUS * (1.0 + 0.2 * powder) * sqrt(Game.ANCHORS[Game.run.anchor].radius) * reach
 	Sfx.play(&"slam")
 	world.shake(2.5 * power)
 	world.ambience.disturb(pos, r * 2.2, power)
@@ -529,10 +529,10 @@ func _fall(dt: float) -> void:
 func damage_scale() -> float:
 	var run := Game.run
 	var m: float = Game.ANCHORS[run.anchor].damage
-	m *= 1.0 + 0.25 * run.stacks(&"fluke") + 0.4 * run.stacks(&"ballast")
-	m *= 1.0 + 0.08 * mini(run.streak, STREAK_CAP) * (2.0 if run.stacks(&"chorus") else 1.0)
+	m *= 1.0 + 0.2 * run.stacks(&"fluke") + 0.3 * run.stacks(&"ballast")
+	m *= 1.0 + 0.08 * mini(run.streak, STREAK_CAP) * (1.6 if run.stacks(&"chorus") else 1.0)
 	if run.hp <= 1 and run.stacks(&"last"):
-		m *= 1.6
+		m *= 1.5
 	return m
 
 
@@ -545,12 +545,12 @@ func strike(e: Enemy, base: float, how: StringName, dir: Vector2, push: float, f
 		run.best_streak = maxi(run.best_streak, run.streak)
 	var dmg := base * damage_scale()
 	if how == &"haul":
-		dmg *= 1.0 + 0.2 * run.stacks(&"grease")
+		dmg *= 1.0 + 0.15 * run.stacks(&"grease")
 	if heave:
 		dmg *= 1.5
 		push *= 1.3
 	if e.fresh:
-		dmg *= 1.0 + 0.75 * run.stacks(&"cheap")
+		dmg *= 1.0 + 0.5 * run.stacks(&"cheap")
 	var hit := Hit.new(how, dmg, dir, push, from, heave)
 	hit.pierce = run.anchor == &"star" and how in [&"throw", &"haul"]
 	if not e.hurt(hit):

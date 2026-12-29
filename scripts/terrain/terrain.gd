@@ -289,7 +289,7 @@ func swallow(e: Enemy) -> void:
 	var plank := Game.run.stacks(&"pirate") > 0
 	if not e.no_drop:
 		e.no_drop = true
-		for p in world.drop(&"pearl", at, (e.pearls + 1) * (3 if plank else 1)):
+		for p in world.drop(&"pearl", at, int((e.pearls + 1) * (1.7 if plank else 1.0) + randf())):
 			p.rush = true
 	world.fx.text(at, "Overboard", Art.MINT, 10, 0.9)
 	world.charge(0.12 if plank else 0.02)

@@ -72,7 +72,7 @@ func throw(direction: Vector2, is_heave: bool) -> void:
 	global_position = player.global_position + dir * 6.0
 	if world.room.wall_at(global_position):
 		global_position = player.global_position
-	_reach = REACH * _spec.range * (1.0 + 0.25 * run.stacks(&"chain")) * (1.25 if heave else 1.0)
+	_reach = REACH * _spec.range * (1.0 + 0.2 * run.stacks(&"chain")) * (1.25 if heave else 1.0)
 	_left = _far_ledge(_reach) if world.room.has_pits else _reach
 	_bounces = _spec.bounces + run.stacks(&"skip")
 	_hit.clear()
@@ -112,7 +112,7 @@ func _heft() -> float:
 
 
 func _grease() -> float:
-	return 1.0 + 0.3 * Game.run.stacks(&"grease")
+	return 1.0 + 0.2 * Game.run.stacks(&"grease")
 
 
 func haul() -> void:

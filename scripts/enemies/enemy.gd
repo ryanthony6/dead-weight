@@ -167,7 +167,7 @@ func tick(dt: float) -> void:
 			return
 	else:
 		velocity = Vector2.ZERO
-	var pace := 1.0 if chill <= 0.0 else 0.6
+	var pace := 1.0 if chill <= 0.0 else 0.7
 	var steps := _mind_the_gap(velocity * pace + jostle, dt)
 	var tow := world.terrain.push_at(global_position, flying) if weight < 50.0 and not gone else Vector2.ZERO
 	_move((steps + knock + drift + tow) * dt)
@@ -229,7 +229,7 @@ func _move(motion: Vector2) -> void:
 func _smack(at: Vector2) -> void:
 	_smacked = true
 	var dmg := 7.0 + knock.length() * 0.02
-	dmg *= 1.0 + 2.0 * Game.run.stacks(&"crusher")
+	dmg *= 1.0 + Game.run.stacks(&"crusher")
 	knock = -knock * 0.25
 	stun = maxf(stun, 0.45)
 	world.fx.burst(at, Art.CREAM, 8, 110.0)
