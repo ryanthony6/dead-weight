@@ -32,6 +32,8 @@ var _idol := UiIdol.new()
 var _boss_card := UiBossCard.new()
 var _depth_card := UiDepthCard.new()
 var _sleeper_card := UiSleeperCard.new()
+var _countess_card := UiCountessCard.new()
+var _lantern_card := UiLanternCard.new()
 var _city_card := UiCityCard.new()
 var _wipe := ColorRect.new()
 
@@ -65,7 +67,7 @@ func _ready() -> void:
 	m.shader = preload("res://scripts/ui/wipe.gdshader")
 	_wipe.material = m
 	add_child(_wipe)
-	for s: UiShow in [_boss_card, _sleeper_card, _depth_card, _city_card]:  # above the wipe, so they can play while it is shut
+	for s: UiShow in [_boss_card, _countess_card, _lantern_card, _sleeper_card, _depth_card, _city_card]:  # above the wipe, so they can play while it is shut
 		s.ui = self
 		add_child(s)
 
@@ -114,19 +116,20 @@ func objective(text: String, progress := -1.0) -> void:
 	_hud.set_objective(text, progress)
 
 
-## The boss's entrance, about 1.8 s, or 3.6 s for the Sleeper (index 3). The tree is paused meanwhile, and attack skips it.
+## The boss's entrance, 3 to 5 s so its weakness can be read. The tree is paused meanwhile, and nothing skips it.
 func boss_card(index: int, boss_name: String, line: String) -> void:
 	if index == 3:
 		_sleeper_card.setup(boss_name, line)
 		await _play(_sleeper_card)
 		return
-	_boss_card.setup(index, boss_name, line)
-	await _play(_boss_card)
+	var card: UiBossCard = {4: _countess_card, 5: _lantern_card}.get(index, _boss_card)
+	card.setup(index, boss_name, line)
+	await _play(card)
 
 
-## Arriving at a new depth, about 2.7 s, or 4.9 s for the Drowned City. Works over a shut wipe and leaves it shut. Attack skips it.
+## Arriving at a new depth, about 2.7 s, or 4.9 s for the Sunless Throne. Works over a shut wipe and leaves it shut. Attack skips it.
 func depth_card(depth: int) -> void:
-	var card := _city_card if depth == UiKit.CITY else _depth_card
+	var card := _city_card if depth == Game.CITY else _depth_card
 	card.setup(depth)
 	await _play(card)
 
@@ -174,11 +177,25 @@ func wipe_in() -> void:
 	await _iris(true)
 
 
+func player() -> Player:
+	return _world.player if _in_run and is_instance_valid(_world) and is_instance_valid(_world.player) else null
+
+
 ## Where the player is drawn, or the middle of the screen when nobody is playing.
 func player_on_screen() -> Vector2:
 	if _in_run and is_instance_valid(_world) and is_instance_valid(_world.player):
 		return _world.player.get_global_transform_with_canvas().origin
 	return _wipe.get_viewport_rect().size / 2.0
+
+
+## True while a screen or a wipe has the player's attention.
+func busy() -> bool:
+	return _wiping or not _stack.is_empty()
+
+
+## Seconds left on a dodge pressed too early, for the shake.
+func denied() -> float:
+	return _hud.denied
 
 
 ## The free band between what the HUD draws at the top and at the bottom of the screen.

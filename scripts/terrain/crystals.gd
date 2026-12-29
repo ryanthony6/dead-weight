@@ -20,7 +20,7 @@ var _age := 0.0
 
 func setup(cells: Array[Vector2i]) -> void:
 	if cells.is_empty():
-		cells = land.open_spots(3 if Game.run.room == 5 else 5, 95.0, true)
+		cells = land.open_spots(3 if Game.run.kind() == &"boss" else 5, 95.0, true)
 	for c in cells:
 		var s := Shard.new()
 		s.pos = world.room.centre(c)

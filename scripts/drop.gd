@@ -2,7 +2,7 @@ class_name Drop
 extends Node2D
 ## The bonus stage between two depths: sink down the shaft, collect pearls, mind the wreckage.
 ## `await play(from_depth)` runs it from the first bubble to standing on the next sea bed.
-## The third one, down to the city, is quieter: less to collect, less to dodge, and something is down there.
+## The last one, down to the city, is quieter: less to collect, less to dodge, and something is down there.
 ## It draws on its own CanvasLayer in screen pixels, so it needs no camera. Shaft space is 480 wide.
 
 signal landed
@@ -114,8 +114,8 @@ var _font: Font
 
 # --------------------------------------------------------------------------- API
 func play(from_depth: int) -> void:
-	_from = clampi(from_depth, 0, 2)
-	_next_theme = ["reef", "trench", "city"][_from]
+	_from = clampi(from_depth, 0, 3)
+	_next_theme = ["reef", "trench", "midnight", "city"][_from]
 	_font = load("res://assets/fonts/dw.fnt")
 	_view = get_viewport_rect().size
 	_build()
@@ -126,12 +126,12 @@ func play(from_depth: int) -> void:
 		_streaks.append(Vector3(randf_range(96, 384), randf() * _view.y, randf_range(0.4, 1.0)))
 	_next = _view.y + 30.0
 	_track()
-	if _from < 2:
+	if _from < 3:
 		Sfx.ambience(&"")
 		Sfx.music(&"drop", 0.4)
 	else:  # no music on the way down to the city
 		Sfx.stop_music(2.0)
-		Sfx.ambience(&"trench")
+		Sfx.ambience(&"midnight")
 	set_physics_process(true)
 	await landed
 
@@ -185,7 +185,7 @@ func _build() -> void:
 		s.flip_h = piece[3]
 		_root.add_child(s)
 		_near.append(s)
-	if _from == 2:
+	if _from == 3:
 		_carved_at = 1650.0
 		var stone := _carve()
 		for piece: Array in [[0.0, 240.0, 0.0, false], [240.0, 240.0, 240.0, false], [0.0, 96.0, -96.0, true], [384.0, 96.0, 480.0, true]]:
@@ -316,12 +316,12 @@ func _cut_star(img: Image, c: Vector2, r: float, turn: float) -> void:
 # ----------------------------------------------------------------- what is in the way
 ## Every stretch leaves a gap you can reach at full speed. `m` mirrors it.
 func _add_stretch() -> void:
-	if _from == 2 and _time > HUSH.x - 3.2 and _time < HUSH.y - 1.0:  # what is added now is met later
+	if _from == 3 and _time > HUSH.x - 3.2 and _time < HUSH.y - 1.0:  # what is added now is met later
 		_next += 90.0
 		return
 	var easy := _time < 5.0
 	var pool := [0, 2, 3] if easy else [1, 2, 3, 4, 5, 6, 7, 8]
-	if _from == 2:
+	if _from == 3:
 		pool = [0, 1, 2, 5, 6]  # no fish, no crates
 		_next += randf_range(110.0, 210.0)
 	pool.erase(_last_part)
@@ -419,7 +419,7 @@ func _school(y: float, mirror: bool, count: int) -> void:
 
 ## `path` maps 0..1 to (u, pixels below y).
 func _pearls(y: float, mirror: bool, path: Callable, count: int) -> void:
-	if _from == 2:
+	if _from == 3:
 		count = ceili(count * 0.6)
 	for i in count:
 		var p: Vector2 = path.call(i / float(maxi(count - 1, 1)))
@@ -491,13 +491,13 @@ func _sink(dt: float) -> void:
 			_fx.burst(at + Vector2(6.0 * way, -3), Art.CREAM, 16, 190.0, {dir = Vector2(way, -0.16), spread = 0.35, life = 0.7, size = 3.0})
 		_fx.burst(at, Color("ad8c63"), 20, 150.0, {dir = Vector2.UP, spread = 2.2, life = 0.7, size = 3.0})
 		_fx.bubbles(at, 14)
-	if _from == 2 and not _crossed and _deep > _carved_at:
+	if _from == 3 and not _crossed and _deep > _carved_at:
 		_crossed = true
 		Sfx.ambience(&"city", 4.0)
 		Sfx.play(&"whisper", 0.0, -6.0)
-	if not _whale_heard and _time > (8.5 if _from < 2 else HUSH.x + 1.0):  # something enormous goes by
+	if not _whale_heard and _time > (8.5 if _from < 3 else HUSH.x + 1.0):  # something enormous goes by
 		_whale_heard = true
-		if _from < 2:
+		if _from < 3:
 			Sfx.play(&"whale_call", 0.0, -15.0, 0.8)
 		else:
 			Sfx.play(&"sleeper_breath", 0.0, -2.0, 0.8)
@@ -653,7 +653,7 @@ func _move_things(dt: float) -> void:
 
 # --------------------------------------------------------------------------- pearls
 func _pay(amount: float) -> void:
-	_part += amount * (1.0 + 0.4 * Game.run.stacks(&"magpie"))
+	_part += amount * World.PEARLS * (1.0 + 0.4 * Game.run.stacks(&"magpie"))
 	var whole := int(_part)
 	_part -= whole
 	gained += whole
@@ -777,29 +777,32 @@ func _track() -> void:
 		_far[i].region_rect.size.y = _view.y + 8.0
 
 	var t := clampf(_time / 25.0, 0.0, 1.0)
-	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05)][_from]
-	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.5, 0.85, 0.72)][_from]
+	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05), Color(0.5, 0.62, 0.8)][_from]
+	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.42, 0.62), Color(0.5, 0.85, 0.72)][_from]
 	var tone := light.lerp(deep, t)
 	for w in _near:
 		w.modulate = tone
 	_far[0].modulate = Color(tone.r * 1.05, tone.g * 1.25, tone.b * 1.2).lerp(tone * 0.8, t)
 	for i in range(1, _far.size()):
 		_far[i].modulate = Color(tone.r * 0.55, tone.g * 0.62, tone.b * 0.7)
-	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0][_from] as float))
+	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0, 99.0][_from] as float))
 	_rays.visible = shine > 0.0
 	_rays.material.set_shader_parameter("size", _view)
 	_rays.material.set_shader_parameter("power", 0.16 * shine)
 	_dark.material.set_shader_parameter("lamp", Vector2(side + _x, _deep - _scroll + 22.0))
 	_dark.material.set_shader_parameter("reach", 175.0 - 45.0 * t)
-	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.72][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
+	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.76, 0.72][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
 	for n: CanvasItem in [_distance, _marks, _stuff, _line, _ground, _glow, _score]:
 		n.queue_redraw()
 
 
 ## A long way behind the shaft: something swims past.
 func _draw_distance() -> void:
-	if _from == 2:
+	if _from == 3:
 		_draw_it()
+		return
+	if _from == 2:
+		_draw_light()
 		return
 	var k := (_time - 8.0) / 9.0
 	if k <= 0.0 or k >= 1.0:
@@ -808,6 +811,19 @@ func _draw_distance() -> void:
 	var at := Vector2(lerpf(330.0, 60.0, k), 150.0 - 40.0 * k + sin(_time * 0.8) * 5.0).round()
 	var a := sin(k * PI) * 0.34
 	_distance.draw_texture_rect_region(t, Rect2(at, Vector2(-160, 66)), Rect2(480, 0, 160, 66), Color(0.35, 0.6, 0.75, a))
+
+
+## A small warm light keeps level for a while. Then you see what holds it.
+func _draw_light() -> void:
+	var k := (_time - 8.0) / 9.0
+	if k <= 0.0 or k >= 1.0:
+		return
+	var at := Vector2(lerpf(110.0, 330.0, k), 150.0 + sin(_time * 1.3) * 12.0).round()
+	var a := smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.86, 0.9, k))  # and goes out
+	var fish := smoothstep(0.55, 0.75, k) * a * 0.5
+	_distance.draw_texture_rect_region(Art.tex("lantern"), Rect2(at - Vector2(111, 70), Vector2(128, 96)), Rect2(0, 0, 128, 96), Color(0.4, 0.55, 0.7, fish))
+	for r: float in [34.0, 13.0]:
+		_distance.draw_texture_rect(Art.tex("glow"), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(Art.GOLD, a * 0.55))
 
 
 ## The one that sleeps. You sink past its face, twice as wide as the shaft, and it almost wakes.

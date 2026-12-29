@@ -4,8 +4,8 @@ extends Node2D
 ## dark shapes in front, the vignette and the ripple on big hits. Nothing here touches the fight.
 ## World makes one per room and calls setup(); it puts its own parts into the room's node order.
 
-const PLANT_COUNT := [22, 34, 26, 20]
-const FISH_COUNT := [6, 13, 7, 0]  ## nothing swims in the city
+const PLANT_COUNT := [22, 34, 26, 24, 20]
+const FISH_COUNT := [6, 13, 7, 4, 0]  ## nothing swims in the city
 const PLANKTON := 15
 const PAD := 8  ## empty columns added beside each plant frame, so it can lean without being cut off
 const CORNER := 96.0  ## size of the foreground shapes
@@ -15,8 +15,8 @@ const RIPPLE_TIME := 0.55
 const SILL := 9.0  ## how far up the wall the portholes sit
 
 ## What the vignette fades to and how strong it is, per depth.
-const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("020a0b")]
-const EDGE_POWER := [0.5, 0.42, 0.62, 0.7]
+const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("02040c"), Color("020a0b")]
+const EDGE_POWER := [0.5, 0.42, 0.62, 0.72, 0.7]
 const BREATH := 6.5  ## seconds for the city to breathe in and out
 const EYES := 9
 
@@ -109,8 +109,8 @@ func _ready() -> void:
 
 func setup(w: World) -> void:
 	world = w
-	depth = clampi(Game.run.depth, 0, 3)
-	theme = ["wreck", "reef", "trench", "city"][depth]
+	depth = Game.run.depth
+	theme = Game.THEMES[depth]
 	var stage := world.room.get_parent()
 	stage.add_child(self)
 	stage.move_child(self, world.room.get_index() + 1)
@@ -121,7 +121,7 @@ func setup(w: World) -> void:
 		_add_beams(stage)
 	elif depth == 1:
 		_add_caustics()
-	elif depth == 3:
+	elif depth == Game.CITY:
 		_add_seams()
 		_add_eyes()
 	if _have("plants_"):
@@ -138,7 +138,7 @@ func setup(w: World) -> void:
 	_glow_layer.draw.connect(_draw_glow)
 	stage.add_child(_glow_layer)
 	stage.move_child(_glow_layer, _fish_layer.get_index() + 1)
-	if depth == 2:
+	if depth in [2, Game.MIDNIGHT]:
 		for i in PLANKTON:
 			_add_spark(i)
 	_front = Node2D.new()
@@ -153,7 +153,7 @@ func setup(w: World) -> void:
 	_screen.layer = 1
 	if depth >= 2:
 		_motes = _full_rect("motes")
-	if depth == 3:  # here it drifts up, slowly, and it is green
+	if depth == Game.CITY:  # here it drifts up, slowly, and it is green
 		_motes.material.set_shader_parameter("fall", -5.0)
 		_motes.material.set_shader_parameter("tint", Color("acd152"))
 		_motes.material.set_shader_parameter("amount", 0.42)
@@ -376,7 +376,7 @@ func _plant_edges() -> void:
 			return false
 		return not room.door_spots.any(func(d: Vector2) -> bool: return p.distance_to(d) < 34.0))
 	var shared := _shader("sway")
-	shared.set_shader_parameter("reach", [1.6, 2.2, 1.3, 1.8][depth])
+	shared.set_shader_parameter("reach", [1.6, 2.2, 1.3, 1.0, 1.8][depth])
 	while _plants.size() < PLANT_COUNT[depth] and not spots.is_empty():
 		var heart: Vector2 = spots.pick_random()
 		var kind := randi() % 4
@@ -394,7 +394,7 @@ func _plant_edges() -> void:
 func _add_plant(root: Vector2, kind: int, shared: ShaderMaterial) -> void:
 	var p := Plant.new()
 	p.root = root.round()
-	p.stiff = [[1.0, 0.7, 0.0, 0.35], [1.0, 0.8, 0.35, 0.15], [1.0, 0.6, 0.9, 0.3], [0.9, 0.7, 0.5, 0.3]][depth][kind]
+	p.stiff = [[1.0, 0.7, 0.0, 0.35], [1.0, 0.8, 0.35, 0.15], [1.0, 0.6, 0.9, 0.3], [0.3, 0.5, 0.2, 0.6], [0.9, 0.7, 0.5, 0.3]][depth][kind]
 	p.glows = depth == 2 and kind == 0
 	var s := Sprite2D.new()
 	s.texture = _plant_sheet(theme)
@@ -414,7 +414,7 @@ func _add_plant(root: Vector2, kind: int, shared: ShaderMaterial) -> void:
 func _add_fish(i: int) -> void:
 	var f := Fish.new()
 	f.school = i / 5
-	f.kind = f.school % 3 if depth != 2 else 2 - f.school % 2
+	f.kind = f.school % 3 if depth not in [2, Game.MIDNIGHT] else 2 - f.school % 2
 	if f.school >= _goals.size():
 		_goals.append(_fish_goal())
 	f.pos = _goals[f.school] + Vector2(randf_range(-26, 26), randf_range(-18, 18))

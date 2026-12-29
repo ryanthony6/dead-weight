@@ -2,9 +2,38 @@ extends Node
 ## Autoload "Game": the current run, what is kept between runs, settings and saving.
 
 const ROOMS_PER_DEPTH := 6
-const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Drowned City"]
-const THEMES := ["wreck", "reef", "trench", "city"]
-const CITY := 3  ## below the last real depth: one rest, then the Sleeper
+const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne"]
+const THEMES := ["wreck", "reef", "trench", "midnight", "city"]
+const MIDNIGHT := 3  ## below the Undertow, for those who go on: a stage with three bosses
+const CITY := 4  ## one rest, then the Sleeper
+
+## `card` is a frame of portraits.png, `weakness` a key of WEAKNESSES.
+const BOSSES := {
+	&"bosun": {card = 0, name = "The Bosun", line = "He still wants the decks clean", weakness = &"leaden"},
+	&"clam": {card = 1, name = "Mother-of-Pearl", line = "Everyone looks inside once", weakness = &"brittle"},
+	&"undertow": {card = 2, name = "The Undertow", line = "It took the ship", weakness = &"waterlogged"},
+	&"sleeper": {card = 3, name = "The Sleeper", line = "Do not wake it", weakness = &"dread"},
+	&"countess": {card = 4, name = "The Countess", line = "She dresses for dinner", weakness = &"bleeding"},
+	&"lantern": {card = 5, name = "The Lantern", line = "Such a small, warm light", weakness = &"drawn"},
+	&"starfish": {card = 6, name = "The Morning Star", line = "It points at everyone", weakness = &"dazzled"},
+	&"barreleye": {card = 7, name = "The Stargazer", line = "It sees you through its own skull", weakness = &"watched"},
+	&"isopod": {card = 8, name = "The Undertaker", line = "Everything sinks to him in the end", weakness = &"rusted"},
+}
+
+## Laid on the diver for as long as the boss lives. The order is the frame order of weaknesses.png.
+const WEAKNESSES := {
+	&"leaden": {name = "Leaden", text = "You walk slower."},
+	&"bleeding": {name = "Bleeding", text = "Her hits heal her. No air until she's gone."},
+	&"brittle": {name = "Brittle", text = "The Heave window is shorter."},
+	&"drawn": {name = "Drawn", text = "You drift toward its light."},
+	&"waterlogged": {name = "Waterlogged", text = "Zips take longer to come back."},
+	&"dread": {name = "Dread", text = "The whale meter fills half as fast."},
+	&"dazzled": {name = "Dazzled", text = "Rolls take longer to come back."},
+	&"watched": {name = "Watched", text = "Shots bend toward you."},
+	&"rusted": {name = "Rusted", text = "The anchor comes home slower."},
+}
+const ROOMS := [6, 6, 6, 6, 2]  ## per depth
+const BOSS_ROOMS := [{5: &"bosun"}, {3: &"starfish", 5: &"clam"}, {3: &"countess", 5: &"undertow"}, {1: &"barreleye", 3: &"lantern", 5: &"isopod"}, {1: &"sleeper"}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {
@@ -30,8 +59,8 @@ const ANCHORS := {
 
 
 class Run:
-	var depth := 0  ## 0..2
-	var room := 0  ## 0..5; 4 is the rest stop, 5 is the boss
+	var depth := 0  ## 0..2, then MIDNIGHT and CITY
+	var room := 0  ## 0..5; 4 is the rest stop, 5 the depth's boss. See BOSS_ROOMS for the others
 	var reward := &"charm"  ## what this room pays: charm, air, pearls, elite, shop, boss
 	var hp := 5
 	var max_hp := 5
@@ -53,6 +82,9 @@ class Run:
 	var won_at := 0.0  ## when the Undertow went down, 0 before that
 	var killer := ""  ## display name of whatever landed the last hit
 	var breach := 0.0  ## 0..1, the whale meter
+	var whale_wait := 0.0  ## seconds until she can be called again
+	var weakness := &""  ## what this room's boss has laid on the diver
+	var beaten: Array[StringName] = []  ## bosses put down this run
 	var curse := &""  ## murk, crew or thin
 	var curse_rooms := 0  ## rooms left on the curse
 	var curse_live := false  ## off in the room where the idol was touched
@@ -61,9 +93,12 @@ class Run:
 	var last_feature := &""
 
 	func kind() -> StringName:  ## fight, rest or boss
-		if depth == CITY:
-			return &"rest" if room == 0 else &"boss"
-		return {4: &"rest", 5: &"boss"}.get(room, &"fight")
+		if boss_kind() != &"":
+			return &"boss"
+		return &"rest" if room == (0 if depth == CITY else 4) else &"fight"
+
+	func boss_kind() -> StringName:  ## empty when nobody special lives here
+		return BOSS_ROOMS[depth].get(room, &"")
 
 	func stacks(id: StringName) -> int:
 		return charms.get(id, 0)
@@ -78,7 +113,7 @@ var run: Run
 var settings := {music = 0.7, sfx = 0.8, shake = 1.0, fullscreen = false}
 var meta := {
 	brass = 0, locker = {}, anchors = ["anchor"], anchor = "anchor",
-	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tutorial_done = false, hints = [],
+	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tutorial_done = false, hints = [], stages = 5,
 }
 
 
@@ -216,5 +251,7 @@ func load_save() -> void:
 	if data is Dictionary:
 		settings.merge(data.get("settings", {}), true)
 		meta.merge(data.get("meta", {}), true)
+		if not data.get("meta", {}).has("stages") and meta.best_level >= 3 * ROOMS_PER_DEPTH:  # saved before the Midnight was found
+			meta.best_level += ROOMS_PER_DEPTH
 		for k in ["brass", "runs", "wins", "best_level", "sleeper_wins"]:  # JSON turns ints into floats
 			meta[k] = int(meta[k])

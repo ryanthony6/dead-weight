@@ -5,21 +5,24 @@ extends UiShow
 const CELL := Vector2(112, 96)
 const FRAME := 3
 ## How far the lids are apart over time: [seconds, 0..1]. One slow blink before it wakes up properly.
-const LIDS := [[0.0, 0.0], [0.55, 0.0], [1.0, 0.3], [1.25, 0.26], [1.45, 0.0], [1.6, 0.0], [1.95, 1.0], [3.35, 1.0], [3.5, 0.0]]
+const LIDS := [[0.0, 0.0], [0.55, 0.0], [1.0, 0.3], [1.25, 0.26], [1.45, 0.0], [1.6, 0.0], [1.95, 1.0]]
 
 var _name := ""
 var _line := ""
+var _weak := {}
 var _woke := false
 
 
 func _ready() -> void:
-	length = 3.65
 	leave = 0.32
+	can_skip = false
 
 
 func setup(boss_name: String, line: String) -> void:
 	_name = boss_name
 	_line = line
+	_weak = UiKit.boss_weakness(FRAME)
+	length = 5.2 if _weak else 3.65
 
 
 func opened() -> void:
@@ -49,7 +52,7 @@ func _lids() -> float:
 		if _t < LIDS[i][0]:
 			var from: Array = LIDS[i - 1]
 			return lerpf(from[1], LIDS[i][1], smoothstep(from[0], LIDS[i][0], _t))
-	return 0.0
+	return 1.0 - smoothstep(length - 0.3, length - 0.15, _t)
 
 
 ## Close enough that it doesn't fit on the screen, drifting nearer the whole time.
@@ -87,7 +90,7 @@ func _draw_words(awake: float) -> void:
 		return
 	var mid := roundf(size.x / 2.0)
 	var big := 60 if UiKit.text_width(_name, 60) < size.x - 40.0 else (40 if UiKit.text_width(_name, 40) < size.x - 40.0 else 30)
-	var y := size.y - big - 40.0
+	var y := size.y - big - (56.0 if _weak else 40.0)
 	for i in 5:  # the dark under the words comes in by steps
 		draw_rect(Rect2(0, y - 26 + i * 7, size.x, size.y), Color(UiKit.BLACK, 0.17 * awake))
 	var x := mid - roundf(UiKit.text_width(_name, big) / 2.0)
@@ -97,3 +100,10 @@ func _draw_words(awake: float) -> void:
 		var p := Vector2(x + UiKit.text_width(_name.left(i), big), y)
 		UiKit.stamp(self, p, _name[i], UiKit.LIME.darkened(0.45), big)
 	UiKit.text(self, Vector2(mid, y + big + 10.0), _line, Color(UiKit.MINT, _part(2.5, 0.35)), 10, UiKit.CENTER)
+	if _weak:
+		var words := "Weakness: %s. %s" % [_weak.name, _weak.text]
+		var left := mid - roundf(UiKit.text_width(words) / 2.0)
+		var a := _part(2.8, 0.3)
+		draw_rect(Rect2(left - 20, y + big + 23, UiKit.text_width(words) + 26, 16), Color(UiKit.BLACK, 0.8 * a))
+		UiKit.draw_icon(self, "weaknesses", _weak.frame, Vector2(12, 12), Vector2(left - 16, y + big + 25), 1.0, Color(1, 1, 1, a))
+		UiKit.text(self, Vector2(mid, y + big + 27), words, Color(UiKit.CORAL, a), 10, UiKit.CENTER)

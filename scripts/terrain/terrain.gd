@@ -13,12 +13,13 @@ const FEATURES := {
 	&"dark": preload("res://scripts/terrain/crystals.gd"),
 	&"mine": preload("res://scripts/terrain/mines.gd"),
 	&"chasm": preload("res://scripts/terrain/pits.gd"),
+	&"snare": preload("res://scripts/terrain/snares.gd"),
 }
-const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"]]
+const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"], [&"dark", &"mine", &"chasm"]]
 const NEEDS_LAYOUT := [&"chasm"]  ## can't be dropped into just any room
-const MARKS := {"C": &"cannon", "r": &"planks", "b": &"coral", "v": &"geyser", "x": &"dark", "m": &"mine",
+const MARKS := {"C": &"cannon", "r": &"planks", "b": &"coral", "v": &"geyser", "x": &"dark", "m": &"mine", "y": &"snare",
 	"<": &"current", ">": &"current", "^": &"current", "w": &"current"}
-const BOSS_HELP := [&"cannon", &"", &"dark", &""]  ## what each arena gives the diver to work with
+const BOSS_HELP := {&"undertow": &"dark"}  ## what each arena gives the diver to work with
 const HINTS := {
 	&"deck": "When the deck rolls, a planted anchor holds you still",
 	&"cannon": "Hit a cannon and it fires",
@@ -29,6 +30,7 @@ const HINTS := {
 	&"dark": "Hit a crystal for light. Lurkers can't stand it",
 	&"mine": "Hook a mine, haul, and let it fly past you",
 	&"chasm": "Throw across, then {dodge}. Knock them in while you're at it",
+	&"snare": "Some lights have teeth. Set them off with the anchor",
 }
 
 static var force := {}  ## dev: features, objective, layout, curse
@@ -46,10 +48,10 @@ var idol: Idol
 static func plan(run: Game.Run, kind: StringName, avoid: String) -> Dictionary:
 	run.objective = &""
 	if kind != &"fight":
-		var p := Layouts.pick(kind, run.depth)
+		var p := Layouts.pick(kind) if kind == &"rest" else Layouts.arena(run.boss_kind())
 		var help: Array[StringName] = []
-		if kind == &"boss" and BOSS_HELP[run.depth] != &"":
-			help.append(BOSS_HELP[run.depth])
+		if BOSS_HELP.has(run.boss_kind()):
+			help.append(BOSS_HELP[run.boss_kind()])
 		return {id = String(kind), rows = p.rows, features = help}
 	run.objective = StringName(force.get("objective", &"" if force.has("features") else Objective.here(run)))
 	var out := {}
@@ -66,7 +68,7 @@ static func _draw_plan(run: Game.Run) -> Dictionary:
 		return {id = o.id, rows = o.rows, features = [] as Array[StringName]}
 	var picked := choose_features(run)
 	if picked.is_empty() or (picked[0] not in NEEDS_LAYOUT and not force.has("layout") and randf() < 0.22):
-		var p := Layouts.pick(&"fight", run.depth)
+		var p := Layouts.pick(&"fight")
 		return {id = "plain %d" % p.index, rows = p.rows, features = picked}
 	var made := LayoutsExtra.pick(String(picked[0]), int(force.get("layout", -1)))
 	return {id = made.id, rows = made.rows, features = picked}
@@ -80,13 +82,18 @@ static func choose_features(run: Game.Run) -> Array[StringName]:
 		return out
 	if run.level() == 0 and not Game.meta.tutorial_done:
 		return out
+	if run.depth == Game.MIDNIGHT and run.room == 0:
+		out.append(&"snare")
+		return out
 	var pool: Array = BY_DEPTH[run.depth].duplicate()
 	pool.shuffle()
 	if pool[0] == run.last_feature:
 		pool.push_back(pool.pop_front())
 	out.append(pool.pop_front())
 	run.last_feature = out[0]
-	if run.room >= 2:
+	if run.depth == Game.MIDNIGHT:
+		out.append(&"snare")
+	elif run.room >= 2:
 		out.append(pool[0] if pool[0] not in NEEDS_LAYOUT else pool[1])
 	return out
 
@@ -129,7 +136,7 @@ func _add(f: StringName, cells: Array[Vector2i]) -> void:
 
 ## How dark the room starts out, 0..1.
 func darkness() -> float:
-	return 0.78 if &"dark" in names and Game.run.room != 5 else 0.0
+	return 0.78 if &"dark" in names and Game.run.kind() != &"boss" else 0.0
 
 
 func hints() -> Array:
@@ -137,7 +144,7 @@ func hints() -> Array:
 	if world.goal:
 		out.append([StringName("goal_" + String(Game.run.objective)), world.goal.hint()])
 	for f in names:
-		if HINTS.has(f) and Game.run.room < 4:
+		if HINTS.has(f) and Game.run.kind() == &"fight":
 			out.append([f, HINTS[f]])
 	return out.filter(func(h: Array) -> bool: return String(h[0]) not in Game.meta.hints)
 

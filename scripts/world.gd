@@ -12,12 +12,15 @@ signal goal_changed(text: String, progress: float)
 signal idol_touched(idol: Idol)
 
 const RISE_TIME := 0.8
+const BIG_STOP := 0.08  ## hitstops from here on are for special moments and always happen
+const STOP_REST := 14.0  ## after a small one, this many times its length until the next. Without it a flurry of hits reads as lag
+const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
-const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.62, 0.74, 0.74)]
+const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74)]
 const GLOOM := Color(0.035, 0.035, 0.075)
-const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("acd152")]
-const LAMP_POWER := [0.75, 0.5, 0.6, 0.5]
-const HELMET := [0.35, 0.3, 0.95, 0.6]  ## the diver's own light
+const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152")]
+const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5]
+const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6]  ## the diver's own light
 
 var player: Player
 var room: Room
@@ -53,6 +56,8 @@ var _wave_size := 0
 var _wave_wait := 0.0
 var _delayed := []  ## [seconds left, Callable]
 var _freeze := 0.0
+var _stop_rest := 0.0  ## until another small hitstop may come
+var _stop_size := 0.0  ## of the last small one; a heavier blow still gets its own
 var _slow := 0.0
 var _shake := 0.0
 var _gloom := 0.0
@@ -120,6 +125,7 @@ func start_room(run: Game.Run) -> void:
 	_daylight.color = DAYLIGHT[run.depth]
 	_stage.add_child(_daylight)
 
+	run.weakness = &""
 	_wear_off_curse()
 	var kind := run.kind()
 	var paths := next_rewards(run)
@@ -196,7 +202,8 @@ func start_room(run: Game.Run) -> void:
 		&"boss":
 			_waves = []
 			var at := Vector2(room.rect.get_center().x, room.rect.position.y + room.rect.size.y * 0.36)
-			boss = spawn(&"sleeper" if run.depth == Game.CITY else Waves.BOSSES[run.depth], at, {boss = true})
+			boss = spawn(run.boss_kind(), at, {boss = true})
+			run.weakness = Game.BOSSES[run.boss_kind()].weakness
 	_look = Vector2.ZERO
 	_place_camera(1.0)
 	ambience = Ambience.new()
@@ -213,12 +220,17 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 		if run.kind() == &"rest":
 			out.append(&"boss")
 		return out
+	if Game.BOSS_ROOMS[run.depth].get(run.room + 1, &"") != &"" and run.kind() == &"fight":
+		out.append(&"boss")
+		return out
 	match run.room:
 		5:
 			if run.depth < 2:
 				out.append(&"charm")
-			else:
+			elif run.depth == 2:
 				out.assign([&"surface", &"deeper"])
+			else:
+				out.append(&"deeper")
 			return out
 		4:
 			out.append(&"boss")
@@ -276,6 +288,7 @@ func _physics_process(dt: float) -> void:
 		return
 	_shake = move_toward(_shake, 0.0, dt * (6.0 + _shake * 6.0))
 	_fade_gloom(dt)
+	_stop_rest -= dt
 	if _freeze > 0.0:
 		_freeze -= dt
 		_place_camera(dt)
@@ -285,6 +298,7 @@ func _physics_process(dt: float) -> void:
 		dt *= 0.3
 	if not over:
 		Game.run.time += dt
+		_rest_whale(dt)
 		room_time += dt
 	for i in range(_delayed.size() - 1, -1, -1):
 		_delayed[i][0] -= dt
@@ -412,7 +426,7 @@ func _finish() -> void:
 	_slow = 0.35
 	bullets.clear()
 	Game.run.rooms_cleared += 1
-	Game.run.brass += 2
+	Game.run.brass += 1
 	for p in _pickups:
 		p.rush = p.kind != &"air"
 	cleared.emit()
@@ -500,7 +514,7 @@ func may_attack(who: Enemy) -> bool:
 	for e in enemies:
 		if e != who and e.attacking and not e.boss:
 			busy += 1
-	return busy < 3 + Game.run.depth
+	return busy < 3 + mini(Game.run.depth, 3)
 
 
 func enemy_died(e: Enemy, hit: Hit) -> void:
@@ -513,14 +527,15 @@ func enemy_died(e: Enemy, hit: Hit) -> void:
 	if hit.kind != &"pit":
 		fx.decal(e.global_position, Color(0.06, 0.09, 0.14, 0.4))
 	charge(0.012)
-	hitstop(0.05)
+	hitstop(0.035)
 	if not e.no_drop:
 		drop(&"pearl", e.global_position, e.pearls)
 		if e.elite:
-			drop(&"brass", e.global_position, 3)
+			drop(&"brass", e.global_position, 2)
 	if e.boss:
-		drop(&"brass", e.global_position, 5, 3)
+		drop(&"brass", e.global_position, 5, 2)
 		drop(&"pearl", e.global_position, 20)
+		drop(&"air", e.global_position, 2 if run.room < 5 else 1)  # the early ones took the place of a fight that could pay air
 		shake(7.0)
 		_slow = 0.9
 	elif run.stacks(&"leech"):
@@ -556,7 +571,7 @@ func pay_reward(reward: StringName) -> void:
 			open_doors()
 		_:
 			var c := drop(&"chest", mid, 1)[0]
-			c.luck = {&"elite": 0.8, &"boss": 1.0}.get(reward, 0.0)
+			c.luck = 2.0 if Game.run.room < 5 and reward == &"boss" else {&"elite": 0.8, &"boss": 1.0}.get(reward, 0.0)
 			fx.ring(mid, 40.0, Art.GOLD, 0.4)
 			fx.burst(mid, Art.GOLD, 14, 90.0)
 
@@ -572,8 +587,8 @@ func drop(kind: StringName, pos: Vector2, count: int, worth := 1) -> Array[Picku
 		fx.text(pos + Vector2(0, -14), "Thin air", Art.LILAC)
 		return out
 	if kind == &"pearl":
-		var extra: float = count * worth * 0.4 * Game.run.stacks(&"magpie")
-		count += int(extra) + (1 if randf() < fmod(extra, 1.0) else 0)
+		var due: float = count * PEARLS * (1.0 + 0.4 * Game.run.stacks(&"magpie"))
+		count = int(due) + (1 if randf() < fmod(due, 1.0) else 0)
 	for i in count:
 		var p := Pickup.new()
 		p.worth = worth
@@ -646,12 +661,26 @@ func charge(amount: float) -> void:
 	var run := Game.run
 	if run.breach >= 1.0 or over:
 		return
+	if run.weakness == &"dread":
+		amount *= 0.5
 	run.breach = minf(1.0, run.breach + amount * (1.0 + 0.4 * run.stacks(&"horn")))
-	if run.breach >= 1.0:
-		Sfx.play(&"whale_ready")
-		fx.text(player.global_position + Vector2(0, -26), "She's close", Art.MINT, 10, 1.4)
-		fx.ring(player.global_position, 46.0, Art.MINT, 0.6)
-		_hint(&"whale", "{special} calls the whale up under your aim")
+	if Breach.can(run):
+		_whale_ready()
+
+
+func _rest_whale(dt: float) -> void:
+	var run := Game.run
+	if run.whale_wait > 0.0:
+		run.whale_wait -= dt
+		if Breach.can(run):
+			_whale_ready()
+
+
+func _whale_ready() -> void:
+	Sfx.play(&"whale_ready")
+	fx.text(player.global_position + Vector2(0, -26), "She's close", Art.MINT, 10, 1.4)
+	fx.ring(player.global_position, 46.0, Art.MINT, 0.6)
+	_hint(&"whale", "{special} calls the whale up under your aim")
 
 
 func call_whale(at: Vector2) -> void:
@@ -708,6 +737,11 @@ func shake(amount: float) -> void:
 
 
 func hitstop(seconds: float) -> void:
+	if seconds < BIG_STOP:
+		if _stop_rest > 0.0 and seconds <= _stop_size:
+			return
+		_stop_rest = seconds * STOP_REST
+		_stop_size = seconds
 	_freeze = maxf(_freeze, seconds)
 
 

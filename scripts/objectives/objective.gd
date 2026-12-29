@@ -15,7 +15,7 @@ static func _draw_up(run: Game.Run) -> void:
 	var kinds := KINDS.duplicate()
 	kinds.shuffle()
 	for depth in 3:
-		var at := randi_range(1, 3)
+		var at := randi_range(1, 2 if Game.BOSS_ROOMS[depth].has(3) else 3)
 		var rest := [0, 1, 2].filter(func(r: int) -> bool: return r != at and depth + r > 0)
 		run.goals.append({room = at, kind = kinds[depth], idol = rest.pick_random()})
 
@@ -42,7 +42,7 @@ static func idol_here(run: Game.Run) -> bool:
 		return true
 	if run.goals.is_empty():
 		_draw_up(run)
-	return run.goals[run.depth].idol == run.room
+	return run.depth < run.goals.size() and run.goals[run.depth].idol == run.room
 
 
 static func make(kind: StringName) -> Objective:

@@ -1,6 +1,9 @@
 class_name Boss
 extends Enemy
-## What the bosses share: phases, picking the next move, helpers, and taking a while to die.
+## What the bosses share: phases, picking the next move, helpers, an answer to being hugged, and taking
+## a while to die. Game.BOSSES has their names and the weakness each one lays on the diver.
+
+const HUG_TELL := 0.42  ## warning before a boss throws someone off
 
 var cuts := [0.66, 0.33]  ## health fractions that start phase 2 and 3
 var phase := 1
@@ -9,7 +12,14 @@ var timer := 1.0
 var dying := -1.0  ## seconds since the killing blow
 var death_time := 1.7
 var helpers: Array[Enemy] = []
+var gasps := true  ## leaves 1 air behind with every phase that is broken
 
+var hug_reach := 24.0  ## this far past its own size counts as too close; 0 turns it off
+var hug_blast := 34.0  ## how far past its own size the answer reaches
+var hug_patience := 0.8
+var _hug := 0.0
+var _hug_blow := -1.0  ## seconds until it lands
+var _hug_at := Vector2.ZERO
 var _last := &""
 var _final: Hit
 var _boom := 0.0
@@ -23,6 +33,35 @@ func on_phase(_n: int) -> void:
 ## Extra movement while going down.
 func sink(_dt: float) -> void:
 	pass
+
+
+## False while it is stunned, away or showing off: no answer to being hugged then.
+func can_shrug() -> bool:
+	return true
+
+
+## The moment it throws the diver off, for looks. The damage is done already.
+func on_shrug() -> void:
+	squash(0.16)
+
+
+## For the dev bot: extra danger at a spot, beyond the warnings on the floor.
+func peril(_at: Vector2) -> float:
+	return 0.0
+
+
+## For the dev bot: {at: where to throw, stand: where to be, pull: how badly, wait: don't throw now, haul: do haul now}.
+func advice(_p: Player) -> Dictionary:
+	return {}
+
+
+## Blood in the water: the Countess lives off what she takes.
+func feed(from: Vector2) -> void:
+	if dying >= 0.0 or hp >= max_hp:
+		return
+	hp = minf(max_hp, hp + max_hp * 0.035)
+	world.fx.bolt(from, global_position, Art.RED)
+	world.fx.text(global_position + Vector2(0, -44), "Drinks", Art.CORAL)
 
 
 func enter(next: StringName, seconds: float) -> void:
@@ -43,6 +82,13 @@ func run_length(from: Vector2, dir: Vector2, most: float, r := 14.0) -> float:
 	while d < most and not world.room.wall_at(from + dir * (d + r)):
 		d += 4.0
 	return minf(d, most)
+
+
+## Where the diver will be in a moment, as far as walls allow.
+func lead(seconds: float) -> Vector2:
+	var p := world.player
+	var step := (p.velocity * seconds).limit_length(70.0) if p.state == Player.NORMAL else Vector2.ZERO  # a roll says nothing
+	return p.global_position + step if world.room.line_clear(p.global_position, p.global_position + step) else p.global_position
 
 
 func call_helper(who: StringName, at: Vector2) -> void:
@@ -72,6 +118,8 @@ func check_phase() -> void:
 	if dying < 0.0 and phase < 3 and hp <= max_hp * cuts[phase - 1]:
 		phase += 1
 		on_phase(phase)
+		if gasps:
+			world.drop(&"air", world.free_spot(global_position, 60.0), 1)
 
 
 func die(hit: Hit) -> void:
@@ -79,6 +127,10 @@ func die(hit: Hit) -> void:
 		return
 	dying = 0.0
 	gone = true
+	Game.run.weakness = &""
+	if kind not in Game.run.beaten:
+		Game.run.beaten.append(kind)
+	world.fx.cancel(warning)
 	_final = hit
 	hp = 0.0
 	touch = false
@@ -100,6 +152,7 @@ func tick(dt: float) -> void:
 		super(dt)
 		if dying < 0.0:
 			_make_room()
+			_mind_hugs(dt)
 		return
 	age += dt
 	dying += dt
@@ -128,6 +181,33 @@ func go_down(dt: float) -> void:
 		if randf() < 0.5:
 			Sfx.play(&"burst", 0.2, -5.0)
 	sink(dt)
+
+
+## Whoever stays right next to it gets a short warning and then a blow, whatever else it is doing.
+func _mind_hugs(dt: float) -> void:
+	if hug_reach <= 0.0:
+		return
+	if _hug_blow >= 0.0:
+		_hug_blow -= dt
+		if _hug_blow < 0.0:
+			_hug = 0.0
+			var r := radius + hug_blast
+			world.fx.ring(_hug_at, r, Art.CREAM, 0.25, 4.0)
+			world.fx.burst(_hug_at, Art.CREAM, 16, 170.0)
+			world.shake(3.0)
+			Sfx.play(&"smack", 0.05, 0.0, 0.7)
+			world.hurt_player_circle(_hug_at, r - 2.0, title)
+			if world.player.global_position.distance_to(_hug_at) < r + 6.0:
+				world.player.velocity = _hug_at.direction_to(world.player.global_position) * 330.0
+			on_shrug()
+		return
+	var near := not gone and stun <= 0.0 and can_shrug() and to_player().length() < radius + hug_reach
+	_hug = _hug + dt if near else maxf(0.0, _hug - dt * 0.5)
+	if _hug > hug_patience:
+		_hug_blow = HUG_TELL
+		_hug_at = global_position
+		world.fx.warn_circle(_hug_at, radius + hug_blast, HUG_TELL)
+		Sfx.play(&"clam_open", 0.05, -4.0, 1.3)
 
 
 ## Bosses don't hurt just by standing there; they shove you aside instead.

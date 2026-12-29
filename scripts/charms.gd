@@ -6,8 +6,8 @@ enum { COMMON, RARE, EPIC }
 const LIST := {
 	&"fluke": {name = "Heavy Fluke", text = "Anchor hits deal 25% more damage.", tier = COMMON, max = 4},
 	&"chain": {name = "Long Chain", text = "Throw 25% further.", tier = COMMON, max = 2},
-	&"grease": {name = "Whale Grease", text = "Haul 30% faster and 20% harder.", tier = COMMON, max = 3},
-	&"boots": {name = "Cork Boots", text = "Move 12% faster. Roll again sooner.", tier = COMMON, max = 2},
+	&"grease": {name = "Whale Grease", text = "Throw and haul 30% faster. Hauls hit 20% harder.", tier = COMMON, max = 3},
+	&"boots": {name = "Cork Boots", text = "Move 12% faster. Roll and zip again sooner.", tier = COMMON, max = 2},
 	&"lung": {name = "Spare Lung", text = "One more air, filled right away.", tier = COMMON, max = 3},
 	&"barbs": {name = "Barbed Chain", text = "The chain cuts enemies that touch it.", tier = RARE, max = 3},
 	&"skip": {name = "Skipping Stone", text = "Throws bounce off walls one more time.", tier = RARE, max = 2},
@@ -41,12 +41,12 @@ static func index(id: StringName) -> int:
 	return LIST.keys().find(id)
 
 
-## Picks `count` different charms the run can still take. `luck` 0..1 shifts the odds toward rarer ones.
+## Picks `count` different charms the run can still take. `luck` 0..1 shifts the odds toward rarer ones, 2 leaves the common ones out.
 static func roll(owned: Dictionary, count: int, luck := 0.0) -> Array[StringName]:
 	var pool := {}
 	for id: StringName in LIST:
 		if owned.get(id, 0) < LIST[id].max:
-			pool[id] = [10.0, 5.0 + 6.0 * luck, 1.6 + 5.0 * luck][LIST[id].tier]
+			pool[id] = [10.0 * minf(1.0, 2.0 - luck), 5.0 + 6.0 * luck, 1.6 + 5.0 * luck][LIST[id].tier]
 	var out: Array[StringName] = []
 	while out.size() < count and not pool.is_empty():
 		var total := 0.0

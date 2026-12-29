@@ -57,7 +57,7 @@ static func _target(s: Sleeper, p: Player) -> Vector2:
 static func _attack(bot: Dev.Bot, s: Sleeper, p: Player) -> void:
 	var here := p.global_position
 	var a := p.anchor
-	if Game.run.breach >= 1.0 and s.breath > 0.4:
+	if Breach.can(Game.run) and s.breath > 0.4:
 		for h in s.hands:
 			if is_instance_valid(h) and h.global_position.distance_to(here) < 170.0:
 				p.aim = here.direction_to(h.global_position)
@@ -124,7 +124,7 @@ static func _step(bot: Dev.Bot, s: Sleeper, p: Player) -> Vector2:
 static func peril(s: Sleeper, at: Vector2) -> float:
 	if s.rift == null:
 		return 0.0
-	var d := s.dreams.peril(at)
+	var d := s.dreams.peril(at) + s.nightmare.peril(at)
 	if s.gaze.caught(at):
 		d += 2.0
 	elif s.gaze.state == Gaze.SWEEP and not s.gaze.sheltered(at):

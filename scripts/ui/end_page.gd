@@ -9,10 +9,10 @@ signal leave
 const PICTURE := Vector2(112, 96)
 const COUNT_TIME := 0.7  ## numbers roll up over this long
 ## A word in the killer's name -> its portrait.
-const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3}
+const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3, "countess": 4, "lantern": 5, "stargazer": 7, "undertaker": 8, "morning": 6}
 const SUNK := &"sunk"  # died before the end
 const OUT := &"out"  # beat the Undertow and surfaced
-const KEPT := &"lost"  # beat the Undertow, went on, and the Sleeper won
+const KEPT := &"lost"  # beat the Undertow, went on, and didn't come back
 const DEEP := &"won"  # beat the Sleeper
 ## [title, colour, line under it, line for a record, line without one]
 const WORDS := {
@@ -92,11 +92,10 @@ func fill(won: bool, new_best: bool, deep: StringName) -> void:
 	_line.text = words[2]
 	if _how == SUNK:
 		_line.text = "Killed by %s." % run.killer if run.killer else "The sea keeps this one."
+	if _how in [SUNK, KEPT]:
 		for word: String in FACES:
 			if run.killer.to_lower().contains(word):
 				_face = FACES[word]
-	elif _how == KEPT:
-		_face = FACES.sleeper
 	if _face >= 0 and not UiKit.has_frame("portraits", _face, PICTURE):
 		_face = -1
 	_behind.visible = _how == DEEP and UiKit.has_tex("ending_deep")

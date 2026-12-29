@@ -1,10 +1,11 @@
 class_name UiShow
 extends UiScreen
-## A short full-screen moment that plays by itself. Attack, accept or pause skips to the end of it.
+## A short full-screen moment that plays by itself. Attack, accept or pause skips to the end of it, unless it is a boss walking in.
 
 signal over
 
 var length := 1.8
+var can_skip := true
 var leave := 0.22  ## how much of the length is the way out
 var _t := 0.0
 
@@ -23,7 +24,7 @@ func opened() -> void:
 
 
 func back() -> void:
-	if _t > 0.15:
+	if can_skip and _t > 0.15:
 		_t = maxf(_t, length - leave)
 
 

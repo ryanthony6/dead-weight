@@ -4,11 +4,17 @@ extends Node2D
 
 enum { HELD, FLYING, STUCK, RETURNING }
 
-const SPEED := 420.0
+const SPEED := 360.0  ## Whale Grease and the Grapnel are what make it quick
 const REACH := 130.0
 const THROW_DAMAGE := 10.0
 const HAUL_DAMAGE := 12.0
 const HIT_RADIUS := 8.0
+const RUN_UP := 56.0  ## it needs this much chain to hit with its full weight
+const SHORT := 0.4  ## what is left of a blow with none
+const YANKED := 0.2  ## and of a haul that starts before the anchor has landed
+const HAUL_START := 165.0
+const HAUL_PULL := 1500.0
+const HAUL_SPEED := 510.0
 const LINK := 5.0
 const ANGLES := 16  ## drawn directions in anchor_rot.png, clockwise from right
 const KINDS := [&"anchor", &"grapnel", &"stone", &"star"]
@@ -29,6 +35,8 @@ var heave := false
 var sprite: Sprite2D
 var cargo: Cargo  ## what the hook has hold of
 var spring := 1.0  ## bouncing off coral makes it hit harder
+var swing := 1.0  ## how much weight is behind the blow being struck, SHORT to 1
+var full := false  ## the haul started from rest at the end of a real length of chain; only that sets up a Heave
 var folds: Array[Rift.Fold] = []  ## wrong doors the chain runs through, from the diver outwards
 
 var _left := 0.0  ## throw distance still to go
@@ -96,14 +104,29 @@ func _far_ledge(reach: float) -> float:
 	return ledge if ledge > 0.0 else reach
 
 
+## A short swing has no weight behind it. Through a wrong door it always has.
+func _heft() -> float:
+	if not folds.is_empty():
+		return 1.0
+	return lerpf(SHORT, 1.0, clampf(global_position.distance_to(player.global_position) / RUN_UP, 0.0, 1.0))
+
+
+func _grease() -> float:
+	return 1.0 + 0.3 * Game.run.stacks(&"grease")
+
+
 func haul() -> void:
+	swing = _heft() * (YANKED if state == FLYING else 1.0)
+	full = swing >= 1.0
+	if state == FLYING:  # the ghosts turn back with it
+		_echoes.clear()
 	state = RETURNING
 	heave = false
 	spring = 1.0
 	if cargo:
 		cargo.fling(player.global_position)
 		cargo = null
-	_pace = 240.0
+	_pace = HAUL_START
 	_hit.clear()
 	_dragged.clear()
 	Sfx.play(&"haul")
@@ -239,7 +262,7 @@ func _angle_frame(angle: float) -> int:
 
 func _fly(dt: float) -> void:
 	var ease_out := clampf(_left / (_reach * 0.3), 0.35, 1.0)
-	var go: float = minf(SPEED * _spec.speed * (1.25 if heave else 1.0) * ease_out * dt, _left)
+	var go: float = minf(SPEED * _spec.speed * _grease() * (1.25 if heave else 1.0) * ease_out * dt, _left)
 	_left -= go
 	var start := global_position
 	while go > 0.0 and state == FLYING:
@@ -313,7 +336,8 @@ func _hit_enemies(a: Vector2, b: Vector2) -> void:
 			continue
 		_hit[e] = true
 		var push := dir.rotated(0.35 * signf(dir.cross(e.global_position - a)))
-		var landed := player.strike(e, THROW_DAMAGE * spring, &"throw", push, 245.0, a, heave)
+		swing = _heft()
+		var landed := player.strike(e, THROW_DAMAGE * spring * swing, &"throw", push, 245.0, a, heave)
 		if state != FLYING:  # something caught it
 			return
 		if not landed and not e.dead:
@@ -346,8 +370,8 @@ func _rest() -> void:
 
 
 func _return(dt: float) -> void:
-	var grease: float = 1.0 + 0.3 * Game.run.stacks(&"grease")
-	_pace = minf(_pace + 2000.0 * dt * grease, 620.0 * grease * lerpf(1.0, _spec.speed, 0.6))
+	var grease := _grease() * (0.7 if Game.run.weakness == &"rusted" else 1.0)
+	_pace = minf(_pace + HAUL_PULL * dt * grease, HAUL_SPEED * grease * lerpf(1.0, _spec.speed, 0.6))
 	var before := global_position
 	var home := player.global_position if folds.is_empty() else folds[-1].exit
 	dir = before.direction_to(home)
@@ -362,7 +386,7 @@ func _return(dt: float) -> void:
 		# knock them aside rather than onto the diver
 		var side := signf(dir.cross(e.global_position - before))
 		var push := dir.rotated(side if side != 0.0 else 1.0)
-		if player.strike(e, HAUL_DAMAGE, &"haul", push, 175.0, before) and not e.dead and not e.boss:
+		if player.strike(e, HAUL_DAMAGE * swing, &"haul", push, 175.0, before) and not e.dead and not e.boss:
 			_dragged.append(e)
 	if Game.run.stacks(&"undertow"):
 		for e in _dragged:
@@ -380,12 +404,11 @@ func _return(dt: float) -> void:
 			global_position = folds.pop_back().enter
 	elif global_position.distance_to(player.global_position) < 10.0:
 		grab()
-		player.on_catch()
+		player.on_catch(full)
 
 
 func _tick_echoes(dt: float) -> void:
-	for i in range(_echoes.size() - 1, -1, -1):
-		var e := _echoes[i]
+	for e: Echo in _echoes.duplicate():  # one of them may get them all called off
 		var before := e.pos
 		var go := SPEED * dt
 		e.pos += e.dir * go
@@ -400,7 +423,7 @@ func _tick_echoes(dt: float) -> void:
 			e.dir = fold.heading if fold.heading != Vector2.ZERO else e.dir
 		elif e.left <= 0.0 or world.room.wall_at(e.pos):
 			world.fx.burst(e.pos, Art.FOAM, 5, 60.0)
-			_echoes.remove_at(i)
+			_echoes.erase(e)
 
 
 # ---------------------------------------------------------------------- chain

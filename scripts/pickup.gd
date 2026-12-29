@@ -50,7 +50,7 @@ func tick(dt: float) -> void:
 	var pull := 38.0
 	if Game.run.stacks(&"magpie") and kind != &"air":
 		pull = 400.0
-	if kind == &"air" and Game.run.hp >= Game.run.max_hp and Game.run.shield > 0:
+	if kind == &"air" and ((Game.run.hp >= Game.run.max_hp and Game.run.shield > 0) or Game.run.weakness == &"bleeding"):
 		pull = 0.0
 	if world.room.pit_at(position):  # the floor went from under it
 		rush = true
@@ -84,6 +84,8 @@ func _collect() -> void:
 		&"brass":
 			run.brass += worth
 			Sfx.play(&"brass")
+		&"air" when run.weakness == &"bleeding":
+			return
 		&"air":
 			if run.hp < run.max_hp:
 				run.hp += 1
