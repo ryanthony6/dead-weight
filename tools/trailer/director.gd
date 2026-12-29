@@ -5,6 +5,12 @@ extends Node
 
 signal ticked
 
+const BOSS_TIPS := [
+	"boss_blood", "boss_bug", "boss_clap", "boss_cloak", "boss_gaze", "boss_grave", "boss_guns", "boss_ink",
+	"boss_lure", "boss_meal", "boss_mirage", "boss_noose", "boss_pearl", "boss_pool", "boss_powder", "boss_retrace",
+	"boss_sight", "boss_star", "boss_star_arm", "boss_string", "boss_tap", "boss_trawl", "boss_trip", "boss_warm",
+	"boss_wave",
+]
 const POINTER := 15.0  ## how briskly the pointer follows the eye
 
 var args := {}
@@ -34,9 +40,9 @@ func _ready() -> void:
 	main = get_tree().root.get_node("Main")
 	world = main.world
 	main.room_entered.connect(_on_room)
-	for h in ["whale", "sleeper_hand", "sleeper_door", "sleeper_gaze", "sleeper_dream"]:  # as if seen before
+	for h in ["whale", "swing", "sleeper_hand", "sleeper_door", "sleeper_gaze", "sleeper_dream"] + BOSS_TIPS:  # as if seen before
 		Game.meta.hints.append(h)
-	if take == "drop":
+	if take in ["drop", "deep"]:
 		_ride_drop()
 	elif take == "card":
 		await get_tree().process_frame
@@ -65,6 +71,8 @@ func _on_room() -> void:
 	p.did.connect(func(w: StringName) -> void: note(w))
 	p.heaved.connect(func(n: int) -> void: note("streak%d" % n))
 	p.hurt_taken.connect(func() -> void: note("hurt"))
+	if args.has("worn") and world.boss:  # a fight that has been going on for a while
+		world.boss.hp = world.boss.max_hp * float(args.worn)
 	auto = not has_method("take_" + take)
 	if not auto:
 		call("take_" + take)
@@ -125,7 +133,7 @@ func _watch() -> void:
 	for part in world.terrain.parts:
 		if &"guns" in part:
 			for g in part.guns:
-				if g.wait > 5.9 and _mark.get(g, 0) < clock - 60:
+				if &"wait" in g and g.wait > 5.9 and _mark.get(g, 0) < clock - 60:
 					_mark[g] = clock
 					note("cannon")
 		if &"shards" in part:
