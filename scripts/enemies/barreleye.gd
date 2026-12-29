@@ -3,7 +3,8 @@ extends Boss
 ## First of the Midnight's three, a barreleye fish with its eyes inside a glass forehead. Eyes ahead, it
 ## hunts with a cone of sight and the dome turns blows aside. Eyes up, it calls down shafts of light and
 ## sees nothing else: that is when to hit it, and enough solid blows crack the dome. It also remembers
-## where you walked, and calls the light down along the way. Walk that way under its own belly.
+## where you walked, and calls the light down along the way. Walk that way under its own belly. The stars
+## it pins to the floor shield it once they are joined up, until one of them is knocked out.
 
 const LIFT := Vector2(0, -16)
 const DOME := Vector2(22, -10)  ## of the glass, from the middle of the sheet, facing right
@@ -15,6 +16,7 @@ const HEM := 21.0
 const UP_TIMES := 1.6
 const DAZED_TIMES := 2.0
 const GLASS_TIMES := 0.5
+const SHIELD_TIMES := 0.5  ## while its figure of stars is whole
 const TAP_TIMES := 0.35  ## for a blow with no weight behind it
 const GLASS := [6, 7, 7]  ## solid blows it takes to break the dome, per phase
 const BELLY := Vector2(60, 42)  ## a shaft that falls this near its middle lands on it
@@ -46,6 +48,7 @@ var across := Vector2.ZERO  ## for the bot: the far side of it
 var track := Node2D.new()
 var shafts: LightShafts
 var strings: JellyStrings
+var figure: Constellation
 var eyes: Sprite2D
 var glass: Sprite2D
 var glow := Node2D.new()
@@ -87,6 +90,7 @@ func ready_up() -> void:
 	track.draw.connect(_draw_track)
 	world.fx.floor_layer.add_child(track)
 	strings = JellyStrings.install(world, title)
+	figure = Constellation.install(world, title)
 
 
 func tempo() -> float:
@@ -123,6 +127,11 @@ func think(dt: float) -> void:
 			_call_down(dt)
 			if timer <= 0.0:
 				_rest(0.3)
+		&"pin":  # eyes up, counting them out
+			eyes.frame = HALFWAY if timer > 1.5 else UP
+			_hover()
+			if timer <= 0.0:
+				_rest(0.1)
 		&"look_wind":
 			eyes.frame = HALFWAY if timer > 0.35 else AHEAD
 			if timer <= 0.0:
@@ -225,14 +234,20 @@ func _next() -> void:
 	attacking = true
 	if plan.is_empty():
 		match phase:
-			1: plan.assign([&"look", &"retrace", &"up", &"dart", &"spit", &"up"])
-			2: plan.assign([&"call", &"look", &"up", &"dart", &"retrace", &"spit", &"up"])
-			3: plan.assign([&"fade", &"up", &"call", &"fade", &"look", &"retrace", &"up", &"dart", &"spit"])
+			1: plan.assign([&"look", &"stars", &"up", &"dart", &"retrace", &"up", &"spit"])
+			2: plan.assign([&"stars", &"look", &"up", &"dart", &"call", &"retrace", &"spit", &"up"])
+			3: plan.assign([&"fade", &"stars", &"up", &"spit", &"fade", &"look", &"dart", &"call", &"retrace", &"up"])
 	match plan.pop_front():
 		&"up":
 			pattern = (pattern + 1) % 2
 			world._hint(&"boss_gaze", "Watch its eyes. While they look up it can't see you: hit it then")
 			enter(&"up_wind", 0.5)
+			Sfx.play(&"eye_turn")
+		&"stars":
+			strings.clear()  # one thing across the floor at a time
+			figure.pin(3 + phase, [6.0, 7.0, 8.0][phase - 1])
+			enter(&"pin", 1.7)
+			world._hint(&"boss_constellation", "Joined up, its stars shield it. Knock one out with the anchor")
 			Sfx.play(&"eye_turn")
 		&"look":
 			turn = 1.0 if randf() < 0.5 else -1.0
@@ -243,6 +258,9 @@ func _next() -> void:
 			world._hint(&"boss_sight", "Don't stand in its light. Cross it fast, get behind it, or put a rock between")
 			Sfx.play(&"eye_turn", 0.0, 0.0, 0.85)
 		&"retrace":
+			if figure.on():  # a trail needs the whole floor
+				_next()
+				return
 			enter(&"flash", 0.5)
 			across = global_position - global_position.direction_to(world.player.global_position) * 96.0
 			world._hint(&"boss_retrace", "It remembers where you walk, and the light falls there. Never double back. Lead it under its own belly")
@@ -253,7 +271,7 @@ func _next() -> void:
 			enter(&"spit_wind", 0.5)
 			Sfx.play(&"eye_turn", 0.0, -3.0, 1.3)
 		&"call":
-			if strings.list.size() >= 2:
+			if strings.list.size() >= 2 or figure.on():
 				_next()
 				return
 			enter(&"call", 0.6)
@@ -303,7 +321,7 @@ func _call_down(dt: float) -> void:
 	next_shaft -= dt
 	if next_shaft > 0.0 or timer < 0.7:
 		return
-	if phase == 3:
+	if phase == 3 and not figure.on():
 		if pattern == 0:
 			_stripes()
 			next_shaft = 1.05
@@ -312,7 +330,7 @@ func _call_down(dt: float) -> void:
 			next_shaft = 1.5
 		return
 	# a scatter round the way they were going when it last saw them
-	next_shaft = [0.5, 0.42][phase - 1]
+	next_shaft = [0.5, 0.42, 0.42][phase - 1]
 	var p := world.player.global_position
 	shafts.drop(p + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 16.0), 26.0, 0.8)
 	shafts.drop(lead(0.6) + Vector2.from_angle(randf() * TAU) * randf_range(0.0, 16.0), 26.0, 0.8)
@@ -440,7 +458,7 @@ func _own_light(at: Vector2) -> void:
 	if dying >= 0.0 or state != &"replay" or off.length() > 1.0:
 		return
 	attacking = false
-	enter(&"lost", 1.5)
+	enter(&"lost", 1.5 * STUN)
 	world.hitstop(0.08)
 	world.shake(3.0)
 	Sfx.play(&"hit_heavy", 0.0, 0.0, 0.8)
@@ -539,7 +557,7 @@ func hurt(hit: Hit) -> bool:
 	if tap:
 		hit.damage *= TAP_TIMES
 	match state:
-		&"up", &"lost":
+		&"up", &"lost", &"pin":
 			hit.damage *= UP_TIMES
 			cracked = solid
 		&"dazed":
@@ -549,6 +567,9 @@ func hurt(hit: Hit) -> bool:
 				hit.damage *= GLASS_TIMES
 				Sfx.play(&"block", 0.1, -5.0, 1.5)
 	var was := phase
+	if figure.shields():
+		hit.damage *= SHIELD_TIMES
+		world.fx.ring(global_position + sprite.offset, 40.0, TONE, 0.2, 2.0)
 	if not super(hit):
 		return false
 	if phase != was:
@@ -586,7 +607,7 @@ func _crack() -> void:
 		return
 	shafts.clear()
 	attacking = false
-	enter(&"dazed", 2.6)
+	enter(&"dazed", 2.6 * STUN)
 	sprite.frame = 5
 	world.hitstop(0.12)
 	world.shake(5.0)
@@ -597,6 +618,7 @@ func _crack() -> void:
 
 # --------------------------------------------------------------------- moments
 func _hush() -> void:
+	figure.clear()
 	shafts.clear()
 	strings.clear()
 	world.bullets.clear()
@@ -658,6 +680,7 @@ func go_down(dt: float) -> void:
 
 func on_death() -> void:
 	track.queue_free()
+	figure.remove()
 	shafts.remove()
 	strings.remove()
 
@@ -715,6 +738,15 @@ func _draw_glow() -> void:
 		glow.draw_polygon(PackedVector2Array([at + Vector2(-9, -4), at + Vector2(9, -4), at + Vector2(30, -190), at + Vector2(-30, -190)]),
 			PackedColorArray([Color(TONE, 0.5), Color(TONE, 0.5), Color(TONE, 0.0), Color(TONE, 0.0)]))
 	glow.draw_texture_rect(soft, Rect2(at - Vector2(big, big) / 2.0, Vector2(big, big)), false, Color(TONE, 0.5))
+	if figure.shields():  # the same stars go round it
+		for i in 6:
+			var a := age * 1.4 + i * TAU / 6.0
+			var star := sprite.offset + Vector2.from_angle(a) * Vector2(58, 40)
+			glow.draw_line(star - Vector2(4, 0), star + Vector2(4, 0), Color(TONE, 0.9), 1.0)
+			glow.draw_line(star - Vector2(0, 4), star + Vector2(0, 4), Color(TONE, 0.9), 1.0)
+		glow.draw_set_transform(sprite.offset, 0.0, Vector2(1.0, 0.69))
+		glow.draw_arc(Vector2.ZERO, 58.0, 0.0, TAU, 48, Color(TONE, 0.45), 1.5)
+		glow.draw_set_transform(Vector2.ZERO)
 	if state == &"look" or (state == &"look_wind" and timer < 0.5):
 		_draw_cone(gaze)
 		if phase == 3:
@@ -750,7 +782,7 @@ func _draw_cone(angle: float) -> void:
 
 # ------------------------------------------------------------------- for the bot
 func peril(at: Vector2) -> float:
-	var d := 0.0
+	var d := figure.peril(at)
 	if state == &"dart" and Feature.near_segment(at, global_position, global_position + aim * left) < HEM + 9.0:
 		d += 1.8
 	if strings.gap_to(at) < 17.0:
@@ -771,6 +803,9 @@ func advice(p: Player) -> Dictionary:
 	for s in strings.list:  # cut a way through before it arrives
 		if absf(s.x - here.x) < 60.0 and (here.x - s.x) * s.way > 0.0 and strings.gap_to(here) < 60.0:
 			return {at = Vector2(s.x, here.y), stand = here, must = true}
+	var star := figure.nearest(here) if not figure.broken and state not in [&"dazed", &"lost"] else Vector2.INF
+	if star != Vector2.INF:  # before anything else
+		return {at = star, stand = star + star.direction_to(here) * 88.0, pull = 1.4, must = true}
 	if state in [&"flash", &"retrace"]:  # a walk past its flank, to the other side
 		return {stand = across, pull = 1.8}
 	if state in [&"look", &"look_wind"]:

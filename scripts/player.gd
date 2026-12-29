@@ -39,6 +39,7 @@ var want_special := 0.0
 var iframes := 0.0
 var drift := Vector2.ZERO  ## outside push in px/s; set it every tick, it is cleared after use
 var shove := Vector2.ZERO  ## like drift, but a planted anchor is no help against it
+var snared := false  ## something has the chain: the dodge button rolls, there is no zipping to it. Cleared after use, like drift
 var burden := 0  ## things clinging on, each one slows; counted afresh every tick
 var god := false
 var brain: Callable  ## dev bot: called instead of reading the controls
@@ -195,6 +196,7 @@ func tick(dt: float) -> void:
 	burden = 0
 	drift = Vector2.ZERO
 	shove = Vector2.ZERO
+	snared = false
 	_mind_the_drop(dt)
 	_animate(dt)
 	ring.queue_redraw()
@@ -349,7 +351,7 @@ func zip_gap() -> float:
 func _use_dodge() -> void:
 	if want_dodge <= 0.0 or state != NORMAL:
 		return
-	if anchor.state == Anchor.FLYING or anchor.state == Anchor.STUCK:
+	if not snared and (anchor.state == Anchor.FLYING or anchor.state == Anchor.STUCK):
 		if _zip_wait <= 0.0:
 			want_dodge = 0.0
 			_start_zip()

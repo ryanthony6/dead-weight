@@ -390,6 +390,15 @@ class Bot:
 		p.move_input = _move
 		var danger := _danger(here)
 		var a := p.anchor
+		if tip.get("roll", false):  # caught by the chain: roll out of it, or wrench it loose
+			if _dodge_wait <= 0.0:
+				_dodge_wait = 0.4
+				if randf() < 0.15 + 0.6 * skill:
+					if p.roll_wait() <= 0.0:
+						p.want_dodge = 0.05
+					else:
+						p.want_attack = 0.05
+			return true
 		if danger > 1.2 and _dodge_wait <= 0.0 and p.state == Player.NORMAL:
 			_dodge_wait = 0.4
 			if randf() < 0.15 + 0.6 * skill:

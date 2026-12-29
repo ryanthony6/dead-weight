@@ -194,10 +194,10 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 | `bosun.gd` | `parts/powder_keg.gd`, a loose keg with a fuse, and `parts/hull_guns.gd`, a terrain feature the boss installs |
 | `clam.gd` | `great_pearl.gd`, `parts/noose.gd`, `parts/shock_rings.gd` |
 | `undertow.gd` | `parts/tidal_wave.gd`, `parts/ink_pools.gd` and `parts/whirlpools.gd`, also a feature; its pull is an ordinary `push_at`, so a planted anchor holds |
-| `countess.gd` | `countess_copy.gd` for the ink and the waltz |
+| `countess.gd` | `countess_copy.gd` for the ink and the waltz, `parts/blood_drops.gd` |
 | `starfish.gd` | `parts/star_beams.gd` for the lasers, and arms that come loose |
-| `barreleye.gd` | `parts/light_shafts.gd` and `parts/jelly_strings.gd` |
-| `isopod.gd` | `parts/graves.gd`, `pillbug.gd`, `undertaker_shell.gd`, `parts/roll_path.gd`, `flung_plates.gd`, `whale_bones.gd` |
+| `barreleye.gd` | `parts/light_shafts.gd`, `parts/jelly_strings.gd` and `parts/constellation.gd` |
+| `isopod.gd` | `parts/graves.gd`, `parts/headstone.gd`, `pillbug.gd`, `undertaker_shell.gd`, `parts/roll_path.gd`, `flung_plates.gd`, `whale_bones.gd` |
 | `lantern.gd` | `parts/warm_light.gd`, `lure.gd`, `suitor.gd`, and `mirage.gd`, a false fish hung on a false lure |
 | `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
 

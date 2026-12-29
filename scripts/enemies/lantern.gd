@@ -477,7 +477,7 @@ func _go_blind(seconds: float) -> void:
 	towing = false
 	attacking = false
 	world.fx.cancel(warning)
-	enter(&"blind", seconds)
+	enter(&"blind", seconds * STUN)
 	Sfx.play(&"lure_out", 0.0)
 	Sfx.play(&"roar", 0.0, -2.0, 1.4)
 	world.hitstop(0.1)
@@ -684,7 +684,7 @@ func on_phase(n: int) -> void:
 
 
 func can_shrug() -> bool:
-	return state not in [&"start", &"trawl", &"slip", &"pounce", &"flare", &"mirage", &"warm_wind", &"warm", &"warm_end"] and not (state == &"blind" and timer > 0.9)
+	return state not in [&"start", &"trawl", &"slip", &"pounce", &"flare", &"mirage", &"warm_wind", &"warm", &"warm_end", &"blind"]
 
 
 func die(hit: Hit) -> void:

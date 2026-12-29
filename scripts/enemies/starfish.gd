@@ -436,7 +436,7 @@ func struck_back(at: Vector2) -> void:
 	goal = INF
 	rate = 0.0
 	attacking = false
-	enter(&"dazed", DAZE)
+	enter(&"dazed", DAZE * STUN)
 	hurt(Hit.new(&"blast", BURN, at.direction_to(global_position), 0.0, at))
 	world.hitstop(0.1)
 	world.shake(4.0)
