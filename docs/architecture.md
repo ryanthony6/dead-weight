@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd` |
@@ -178,10 +178,40 @@ Its parts are in `scripts/enemies/sleeper/`:
 - `world.rift` is null in every other room. `rift.cross(a, b)` returns the `Fold` a step goes into, or null. The anchor keeps the
   folds its chain runs through in `Anchor.folds`, from the diver outwards; haul, zip, chain and barbs all follow that list.
 - Moves are lists of `[seconds to wait, move]` in `_new_set()`, one set per cycle and phase. `_go()` starts a move.
-- `Run.kind()` says whether a room is a fight, a rest or a boss. Depth 3 (`Game.CITY`) has two rooms: 0 is the rest, 1 the Sleeper.
+- `Run.kind()` says whether a room is a fight, a rest or a boss. `Game.ROOMS` is how many rooms each depth has. Depth 3
+  (`Game.MIDNIGHT`) has three bosses, depth 4 (`Game.CITY`) two rooms: 0 is the rest, 1 the Sleeper.
 - `Run.won_at` is the time the Undertow fell. From then on the run counts as won, whatever happens below. `Game.bank()` saves the win and the
   brass so far; it and `end_run()` can be called any number of times without counting anything twice.
 - `Hit.pierce` ignores `blocks()` but not wards. Star Iron sets it.
+
+## The other bosses
+
+Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, line and weakness are in `Game.BOSSES`, where they live in
+`Game.BOSS_ROOMS`, their arenas in `Layouts.ARENAS`. `Run.boss_kind()` is who lives in the current room, `Run.beaten` who has fallen.
+
+| Boss | Its twist |
+|---|---|
+| `bosun.gd` | `parts/powder_keg.gd`, a loose keg with a fuse, and `parts/hull_guns.gd`, a terrain feature the boss installs |
+| `clam.gd` | `great_pearl.gd`, `parts/noose.gd`, `parts/shock_rings.gd` |
+| `undertow.gd` | `parts/tidal_wave.gd`, `parts/ink_pools.gd` and `parts/whirlpools.gd`, also a feature; its pull is an ordinary `push_at`, so a planted anchor holds |
+| `countess.gd` | `countess_copy.gd` for the ink and the waltz |
+| `starfish.gd` | `parts/star_beams.gd` for the lasers, and arms that come loose |
+| `barreleye.gd` | `parts/light_shafts.gd` and `parts/jelly_strings.gd` |
+| `isopod.gd` | `parts/graves.gd`, `pillbug.gd`, `undertaker_shell.gd`, `parts/roll_path.gd`, `flung_plates.gd`, `whale_bones.gd` |
+| `lantern.gd` | `parts/warm_light.gd`, `lure.gd`, `suitor.gd`, and `mirage.gd`, a false fish hung on a false lure |
+| `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
+
+- **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
+  `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
+  `Bullets.tick`, `rusted` in `Anchor._return`.
+- **Hugging.** `Boss._mind_hugs` throws off whoever stays closer than `hug_reach` for `hug_patience` seconds, after a warning. `can_shrug()` says
+  when it is allowed to.
+- **Short swings.** `Anchor.swing` is the weight behind the blow being struck. It grows with the length of chain up to `RUN_UP`, and a haul that
+  starts before the anchor has landed keeps only `YANKED` of it. `Anchor.full` says whether the last haul had all of it, and only then does the
+  catch open the Heave window.
+- **Streak.** `Player.strike` adds to `Run.streak` on the first hit of a Heave. `Player.on_catch` clears it if the last Heave hit nobody.
+- `Player.burden` counts what clings to the diver; whoever clings adds to it every tick.
+- `advice()` and `peril()` on a boss are only for the test bot: where the opening is, and what the floor warnings don't show.
 
 ## UI API
 
@@ -196,29 +226,35 @@ func show_hud(on: bool) -> void                 # the HUD polls Game.run, includ
 func bind(world: World) -> void                 # for the anchor and Heave indicator
 func pick_charm(options: Array[StringName], luck := 0.0) -> StringName   # coroutine, offers rerolls, pauses the tree
 func offer_idol(charm: StringName, curse: StringName) -> bool            # coroutine, pauses. Applies nothing itself
-func boss_card(index: int, name: String, line: String) -> void           # coroutine, 1.8 s, pauses. Call after wipe_in.
-                                                # Index 3, the Sleeper, has its own: 3.7 s
+func boss_card(index: int, name: String, line: String) -> void           # coroutine, 3 to 5 s, pauses. Call after wipe_in.
+                                                # index is BOSSES[kind].card; 3, 4 and 5 have their own
 func depth_card(depth: int) -> void             # coroutine, 2.7 s, pauses. Call between wipe_out and wipe_in.
-                                                # Depth 3, the Drowned City, has its own: 4.9 s
+                                                # Depth 4, the Sunless Throne, has its own: 4.9 s
 func boss_bar(boss: Enemy) -> void              # null hides it
 func objective(text: String, progress := -1.0) -> void    # under the depth name. 0..1 draws a time bar, "" hides it
 func banner(title: String, subtitle := "") -> void
 func toast(text: String) -> void
 func tip(text: String) -> void                  # empty string hides it
-func show_end(won: bool, new_best: bool, deep := &"") -> void            # deep: &"lost" or &"won" against the Sleeper
+func show_end(won: bool, new_best: bool, deep := &"") -> void            # deep: &"lost" below the Undertow, &"won" against the Sleeper
 func wipe_out() -> void                         # coroutine
 func wipe_in() -> void                          # coroutine
 ```
 
-UI runs with `PROCESS_MODE_ALWAYS` and owns pausing. Attack, accept or pause skips the boss and depth cards.
+UI runs with `PROCESS_MODE_ALWAYS` and owns pausing. Attack, accept or pause skips the depth cards. Boss cards
+play to the end (`UiShow.can_skip`).
 
 - Tips can name buttons: `{move}`, `{aim}`, `{attack}`, `{dodge}`, `{special}`, `{interact}`, `{pause}`. They become key caps
   for the current device. Tips and toasts move to whichever side of the screen the player isn't on.
 - The objective's icon comes from `Game.run.objective`. The text and bar are only what `objective()` was last given.
-- `show_end` has four endings. `(false, best)`: died. `(true, best)`: surfaced. `(true, best, &"lost")`: the Sleeper kept you,
+- `show_end` has four endings. `(false, best)`: died. `(true, best)`: surfaced. `(true, best, &"lost")`: lost further down,
   still a win. `(true, best, &"won")`: beat the Sleeper, shown over `ending_deep.png`.
-- Depth 3 has two rooms. They may be numbered 0 and 1, or 4 and 5; `UiKit.room_in` handles both.
-- The boss bar sits at the bottom centre. Kinds listed in `UiHud.PHASES` get notches and one seal per phase (`sleeper`: 65% and 30%).
+- Depth 4 has two rooms. They may be numbered 0 and 1, or 4 and 5; `UiKit.room_in` handles both.
+- The boss bar sits at the bottom centre. Kinds listed in `UiHud.PHASES` get notches and one seal per phase
+  (`sleeper` and `lantern`: 65% and 30%, `countess`: 60% and 25%).
+- The dials left of the whale show the waits for the roll, the zip and the whale; the one the dodge button would use has a gold frame.
+  The same wait runs round the reticle. `UiReticle.dodge_move(player)` says which move that is. A dial coming back plays `skill_ready`.
+- When `Game.run.weakness` is set, it hangs over the diver for a second once the boss card is gone, plays `weakness`, then sits under the air
+  until it is cleared. The boss card finds its weakness through `Game.BOSSES` and stays up long enough to read it.
 - `Game.meta.sleeper_wins` above 0 puts the eye (`title_eye.png`) on the title screen.
 - In the Locker, an anchor with a negative `cost` (or the id `star`) shows as locked until it is in `Game.meta.anchors`.
 - Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`.
@@ -232,8 +268,8 @@ UI runs with `PROCESS_MODE_ALWAYS` and owns pausing. Attack, accept or pause ski
 Sfx.play(name: StringName, pitch_var := 0.06, volume_db := 0.0, pitch := 1.0)
 Sfx.music(name: StringName, fade := 0.8)        # loops; same name again does nothing. Stings play once
 Sfx.stop_music(fade := 0.8)
-Sfx.intensity(high: bool)                       # wreck, reef, trench, sleeper: fight mix (0.5 s) or calm mix (2 s), in step
-Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, city; empty name stops it. On the SFX bus
+Sfx.intensity(high: bool)                       # wreck, reef, trench, midnight, sleeper: fight mix (0.5 s) or calm mix (2 s), in step
+Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, midnight, city; empty name stops it. On the SFX bus
 Sfx.muffle(on: bool)                            # low-pass on the music while paused or at 1 air
 ```
 
@@ -245,7 +281,11 @@ inflate, burst, shoot, spine, zap, dive, bite, sing, ward_pop, spawn, pearl, bra
 crate, keg, freeze, ui_move, ui_ok, ui_back, buy, deny, roar, boss_slam, boss_die, tentacle, clam_open, clam_shut, low_air,
 creak, deck_roll, cannon, cannon_ready, plank_break, overboard, boing, geyser, crystal, mine_beep, hook, fling, trip,
 bell, box_drag, box_done, whale_ready, whale_call, breach, idol, curse, curse_end, fish,
-sleeper_breath, sleeper_wake, sleeper_roar, hand_slam, hand_rake, gaze, gate, whisper, seal_hit, seal_crack, dream_throw, sleeper_die.
+sleeper_breath, sleeper_wake, sleeper_roar, hand_slam, hand_rake, gaze, gate, whisper, seal_hit, seal_crack, dream_throw, sleeper_die,
+whistle, gun_out, broadside, spit_back, cloak_shut, cloak_open, countess_laugh, candle, pearl_roll, pearl_crack, lure_on, lure_out, laser_charge (0.7 s), laser (1.1 s), star_spin, arm_off, mirage, vampire, drink,
+eye_turn, sight, shaft, dome_crack, string_cut, clank, curl, ball_roll (every 0.8 s, `pitch_var` 0), flip, dig, shed, moult,
+fuse (2.6 s, as long as it burns), noose, thread_snap, thunderclap, wave_rise (1.4 s), wave_crash, ink_spread, flash, warm_light, grave,
+jaws, trawl, latch, whirlpool, cork, spout, weakness, skill_ready, skill_wait.
 
 Lengths that matter for timing: `creak` 1.15 s, fits the deck warning. `deck_roll` 2.4 s, fits the lean. `breach` surges for 0.3 s,
 then the whale is out, and it falls back at 1.05 s, so start it 0.3 s before the damage. `whale_call` 3.6 s. `overboard` splashes at 0.31 s.
@@ -255,9 +295,18 @@ The Sleeper: `gaze` climbs for 0.6 s, then the beam sounds for 2 s, so the beam 
 because players dodge by it. `sleeper_breath` 2.1 s, one breath in. `sleeper_wake` 3.0 s, the eyes open at 1.5 s. `sleeper_roar` 2.9 s.
 `sleeper_die` 6.1 s, the final blow at 3.1 s and a clean chord after it. `dream_throw` 0.5 s, the copy lets go at 0.22 s.
 
+The other bosses: `whistle` (0.86 s) and `lure_on` (0.95 s, two notes up, the second at 0.22 s) are warnings; play them with `pitch_var` 0.
+`gun_out` 0.8 s, the gun locks at 0.55 s. `broadside` 1.8 s holds five shots within 0.31 s, so play it once for the whole wall.
+`cloak_shut` 0.63 s, closed at 0.27 s. `cloak_open` 0.5 s. `jaws` 0.6 s, shut at once. `trawl` 2.2 s, full from 0.35 to 1.7 s.
+`pearl_roll` (1.05 s) and `whirlpool` (1.8 s) swell and fade, so repeat them while the thing is there. `spout` 1.1 s and `weakness` 0.9 s start at once.
+`skill_ready` and `skill_wait` are under 0.1 s and very quiet by design.
+
 Music: title, wreck, reef, trench, boss, shop, drop (26.7 s). `wreck_calm`, `reef_calm` and `trench_calm` are used by `intensity`.
 `sleeper` (97.3 s) and `sleeper_calm` play their slow opening once, then loop from 47.12 s, inside the frantic part. Start the fight with
-`intensity(false)` and call `intensity(true)` when the eyes open. Stings: victory, defeat. Ambience: wreck, reef, trench, city.
+`intensity(false)` and call `intensity(true)` when the eyes open. `countess` (49.7 s) is a waltz whose
+every fourth bar is a beat short. `lantern` (54 s) is almost silent for 12 s, full from 30 to 48 s, with little above 900 Hz, which leaves room for
+`lure_on` and `jaws`. Neither has a calm mix. `starfish` (56 s) has five beats to the bar. `midnight` and `midnight_calm` (64 s) are two mixes in step.
+`barreleye` (57.6 s) turns urgent at 38 s, `isopod` (52.8 s) is a funeral march that gallops from 19 s. Stings: victory, defeat. Ambience: wreck, reef, trench, midnight, city.
 
 ## Sprite sheets
 
@@ -284,7 +333,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `glow` | 64x64 | soft round light in stepped alpha, white |
 | `light` | 256x256 | same, for Light2D |
 | `lamp` | 16x24 | 2, hangs on wall faces |
-| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_city` | 16x16 | 8 columns x 3 rows, below |
+| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_midnight`, `tiles_city` | 16x16 | 8 columns x 3 rows, below |
 | `logo` | about 300x96 | 1 |
 | `title_bg` | 640x400 | 1, important things inside the middle 480x270 |
 | `panel`, `panel_hot`, `button`, `button_hot` | 24x24 | nine-patch, 8 px margins |
@@ -292,7 +341,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `whale_icon` | 20x14 | empty, full |
 | `cannon` | 24x20 | ready, firing, cooling. Faces right |
 | `cannonball` | 10x10 | 1 |
-| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_city` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
+| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_midnight`, `pit_city` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
 | `bounce_coral` | 20x20 | rest, squashed, stretched |
 | `geyser` | 24x40 | 0-1 calm, 2-3 bubbling, 4-5 blowing. The vent is centred at y 34 |
 | `current` | 16x16 | 4, flowing right, tiles in both directions |
@@ -303,11 +352,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `target_hatch` | 32x32 | floor hatch, lit |
 | `idol` | 24x30 | whole, spent |
 | `curses` | 12x12 | murk, crew, thin |
-| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_city` | 16x24 | 4 kinds, rooted at the bottom edge |
+| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city` | 16x24 | 4 kinds, rooted at the bottom edge |
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
-| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
+| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -324,13 +373,34 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `ending_deep` | 640x400 | 1. The middle is kept calm for the results panel |
 | `title_eye` | 640x400 | shut, half open, open. Overlay for `title_bg`, cut out around the ship |
 | `city_eye` | 560x220 | shut, half open, open. The same eye with nothing in front of it, for the city arrival card |
+| `countess` | 80x80 | 0-3 hover, arms drawn up, glide, cloak shut, cloak from behind and open, stunned. Faces right |
+| `countess_light` | 10x10 | bright, dim |
+| `lantern` | 128x96 | 0-3 swim, jaws clenched, bite, trawl, blind, eyes and teeth only. Faces right. Rod tips in the frame: swim (111, 15), clenched (109, 11), bite (97, 8), trawl (111, 17), blind (22, 24) |
+| `starfish_arm` | 96x96 | 40 columns, 9 degrees apart, clockwise from right; rows calm, hot, spent. Tip 45 px from the middle |
+| `starfish_core` | 48x48 | eye shut, half open, open, glaring, dazed, dead. Drawn over the arms |
+| `barreleye`, `barreleye_eyes`, `barreleye_dome` | 128x96 | Body: 0-3 swim, dart, dazed, dead. Eyes: up, half way, ahead, wide open, dazed, shut. Dome: whole, one crack, two, broken. Drawn in that order at the same spot, dome centre (86, 38), facing right |
+| `isopod` | 96x80 | 0-3 walk, legs raised, reap, half curled, on his back twice, dug in, dead. Faces right |
+| `isopod_ball` | 56x56 | 0-7 a full turn clockwise, empty shell |
+| `pillbug` | 16x16 | 0-1 walk, 2-5 rolling |
+| `isopod_plate` | 20x20 | 4, spinning |
+| `grave` | 48x32 | mark, half dug, open, filled. Hole centre (24, 21) |
+| `wave_front` | 32x48 | 4 frames, tiles sideways. Front edge at y 43 |
+| `ink_pool` | 80x56 | 0-2 growing, reaching up, wiped. Centre (40, 33) |
+| `snare` | 32x32 | buried, light up, lip opening, jaws wide, shut, stunned |
+| `lantern_lure` | 20x20 | true, false, dead. Hangs from its top centre |
+| `suitor` | 16x12 | 0-1 swim, 2-3 latched. Mouth on the right |
+| `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
+| `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
+| `whirlpool` | 56x40 | 0-3 turning, corked |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread |
+| `skills` | 16x16 | roll, zip, whale |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`.
-`make_sleeper.py` adds frames to sheets the others write, so it always runs last.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`.
+The last three add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
 
@@ -368,14 +438,18 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 
 | Flag | Does |
 |---|---|
-| `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for the Sleeper |
+| `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for a boss |
 | `--menus` | the bot leaves the charm cards to `--press` |
-| `--depth=0..3`, `--room=0..5`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
+| `--depth=0..4`, `--room=0..5`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
 | `--build=24` | that many random charms, about what a run has by the end |
 | `--deeper` | the bot takes the hatch down after the Undertow |
 | `--god`, `--seed=`, `--notutorial`, `--keep` | no damage, fixed randomness, skip tips, keep the test save's progress |
 | `--shot=file.png --at=seconds` | screenshot, can be repeated. Needs a window; `--position -3000,-3000` before `--` hides it |
 | `--press=1.5:attack,2:mouse/300/80,3:hold/move_left/0.5` | sends real input events |
 | `--feature=deck,mine`, `--objective=bells`, `--layout=0`, `--curse=murk`, `--idol`, `--breach=1` | force what the room holds |
+| `--spam` | the bot stands still and hammers both buttons; it should lose to every boss |
+| `--spam=left`, `--beat=0.12` | the bot moves as usual but clicks attack every that many seconds, whatever happens |
 | `--rooms=N`, `--nohints` | stop after that many rooms, skip the first-time tips |
+| `--perf` | once a second: frame times, hitstops, shots and draw calls, with a summary at the end. Add `--disable-vsync` before `--` to see the headroom |
+| `--stress=400` | keeps that many shots in the air |
 | `--quit=seconds` | stop |

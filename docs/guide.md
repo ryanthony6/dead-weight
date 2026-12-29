@@ -6,7 +6,13 @@ Spoilers from here on. The first run teaches the basics.
 
 - **Air** is your health. You start with 5, and one hit costs 1.
 - **Heave:** a ring closes around you as the anchor comes home. Press attack as it arrives and the next throw hits harder, flies faster and
-  goes further. Heaves in a row build a streak that adds damage. Pressing too early spoils that one.
+  goes further. Heaves in a row build a streak that adds damage. Pressing too early spoils that one, and so does hauling before the anchor
+  has landed or from close by. A Heave that hits nobody ends the streak.
+- **It is heavy.** The anchor you start with flies and comes home slowly. Whale Grease speeds up both, and the Grapnel is lighter from the start.
+- **Give it room.** Up close the anchor hits softly. It does full damage at about half its normal reach, and hauling it back before it has
+  landed is weak too.
+- **Waits.** A roll takes 1 second to come back, a zip 2 seconds after you land, the whale 25 seconds. The dials beside the whale and the arc
+  around your aim show them. A short zip lands softly and doesn't set up a Heave.
 - **Walls hurt.** An enemy knocked into a wall takes extra damage. One knocked into a pit is gone, and pays extra pearls.
 - **Zip early.** Press the move button while the anchor is still flying and it stops there, so you can land exactly where you want.
 - **Hold fast.** While the anchor is stuck in the floor, the rolling deck and currents can't move you.
@@ -15,7 +21,8 @@ Spoilers from here on. The first run teaches the basics.
 
 ## A run
 
-Each depth has four fights, a rest stop with a shop, and a boss. One of the four fights has a goal instead. After most fights you choose the
+Each depth has four fights, a rest stop with a shop, and a boss. In the Reef and the Trench the fourth fight is a boss as well, and it pays a
+rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
 next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm.
 
 | Depth | Watch for |
@@ -23,10 +30,12 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 | **The Wreck** | The ship creaks before the deck rolls. Hit a cannon to fire it. Slams break rotten planks into pits |
 | **The Reef** | Currents carry everything. Bounce coral makes the anchor faster and stronger. Geysers bubble before they blow |
 | **The Trench** | Hit a crystal for light, which also dazzles lurkers. Hook a mine to throw it. Zip over the chasms |
+| **The Midnight** | Only if you go deeper after the Undertow. Some of the small lights on the floor have teeth: set them off with the anchor, or knock someone in |
 
 **Goals**
 
-- **Bells:** ring all three within 12 seconds. The dead keep coming until you do.
+- **Bells:** clear the wave first, then ring all three before the first goes quiet. Three rounds, each with a bigger wave and less time. Too slow,
+  and more of them come before you can try again.
 - **Salvage:** hook the strongbox and haul it onto the lit hatch.
 - **Crossing:** get to the far hatch. Nobody has to die.
 
@@ -54,23 +63,59 @@ Elites glow, wear a crown of barnacles and are tougher.
 
 ## Bosses
 
-- **The Bosun.** Get him to charge into a wall and he's dazed.
-- **Mother-of-Pearl.** Shut, she blocks nearly everything. When she opens to breathe in, throw the anchor in her mouth to jam it open.
-- **The Undertow.** Cutting its arms hurts it. Hit the eye when it opens.
+Every boss lays a weakness on you that lasts until it dies. Its name stays under your air. Stand too close for long and a boss throws you off;
+the floor lights up first. Every phase you break drops 1 air, though never the Countess's. The boss at the end of a stage
+leaves 1 more behind when it dies, the ones on the way 2.
 
-Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper.
+| Boss | Where | Your weakness |
+|---|---|---|
+| The Bosun | end of the Wreck | **Leaden:** you walk slower |
+| The Morning Star | fourth room of the Reef | **Dazzled:** rolls take longer to come back |
+| Mother-of-Pearl | end of the Reef | **Brittle:** the Heave window is shorter |
+| The Countess | fourth room of the Trench | **Bleeding:** her hits heal her, and you can't pick up air |
+| The Undertow | end of the Trench | **Waterlogged:** zips take longer to come back |
+| The Stargazer | second room of the Midnight | **Watched:** shots bend toward you |
+| The Lantern | fourth room of the Midnight | **Drawn:** you drift toward its lights |
+| The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
+| The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
+
+- **The Bosun.** From his second phase on he throws lit kegs: hook one and haul it into him. Get him to charge into a wall and he's dazed. When he whistles, guns run out along one side: stand in a lane that isn't lit,
+  or hit a gun before it fires and it shoots him instead.
+- **The Morning Star.** A thin line shows where a beam is about to burn. Walk along with the turning ones. Leave the anchor in the floor
+  between you and an arm, and the beam goes back into her eye. Kill an arm that has come loose before it crawls home.
+- **The Countess.** Once she closes her cloak, anything thrown at it comes straight back. Throw past her, then haul the anchor in through her
+  glowing back. When she splits in three, only the real one has a shadow. The air she drinks from you, up to 3, drops when she dies.
+  From her second phase on she sometimes glows red: every blow heals her until the ring round her runs out. Only the whale breaks through.
+- **Mother-of-Pearl.** Shut, she blocks nearly everything. When she opens to breathe in, throw the anchor in her mouth to jam it open. Knock
+  the great pearl into her and it cracks her open. A weak hit won't turn the pearl.
+  When a ring of pearls closes round you, cut the thread with the anchor. When she claps, roll through each ring as it reaches you.
+- **The Stargazer.** Watch its eyes. While they look up it can't see you, so go for the glass dome. When they look ahead, stay out of the green cone or
+  get behind a pillar. Cut the jelly strings with the anchor.
+  After a flash your path shows up in green and light falls along it: keep going, never back. Lead the path across its own body and it strikes itself.
+- **The Lantern.** Hit the light that swings, from a distance, and it goes blind for a moment. While that light is dim it can't be put out. The
+  lights that only bob are false, and it bites from them. Plant the anchor to stop drifting. When it ploughs
+  across the room, leave the anchor in its mouth and haul. Roll or slam to shake off the small fish.
+  From its second phase on it shows you three fish. Only one is real, the one whose light swings. Hit a false one and it bites.
+  When the light turns into a wide gold circle, get inside and stay there until it fades. Then hit it.
+- **The Undertow.** When the water runs back, plant the anchor in the floor and hold on. Drag the anchor through the ink to wipe it away. Cutting its arms hurts it a little. Hit the eye when it opens. Throw into a whirlpool to cork it, and the eye opens early.
+- **The Undertaker.** His plates stop nearly everything. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
+  and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
+
+Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: two
+fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne.
 
 <details>
 <summary><b>The Sleeper</b></summary>
 
 By far the hardest fight. Losing it doesn't take your win away, and each phase you finish gives 1 air back.
+Once in each phase, the ghost of a boss you beat this run makes one attack.
 
 1. **Asleep.** After a slam its hand is stuck for a moment. Haul the anchor through a stuck hand twice and the head drops within reach.
 2. **Awake.** Hide behind a pillar when its eyes sweep the room. The seal on its head can only be reached by throwing through a wrong door.
 3. **Risen.** The sides of the room join, so a throw off one edge comes back on the other. The seal on its chest is harder to hurt while stars
    are falling. A copy of you throws from where you last threw, so keep moving, and burst it with the anchor.
 
-Save the whale for when it breathes in. Beating it gives 100 brass, its own ending and an anchor that shields don't stop.
+Save the whale for when it breathes in. Beating it gives 60 brass, its own ending and an anchor that shields don't stop.
 
 </details>
 
@@ -82,8 +127,8 @@ Most can be taken more than once, up to the number shown.
 |---|---|---|---|
 | Heavy Fluke | Anchor hits deal 25% more damage. | common | 4 |
 | Long Chain | Throw 25% further. | common | 2 |
-| Whale Grease | Haul 30% faster and 20% harder. | common | 3 |
-| Cork Boots | Move 12% faster. Roll again sooner. | common | 2 |
+| Whale Grease | Throw and haul 30% faster. Hauls hit 20% harder. | common | 3 |
+| Cork Boots | Move 12% faster. Roll and zip again sooner. | common | 2 |
 | Spare Lung | One more air, filled right away. | common | 3 |
 | Black Ice | Hits chill enemies and slow them by 40%. | common | 2 |
 | Shanty Rhythm | The Heave window lasts 50% longer. | common | 2 |
