@@ -290,7 +290,7 @@ func hurt(hit: Hit) -> bool:
 	_flash = 0.35
 	_squash = 0.08
 	var tone := Art.GOLD if hit.heave else (Color.WHITE if soft >= 1.0 else Art.SILVER)
-	world.fx.number(global_position + Vector2(0, -14), hit.damage, tone, hit.heave and soft >= 1.0)
+	world.fx.number(global_position + Vector2(0, -14), hit.damage * Sleeper.TOUGH[head.phase - 1], tone, hit.heave and soft >= 1.0)
 	if hit.kind == &"haul" and state == STUCK:
 		hold -= 1
 		if hold <= 0:

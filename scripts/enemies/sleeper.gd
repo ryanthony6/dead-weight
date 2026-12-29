@@ -9,6 +9,7 @@ const CHASM_RISEN := 5
 const SEAL_TIMES := 1.6  ## damage to the seal on the neck
 const DIM_TIMES := 0.4  ## damage to the seal in the chest while stars are falling
 const DOWN_TIMES := 1.9  ## damage while the head lies on the floor
+const TOUGH := [0.6, 0.7, 0.8]  ## what gets through to it, per phase
 const LIME := Color("acd152")
 const STANDS := [Vector2(-168, 118), Vector2(-72, 142), Vector2(72, 142), Vector2(168, 118)]  ## pillars, from the top middle
 
@@ -273,7 +274,7 @@ func lose_grip(from: SleeperHand) -> void:
 	world.hitstop(0.12)
 	world.shake(5.0)
 	if phase == 1:
-		down = 3.6
+		down = 3.6 * STUN
 		breath = 0.0
 		gone = false
 		for h in hands:
@@ -283,7 +284,7 @@ func lose_grip(from: SleeperHand) -> void:
 		world.bullets.clear()
 		world.fx.text(Vector2(middle(), floor_top() + 20.0), "DOWN", Art.GOLD, 20, 1.2)
 		return
-	from.go_limp(1.6)
+	from.go_limp(1.6 * STUN)
 	drain(Hit.new(&"wall", 34.0))
 	if phase == 2 and not changing() and rift.seal_gate() == null and not gaze.busy():
 		_open_door(6.0)  # letting go tears a door open
@@ -590,6 +591,7 @@ func hurt(hit: Hit) -> bool:
 		if hit.kind != &"bolt":
 			Sfx.play(&"seal_hit", 0.05, -3.0 if not dim() else -9.0)
 			look.pulse()
+	hit.damage *= TOUGH[phase - 1]
 	var landed := super(hit)
 	_flash = minf(_flash, 0.2)  # any more hides the face
 	return landed
@@ -604,7 +606,7 @@ func dim() -> bool:
 func drain(hit: Hit) -> void:
 	if changing():
 		return
-	hp -= hit.damage
+	hp -= hit.damage * TOUGH[phase - 1]
 	_flash = maxf(_flash, 0.12)
 	if hp <= 0.0:
 		die(hit)

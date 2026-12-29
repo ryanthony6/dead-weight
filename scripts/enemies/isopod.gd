@@ -2,10 +2,12 @@ class_name Undertaker
 extends Boss
 ## The last boss of the Midnight: a giant isopod in plates that stop nearly everything. He curls up and
 ## rolls, and a tight chain across his way puts him on his back, belly up. So does one of his own graves.
+## He chains the diver to a headstone; if he rolls into that himself, his plates crack.
 
 const PLATES := 0.42  ## what gets through them
 const BARE := 0.6  ## with plates flung out, and after the moult
 const BELLY := 1.7
+const CRACKED := 5.0  ## seconds his plates stop nothing after he has met his own stone
 const BALL := 20.0  ## his size when curled up
 const TRIP := 17.0  ## how close to the chain his edge has to come
 const REACH := 98.0  ## of a reap
@@ -29,6 +31,8 @@ var plan: Array[StringName] = []
 var path: RollPath
 var plates: FlungPlates
 var graves: Graves
+var stone: Headstone
+var cracked := 0.0
 var pit: Graves.Grave  ## the one he is stuck in
 var arcs: Array[Arc] = []
 var bones: Array[WhaleBones] = []
@@ -77,6 +81,7 @@ func ready_up() -> void:
 	world.fx.floor_layer.add_child(floor_marks)
 	plates = FlungPlates.install(world, self)
 	graves = Graves.install(world, self)
+	stone = Headstone.install(world, self)
 	var r := world.room.rect
 	for side: float in [1.0, -1.0]:
 		var b := WhaleBones.new()
@@ -93,6 +98,7 @@ func think(dt: float) -> void:
 	timer -= dt
 	velocity = Vector2.ZERO
 	_tick_arcs(dt)
+	cracked = maxf(0.0, cracked - dt)
 	var d := to_player()
 	match state:
 		&"start":  # a mound of silt that turns out to have legs
@@ -127,7 +133,7 @@ func think(dt: float) -> void:
 		&"flip":
 			_fly_over(dt)
 		&"back":
-			sprite.frame = BACK + int(age * (9.0 if timer > 0.8 else 16.0)) % 2
+			sprite.frame = BACK + int(age * 16.0) % 2
 			if timer <= 0.45 and timer + dt > 0.45:
 				warning = world.fx.warn_circle(global_position, HEAVE_UP, 1.0)
 			if timer <= 0.0:
@@ -171,6 +177,15 @@ func think(dt: float) -> void:
 				world.fx.burst(global_position + Vector2(randf_range(-28, 28), 4), Color("9a8a74"), 2, 90.0)
 			if timer <= 0.0:
 				_rest(0.1)
+		&"stone":
+			sprite.frame = LEGS
+			face(d)
+			if timer <= 0.0:
+				sprite.frame = SWEEP
+				stone.throw()
+				squash(-0.16)
+				Sfx.play(&"heave", 0.0, 0.0, 0.7)
+				_rest(0.55)
 		&"shed":
 			sprite.frame = LEGS
 			sprite.position.x = sin(age * 60.0) * 1.5
@@ -208,9 +223,9 @@ func _next() -> void:
 	attacking = true
 	if plan.is_empty():
 		match phase:
-			1: plan.assign([&"graves", &"roll", &"reap", &"burrow", &"roll", &"reap"])
-			2: plan.assign([&"roll", &"shed", &"bugs", &"reap", &"graves", &"roll", &"burrow"])
-			3: plan.assign([&"graves", &"roll", &"reap", &"eat", &"roll", &"shed", &"burrow"])
+			1: plan.assign([&"stone", &"roll", &"reap", &"graves", &"roll", &"burrow", &"reap"])
+			2: plan.assign([&"stone", &"roll", &"shed", &"bugs", &"reap", &"graves", &"roll", &"burrow"])
+			3: plan.assign([&"stone", &"roll", &"reap", &"eat", &"graves", &"roll", &"shed", &"burrow"])
 	match plan.pop_front():
 		&"roll":
 			world._hint(&"boss_trip", "Leave the anchor in the floor and hold the chain tight across his path")
@@ -219,11 +234,19 @@ func _next() -> void:
 			if phase == 3 and plates.list.is_empty():  # what little he has left flies off with him
 				for i in 4:
 					plates.fling(path.heading().angle() + (i - 1.5) * 0.9 + PI, 150.0)
+		&"stone":
+			if stone.state != Headstone.GONE:
+				_next()
+				return
+			enter(&"stone", [0.8, 0.72, 0.65][phase - 1])
+			stone.heave(lead(0.35), [60.0, 64.0, 68.0][phase - 1], timer)
+			world._hint(&"boss_headstone", "Chained to a stone? Hit it three times, or let him roll into it")
+			Sfx.play(&"grave", 0.0, 0.0, 1.3)
 		&"reap":
 			enter(&"stalk", 1.3)
 		&"graves":
 			var want: int = [2, 2, 3][phase - 1] - graves.open_ones().size()
-			if want <= 0:
+			if want <= 0 or stone.chained:  # no digging round someone who can't get away
 				_next()
 				return
 			graves.dig(want)
@@ -316,6 +339,8 @@ func _roll(dt: float) -> void:
 	if hole:
 		_fall_in(hole)
 		return
+	if stone.met(before, global_position, BALL):
+		_crack_plates()
 	if RollPath.tripped(world, global_position, way, TRIP):
 		tip(way)
 		return
@@ -355,6 +380,16 @@ func _drop_path() -> void:
 	path = null
 
 
+## His own stone. He rolls on, but what holds him together doesn't.
+func _crack_plates() -> void:
+	cracked = CRACKED
+	world.hitstop(0.12)
+	world.shake(6.0)
+	world.fx.burst(global_position, Art.CREAM, 26, 210.0, {size = 4.0})
+	world.fx.text(global_position + Vector2(0, -58), "PLATES CRACKED", Art.GOLD, 20, 1.3)
+	Sfx.play(&"moult", 0.0, 0.0, 1.4)
+
+
 ## Over he goes.
 func tip(over: Vector2) -> void:
 	_drop_path()
@@ -385,7 +420,7 @@ func _fall_in(hole: Graves.Grave) -> void:
 	pit = hole
 	hop = 0.0
 	global_position = hole.at + Vector2(0, 1)
-	enter(&"back", [4.2, 4.0, 3.7][phase - 1])
+	enter(&"back", [4.2, 4.0, 3.7][phase - 1] * STUN)
 	world.hitstop(0.16)
 	world.shake(7.0)
 	world.charge(0.08)
@@ -424,7 +459,7 @@ func _fly_over(dt: float) -> void:
 	if timer > 0.0:
 		return
 	hop = 0.0
-	enter(&"back", [3.2, 3.0, 2.7][phase - 1])
+	enter(&"back", [3.2, 3.0, 2.7][phase - 1] * STUN)
 	if phase > 1:  # the young hurry to him
 		_call_young()
 	world.shake(5.0)
@@ -567,7 +602,7 @@ func _stagger(seconds: float) -> void:
 	arcs.clear()
 	attacking = false
 	meal = null
-	enter(&"stagger", seconds)
+	enter(&"stagger", seconds * STUN)
 	world.fx.text(global_position + Vector2(0, -52), "Staggered", Art.GOLD, 10, 0.9)
 
 
@@ -631,6 +666,8 @@ func on_phase(n: int) -> void:
 	arcs.clear()
 	plates.clear()
 	graves.fill_all()
+	stone.clear()
+	cracked = 0.0
 	pit = null
 	world.fx.cancel(warning)
 	hop = 0.0
@@ -649,7 +686,7 @@ func on_phase(n: int) -> void:
 		_rest(0.3)
 	else:
 		if state == &"flip":
-			enter(&"back", 2.4)
+			enter(&"back", 2.4 * STUN)
 		plan.assign([&"shed", &"roll", &"bugs"])
 
 
@@ -663,7 +700,7 @@ func hurt(hit: Hit) -> bool:
 	var soft := phase == 3 or not plates.list.is_empty()
 	if open_wide():
 		hit.damage *= BELLY
-	elif hit.kind != &"whale":  # nothing stops the whale
+	elif hit.kind != &"whale" and cracked <= 0.0:  # nothing stops the whale
 		hit.damage *= BARE if soft else PLATES
 	var heavy := hit.heave or hit.kind in [&"slam", &"whale"]
 	var solid: bool = heavy or (hit.kind in [&"throw", &"haul"] and world.player.anchor.swing >= 0.72)
@@ -671,7 +708,7 @@ func hurt(hit: Hit) -> bool:
 		return false
 	if dying >= 0.0:
 		return true
-	if not open_wide() and not soft and hit.kind not in [&"burn", &"chain", &"bolt"]:
+	if not open_wide() and not soft and cracked <= 0.0 and hit.kind not in [&"burn", &"chain", &"bolt"]:
 		world.fx.burst(hit.from.lerp(global_position, 0.75) + Vector2(0, -8), Art.SILVER, 5, 110.0)
 		Sfx.play(&"clank", 0.08, 4.0)
 	if state == &"dizzy" and hit.kind == &"slam":
@@ -699,6 +736,8 @@ func die(hit: Hit) -> void:
 	arcs.clear()
 	plates.clear()
 	graves.fill_all()
+	stone.clear()
+	cracked = 0.0
 	pit = null
 	hop = 0.0
 	gone = false
@@ -741,6 +780,7 @@ func go_down(dt: float) -> void:
 func on_death() -> void:
 	plates.remove()
 	graves.remove()
+	stone.remove()
 	floor_marks.queue_free()
 
 
@@ -786,8 +826,12 @@ func _draw() -> void:
 		for i in 4:
 			var a := age * 5.0 + i * TAU / 4.0
 			draw_rect(Rect2(Vector2((-31.0 if sprite.flip_h else 31.0) + cos(a) * 15.0, -38.0 + sin(a) * 4.0).round(), Vector2(3, 3)), Art.GOLD)
-	elif state == &"back" and dying < 0.0:  # how long he stays down
-		var share := clampf(timer / (4.2 if pit else 3.2), 0.0, 1.0)
+	if cracked > 0.0:  # pieces hanging off him, fewer as they set again
+		for i in ceili(cracked * 1.6):
+			var a := i * 2.4 + age * 1.5
+			draw_rect(Rect2((Vector2(cos(a) * 34.0, -14.0 + sin(a) * 18.0 - hop)).round(), Vector2(5, 4)), Art.CREAM if i % 2 else Art.SILVER)
+	if state == &"back" and dying < 0.0:  # how long he stays down
+		var share := clampf(timer / ((4.2 if pit else 3.2) * STUN), 0.0, 1.0)
 		draw_rect(Rect2(-18, 24, 36, 3), Color(Art.INK, 0.8))
 		draw_rect(Rect2(-17, 25, roundf(34.0 * share), 1), Art.GOLD)
 
@@ -836,7 +880,13 @@ func advice(p: Player) -> Dictionary:
 		return _set_a_trap(p)
 	if gone:
 		return {stand = here, wait = true, pull = 0.3}
-	if state in [&"walk", &"spade", &"up"]:  # keep a grave between the two of us
+	if state in [&"walk", &"spade", &"up", &"stone"] and stone.standing():
+		if stone.chained and stone.left < Headstone.STANDS - 4.0:  # he isn't coming; break it
+			return {at = stone.at, stand = stone.at + stone.at.direction_to(here) * 70.0, must = true}
+		var behind := stone.at + global_position.direction_to(stone.at) * 40.0  # keep it between the two of us
+		if global_position.distance_to(stone.at) < 190.0 and world.room.fits(behind, 7.0) and here.distance_to(behind) < 150.0:
+			return {stand = behind, pull = 1.7}
+	if state in [&"walk", &"spade", &"up"]:  # and so is a grave
 		for g in graves.open_ones():
 			var far := global_position.distance_to(g.at)
 			if far > 40.0 and far < 135.0:

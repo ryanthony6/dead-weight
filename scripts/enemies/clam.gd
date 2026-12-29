@@ -173,7 +173,7 @@ func thread_cut(_at: Vector2) -> void:
 	if dying >= 0.0:
 		return
 	attacking = false
-	enter(&"winded", 1.7)
+	enter(&"winded", 1.7 * STUN)
 	world.fx.text(global_position + Vector2(0, -58), "Winded", Art.GOLD, 10, 1.0)
 	Sfx.play(&"clam_open")
 
@@ -344,7 +344,7 @@ func cracked_by_pearl(at: Vector2) -> void:
 func _jam(iron: Anchor) -> void:
 	if iron:
 		iron.pin(mouth() + Vector2(0, -1))
-	enter(&"jammed", [3.4, 3.0, 2.6][phase - 1])
+	enter(&"jammed", [3.4, 3.0, 2.6][phase - 1] * STUN)
 	attacking = false
 	swallowed = 0
 	world.bullets.clear()

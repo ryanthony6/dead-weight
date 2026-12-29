@@ -4,6 +4,7 @@ extends Enemy
 ## a while to die. Game.BOSSES has their names and the weakness each one lays on the diver.
 
 const HUG_TELL := 0.42  ## warning before a boss throws someone off
+const STUN := 0.4  ## how much of a stun a boss sits out, whoever or whatever dealt it
 
 var cuts := [0.66, 0.33]  ## health fractions that start phase 2 and 3
 var phase := 1
@@ -17,6 +18,7 @@ var gasps := true  ## leaves 1 air behind with every phase that is broken
 var hug_reach := 24.0  ## this far past its own size counts as too close; 0 turns it off
 var hug_blast := 34.0  ## how far past its own size the answer reaches
 var hug_patience := 0.8
+var _stunned := 0.0  ## what was left of a stun a tick ago
 var _hug := 0.0
 var _hug_blow := -1.0  ## seconds until it lands
 var _hug_at := Vector2.ZERO
@@ -59,7 +61,7 @@ func advice(_p: Player) -> Dictionary:
 func feed(from: Vector2) -> void:
 	if dying >= 0.0 or hp >= max_hp:
 		return
-	hp = minf(max_hp, hp + max_hp * 0.035)
+	hp = minf(max_hp, hp + max_hp * 0.02)
 	world.fx.bolt(from, global_position, Art.RED)
 	world.fx.text(global_position + Vector2(0, -44), "Drinks", Art.CORAL)
 
@@ -149,7 +151,10 @@ func die(hit: Hit) -> void:
 
 func tick(dt: float) -> void:
 	if dying < 0.0:
+		if stun > _stunned:  # a new one, from the whale, a wall or a snare
+			stun = maxf(_stunned, stun * STUN)
 		super(dt)
+		_stunned = stun
 		if dying < 0.0:
 			_make_room()
 			_mind_hugs(dt)

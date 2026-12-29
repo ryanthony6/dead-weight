@@ -587,7 +587,7 @@ func drop(kind: StringName, pos: Vector2, count: int, worth := 1) -> Array[Picku
 		fx.text(pos + Vector2(0, -14), "Thin air", Art.LILAC)
 		return out
 	if kind == &"pearl":
-		var due: float = count * PEARLS * (1.0 + 0.4 * Game.run.stacks(&"magpie"))
+		var due: float = count * PEARLS * (1.0 + 0.3 * Game.run.stacks(&"magpie"))
 		count = int(due) + (1 if randf() < fmod(due, 1.0) else 0)
 	for i in count:
 		var p := Pickup.new()
@@ -663,7 +663,7 @@ func charge(amount: float) -> void:
 		return
 	if run.weakness == &"dread":
 		amount *= 0.5
-	run.breach = minf(1.0, run.breach + amount * (1.0 + 0.4 * run.stacks(&"horn")))
+	run.breach = minf(1.0, run.breach + amount * (1.0 + 0.3 * run.stacks(&"horn")))
 	if Breach.can(run):
 		_whale_ready()
 

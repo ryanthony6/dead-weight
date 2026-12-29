@@ -2,13 +2,21 @@ class_name Countess
 extends Boss
 ## The Trench's other boss, a vampire squid in evening dress. She glides, throws her candles and hides among
 ## copies of herself. Inside her cloak nothing gets at her from the front: throw past her, then haul the
-## anchor in through her back. Every blow she lands feeds her, and from the second phase on there are
-## moments when every blow she takes does too.
+## anchor in through her back. When she holds out her hand she is after the chain. Every blow she lands
+## feeds her, and from the second phase on there are moments when every blow she takes does too, while
+## drops of blood float to her: break them all and she chokes.
 
 const GLIDE := 360.0
 const HEM := 14.0  ## half the width of what a glide cuts
 const FLOAT := Vector2(0, -30)
-const THIRST := 4.2  ## seconds she turns blows into health
+const THIRST := 4.5  ## seconds she turns blows into health
+const SIP := 0.01  ## of her health, for every drop that gets to her
+const CHOKED := 1.8  ## seconds she lies open after losing all four
+const TOPPLED := 1.3  ## and after losing her balance
+const ASK := 0.6  ## seconds before the hand is out
+const REACH := 20.0  ## how near the chain has to run for her to take it
+const TAUT := 0.6  ## seconds she only holds the chain, before she reels it in
+const REEL := 250.0
 const TORN_TIMES := 2.3  ## damage while she lies there with her cloak torn
 
 var plan: Array[StringName] = []
@@ -24,8 +32,10 @@ var copies: Array = []
 var turns := 0  ## glides left in the waltz
 var middle := Vector2.ZERO  ## of the dance
 var thirst := 0.0  ## seconds of it left
+var blood: BloodDrops
 var drunk := 0  ## air she has taken; it comes back when she dies
 var glow := Node2D.new()
+var arm := Node2D.new()  ## the one she holds out
 
 
 func ready_up() -> void:
@@ -47,9 +57,13 @@ func ready_up() -> void:
 	timer = 1.7
 	collision_mask = 0
 	set_sprite("countess", 9, FLOAT)
+	arm.material = Art.unlit()
+	arm.draw.connect(_draw_arm)
+	add_child(arm)
 	glow.material = Art.unlit(true)
 	glow.draw.connect(_draw_glow)
 	add_child(glow)
+	blood = BloodDrops.install(world, self)
 
 
 func tempo() -> float:
@@ -135,6 +149,21 @@ func think(dt: float) -> void:
 				squash(0.25)
 		&"cloak":
 			_cloaked(d, dt)
+		&"hand_wind":
+			sprite.frame = 0
+			face(d)
+			if timer <= 0.0:
+				enter(&"hand", 1.2)
+		&"hand":
+			sprite.frame = 0
+			face(d)
+			if _chain_in_reach():
+				world.fx.bolt(hand(), world.player.anchor.global_position, Art.GOLD)
+				_tear("OFF BALANCE", TOPPLED)
+			elif timer <= 0.0:
+				_rest(0.2)
+		&"reel":
+			_reel()
 		&"torn":
 			sprite.frame = 8
 			sprite.offset = FLOAT + Vector2(sin(age * 40.0), 6)
@@ -148,23 +177,21 @@ func think(dt: float) -> void:
 func _rest(seconds: float) -> void:
 	attacking = false
 	sprite.rotation = 0.0
-	enter(&"hover", seconds / tempo())
+	enter(&"hover", seconds * 0.35 / tempo())
 
 
 func _next() -> void:
 	attacking = true
 	if plan.is_empty():
-		match phase:
-			1: plan.assign([&"glide", &"candles", &"cloak", &"glide"])
-			2: plan.assign([&"blood", &"candles", &"glide", &"cloak", &"ink", &"glide"])
-			3: plan.assign([&"blood", &"waltz", &"cloak", &"candles", &"ink"])
-	match plan.pop_front():
+		_deal()
+	_last = plan.pop_front()
+	match _last:
 		&"glide":
 			glides = phase
 			_aim_glide(0.72)
 		&"blood":
 			enter(&"blood_wind", 0.9)
-			world._hint(&"boss_blood", "While she glows red, hitting her heals her. Hold back")
+			world._hint(&"boss_blood", "While she glows red, hitting her heals her. Throw at the blood instead")
 			Sfx.play(&"vampire", 0.0)
 		&"candles":
 			enter(&"candles_wind", 0.55)
@@ -173,6 +200,11 @@ func _next() -> void:
 			enter(&"cloak_wind", 0.7)
 			world._hint(&"boss_cloak", "Throw past her, then haul in through her open back")
 			Sfx.play(&"cloak_open", 0.0, -2.0)
+		&"invite":
+			enter(&"hand_wind", ASK)
+			world._hint(&"boss_invite", "Never throw at her open hand. If the chain is already out when she takes it, she falls")
+			Sfx.play(&"candle", 0.0, 0.0, 0.8)
+			Sfx.play(&"cloak_open", 0.0, -8.0, 1.8)
 		&"ink":
 			enter(&"ink", 0.5)
 			Sfx.play(&"burst", 0.0, 0.0, 0.6)
@@ -186,6 +218,98 @@ func _next() -> void:
 			enter(&"waltz", 0.9)
 
 
+## Shuffles a fresh round of moves. She never opens with a trap, does the same thing twice running, or
+## shuts the cloak right after holding out her hand.
+func _deal() -> void:
+	match phase:
+		1: plan.assign([&"glide", &"glide", &"candles", &"cloak", &"invite"])
+		2: plan.assign([&"glide", &"glide", &"candles", &"cloak", &"invite", &"blood", &"ink"])
+		3: plan.assign([&"blood", &"waltz", &"cloak", &"candles", &"ink", &"invite"])
+	plan.shuffle()
+	while not _well_dealt():
+		plan.shuffle()
+
+
+func _well_dealt() -> bool:
+	if _last == &"" and plan[0] not in [&"glide", &"candles"]:
+		return false
+	var before := _last
+	for move in plan:
+		if move == before or (before == &"invite" and move == &"cloak"):
+			return false
+		before = move
+	return true
+
+
+# ------------------------------------------------------------- the open hand
+## Where the hand is, on the side of the diver.
+func hand() -> Vector2:
+	var d := to_player()
+	return global_position + d.normalized() * clampf(d.length() - 12.0, 16.0, 40.0)
+
+
+## The anchor rests in the floor and the chain runs past her: she takes it, and it holds.
+func _chain_in_reach() -> bool:
+	var p := world.player
+	var iron := p.anchor
+	return iron.holding() and iron.folds.is_empty() and iron.global_position.distance_to(p.global_position) > 50.0 \
+			and Feature.near_segment(global_position, p.global_position, iron.global_position) < REACH
+
+
+## She has the anchor, and reels in whoever is at the other end.
+func _catch() -> void:
+	enter(&"reel", 2.4)
+	world.player.anchor.pin(hand())
+	world.hitstop(0.08)
+	world.shake(3.0)
+	Sfx.play(&"hook")
+	Sfx.play(&"countess_laugh", 0.0, -4.0, 1.2)
+	world.fx.ring(hand(), 26.0, Art.RED, 0.3, 3.0)
+	world.fx.text(world.player.global_position + Vector2(0, -26), "Roll!" if world.player.roll_wait() < TAUT else "Haul!", Art.GOLD, 10, 1.2)
+
+
+func _reel() -> void:
+	var p := world.player
+	var iron := p.anchor
+	var d := -to_player()
+	sprite.frame = 0
+	face(-d)
+	if p.state == Player.ROLL:  # out of it, and she is left holding nothing
+		world.fx.text(p.global_position + Vector2(0, -26), "Slipped away", Art.MINT)
+		_let_go()
+		_rest(0.9)
+	elif iron.state != Anchor.STUCK:  # wrenched loose; she comes after it
+		Game.run.streak = 0
+		_spare(iron)
+		glides = 1
+		_aim_glide(0.72)
+	elif timer <= 0.0:
+		_let_go()
+		_rest(0.3)
+	elif timer < 2.4 - TAUT and d.length() < 32.0:
+		Sfx.play(&"bite")
+		world.fx.burst(p.global_position, Art.RED, 14, 140.0)
+		world.hurt_player_circle(p.global_position, 4.0, title)
+		_let_go()
+		_rest(0.7)
+	else:
+		iron.pin(hand())
+		p.snared = true
+		p.shove += d.normalized() * (REEL if timer < 2.4 - TAUT else 24.0)
+
+
+func _let_go() -> void:
+	var iron := world.player.anchor
+	if state == &"reel" and iron.state == Anchor.STUCK:
+		iron.haul()
+		_spare(iron)
+
+
+## The anchor leaving her hand is not a blow.
+func _spare(iron: Anchor) -> void:
+	iron._hit[self] = true
+
+
 # --------------------------------------------------------------- the red thirst
 func _drink_up() -> void:
 	thirst = THIRST
@@ -193,6 +317,8 @@ func _drink_up() -> void:
 	world.shake(2.5)
 	world.fx.ring(global_position + Vector2(0, -20), 70.0, Art.RED, 0.45, 4.0)
 	world.fx.text(global_position + Vector2(0, -66), "Thirsty", Art.CORAL, 10, 1.2)
+	blood.pour(THIRST)
+	world._hint(&"boss_toast", "Break the four drops before they get to her, and she chokes")
 	_rest(0.2)
 
 
@@ -203,25 +329,43 @@ func _thirst(dt: float) -> void:
 	if randf() < dt * 12.0:
 		world.fx.burst(global_position + Vector2(randf_range(-20, 20), -4), Art.RED, 1, 24.0, {rise = 40.0, life = 0.7, size = 2.0})
 	if thirst <= 0.0:
-		_redden(false)
+		_sober()
 		Sfx.play(&"candle", 0.0, -4.0, 0.6)
+
+
+func _sober() -> void:
+	thirst = 0.0
+	_redden(false)
+	blood.spill()
 
 
 func _redden(on: bool) -> void:
 	sprite.material.set_shader_parameter("rim", Art.RED if on else Color(0, 0, 0, 0))
 
 
-## Takes in most of a blow, but never climbs back into a phase that is over.
-func _drink(hit: Hit) -> void:
+## Never climbs back into a phase that is over.
+func _drink(amount: float, from: Vector2) -> void:
 	var most: float = max_hp * (cuts[phase - 2] if phase > 1 else 1.0)
-	var gain := minf(hit.damage * 0.75, most - hp)
+	var gain := minf(amount, most - hp)
 	Sfx.play(&"drink", 0.08)
 	_flash = 0.3
 	squash(0.12)
 	if gain > 0.0:
 		hp += gain
 		world.fx.text(global_position + Vector2(randf_range(-10, 10), -44), "+%d" % ceili(gain), Art.CORAL)
-	world.fx.bolt(hit.from, global_position + Vector2(0, -20), Art.RED)
+	world.fx.bolt(from, global_position + Vector2(0, -20), Art.RED)
+
+
+## One of the drops has reached her.
+func sip(from: Vector2) -> void:
+	_drink(max_hp * SIP, from)
+
+
+## All of them broken, and nothing to swallow.
+func choke() -> void:
+	_break_off()
+	_sober()
+	_tear("CHOKES", CHOKED)
 
 
 # ------------------------------------------------------------------- floating
@@ -245,7 +389,7 @@ func _inside(at: Vector2) -> Vector2:
 
 # --------------------------------------------------------------------- glide
 func _aim_glide(seconds: float) -> void:
-	var to := lead([0.12, 0.25, 0.3][phase - 1])
+	var to := lead([0.25, 0.32, 0.38][phase - 1])
 	aim = global_position.direction_to(to)
 	left = global_position.distance_to(_inside(global_position + aim * (global_position.distance_to(to) + 95.0)))
 	face(aim)
@@ -295,7 +439,7 @@ func _throw_candle() -> void:
 	if lights.is_empty():
 		return
 	var from := global_position + _light_at(0)
-	var dir := from.direction_to(lead(0.25 if phase > 1 else 0.1))
+	var dir := from.direction_to(lead(0.4 if lights.size() % 2 else 0.1))
 	world.bullets.fire(&"candle", from, dir * (145.0 + 16.0 * phase), {source = title, life = 3.2})
 	lights.pop_front()
 	Sfx.play(&"candle", 0.12, -6.0, 1.3)
@@ -365,12 +509,18 @@ func hurt(hit: Hit) -> bool:
 			return super(hit) if hit.kind != &"throw" else false
 		if hit.kind == &"haul":
 			_tear()
+	if state == &"hand" and hit.kind == &"throw":  # a ghost anchor is let through her fingers
+		if world.player.anchor.state == Anchor.FLYING and world.player.anchor.global_position.distance_to(global_position) < radius + 24.0:
+			_catch()
+		return false
+	if state == &"reel" and hit.kind == &"whale":
+		_let_go()
+		_rest(0.7)
 	if thirst > 0.0 and state != &"torn":
 		if hit.kind == &"whale":  # more than she can swallow
-			thirst = 0.0
-			_redden(false)
+			_sober()
 		elif hit.kind in [&"throw", &"haul", &"zip", &"slam", &"blast"]:
-			_drink(hit)
+			_drink(hit.damage * 0.75, hit.from)
 			return true
 		else:  # what wears her down by itself neither helps nor harms
 			return false
@@ -392,13 +542,13 @@ func _spit_back() -> void:
 	world.fx.burst(at, Art.CORAL, 8, 120.0)
 
 
-func _tear() -> void:
-	enter(&"torn", [2.5, 2.2, 1.9][phase - 1])
+func _tear(word := "TORN", seconds: float = [2.5, 2.2, 1.9][phase - 1]) -> void:
+	enter(&"torn", seconds * STUN)
 	attacking = false
 	world.hitstop(0.1)
 	world.shake(4.0)
 	Sfx.play(&"cloak_open", 0.0, 2.0, 0.8)
-	world.fx.text(global_position + Vector2(0, -62), "TORN", Art.GOLD, 20, 1.1)
+	world.fx.text(global_position + Vector2(0, -62), word, Art.GOLD, 20, 1.1)
 	world.fx.burst(global_position + Vector2(0, -20), Art.RED, 26, 190.0, {size = 3.0})
 
 
@@ -440,16 +590,22 @@ func _send_off() -> void:
 
 
 # ---------------------------------------------------------------------- moments
-func on_phase(_n: int) -> void:
-	plan.clear()
+## Whatever she was in the middle of is off.
+func _break_off() -> void:
+	_let_go()
 	lights.clear()
 	turns = 0
-	thirst = 0.0
-	_redden(false)
+	gone = false
 	_send_off()
 	sprite.rotation = 0.0
 	sprite.offset = FLOAT
 	world.fx.cancel(warning)
+
+
+func on_phase(_n: int) -> void:
+	plan.clear()
+	_break_off()
+	_sober()
 	world.bullets.clear()
 	world.shake(4.0)
 	world.fx.ring(global_position, 110.0, Art.RED, 0.5, 4.0)
@@ -464,23 +620,20 @@ func feed(from: Vector2) -> void:
 
 
 func on_death() -> void:
+	blood.remove()
 	world.drop(&"air", global_position, drunk)
 
 
 func can_shrug() -> bool:
-	return state not in [&"start", &"cloak", &"glide", &"fan"] and not (state == &"torn" and timer > 0.8)
+	return state not in [&"start", &"cloak", &"glide", &"fan", &"hand_wind", &"hand", &"reel", &"torn"]
 
 
 func die(hit: Hit) -> void:
 	if dying >= 0.0:
 		return
-	_send_off()
-	thirst = 0.0
-	_redden(false)
-	world.fx.cancel(warning)
+	_break_off()
+	_sober()
 	super(hit)
-	sprite.rotation = 0.0
-	sprite.offset = FLOAT
 	_circle(8, 40.0)
 	world.set_gloom(0.6, 0.6)
 	Sfx.play(&"countess_laugh", 0.0, 0.0, 0.7)
@@ -514,6 +667,7 @@ func tick(dt: float) -> void:
 	super(dt)
 	if not dead:
 		glow.queue_redraw()
+		arm.queue_redraw()
 		queue_redraw()
 
 
@@ -544,6 +698,29 @@ func _draw_glow() -> void:
 		glow.draw_set_transform(Vector2.ZERO)
 
 
+## A long arm toward the diver, and an open hand.
+func _draw_arm() -> void:
+	if state not in [&"hand_wind", &"hand", &"reel"]:
+		return
+	var k := 1.0 - maxf(timer, 0.0) / ASK if state == &"hand_wind" else 1.0
+	var from := Vector2(0, -26)
+	var at := from.lerp(hand() - global_position + Vector2(0, -12), ease(k, 0.4))
+	var bent := (from + at) / 2.0 + Vector2(0, 7.0 * sin(age * 5.0))
+	arm.draw_texture_rect(Art.tex("glow"), Rect2(at - Vector2(30, 30), Vector2(60, 60)), false, Color(Art.GOLD, 0.55 * k))
+	for w: Array in [[8.0, Art.INK], [5.0, Art.RED], [2.0, Art.CORAL]]:
+		arm.draw_polyline(PackedVector2Array([from, bent, at]), w[1], w[0])
+	var beck := 0.5 + 0.5 * sin(age * 9.0)
+	var way := (at - from).normalized()
+	for i in 5:  # fingers, opening and closing
+		var finger := way.rotated((i - 2) * lerpf(0.55, 0.3, beck)) * (14.0 if i % 4 else 10.0)
+		arm.draw_line(at, at + finger, Art.INK, 5.0)
+		arm.draw_line(at, at + finger, Art.CREAM, 3.0)
+	arm.draw_circle(at, 7.0, Art.INK)
+	arm.draw_circle(at, 5.5, Art.CREAM)
+	if state != &"reel":
+		arm.draw_arc(at, 20.0 + 4.0 * beck, 0.0, TAU, 32, Color(Art.GOLD, 0.9 * k), 2.0)
+
+
 # ------------------------------------------------------------------- for the bot
 func peril(at: Vector2) -> float:
 	if state == &"glide" and Feature.near_segment(at, global_position, global_position + aim * left) < HEM + 8.0:
@@ -559,11 +736,20 @@ func peril(at: Vector2) -> float:
 
 func advice(p: Player) -> Dictionary:
 	var here := p.global_position
-	if thirst > 0.25 or state == &"blood_wind":  # hold back
+	var iron := p.anchor
+	var out := global_position.direction_to(here)
+	if state == &"hand_wind":  # get the chain out past her, or keep it in hand
+		return {stand = global_position + out * 92.0, wait = timer > ASK - 0.2 or timer < 0.12, plant = true, must = true}
+	if state == &"hand":
+		return {stand = global_position + out * 92.0, wait = true, plant = true, must = true}
+	if state == &"reel":
+		return {stand = here + out * 60.0, wait = true, plant = true, must = true, roll = timer < 2.15}
+	if thirst > 0.25 and state != &"torn" and not blood.list.is_empty():
+		return _hunt_drops(here, iron)
+	if (thirst > 0.25 and state != &"torn") or state == &"blood_wind":  # hold back
 		return {wait = true, plant = true, stand = global_position + global_position.direction_to(here) * 110.0}
 	if state != &"cloak":
 		return {wait = gone}
-	var iron := p.anchor
 	if iron.state == Anchor.STUCK and iron.global_position.distance_to(here) > 40.0:
 		var lined := Feature.near_segment(global_position, iron.global_position, here) < radius + 4.0
 		var good := iron.global_position.direction_to(here).dot(guard) > 0.35
@@ -572,3 +758,20 @@ func advice(p: Player) -> Dictionary:
 	# past her shoulder, so that it lands behind
 	var side := here.direction_to(global_position).orthogonal() * (1.0 if int(age) % 2 else -1.0)
 	return {at = global_position + side * 34.0 + here.direction_to(global_position) * 30.0, stand = global_position + global_position.direction_to(here) * 66.0, must = true}
+
+
+## Throws at the nearest drop from the side, so that neither the throw nor the haul goes through her.
+func _hunt_drops(here: Vector2, iron: Anchor) -> Dictionary:
+	if iron.state != Anchor.HELD:
+		return {plant = Feature.near_segment(global_position, here, iron.global_position) < radius + 12.0,
+				stand = here + global_position.direction_to(here) * 30.0, must = true}
+	var near: BloodDrops.Bead = blood.list[0]
+	for d in blood.list:
+		if d.at.distance_to(here) < near.at.distance_to(here):
+			near = d
+	var side := global_position.direction_to(near.at).orthogonal()
+	if side.dot(here - near.at) < 0.0:
+		side = -side
+	var way := here.direction_to(near.at)
+	return {at = near.at, stand = near.at + side * 70.0, pull = 1.6, must = true,
+			wait = here.distance_to(near.at) > 118.0 or Feature.near_segment(global_position, here, here + way * 150.0) < radius + 14.0}

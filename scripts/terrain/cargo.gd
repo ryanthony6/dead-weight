@@ -53,4 +53,4 @@ func jolt() -> void:
 
 
 func fling_power() -> float:
-	return world.terrain.power() * (1.0 + Game.run.stacks(&"gaff"))
+	return world.terrain.power() * (1.0 + 0.6 * Game.run.stacks(&"gaff"))

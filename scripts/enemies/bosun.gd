@@ -230,10 +230,10 @@ func blown_up(at: Vector2, damage: float) -> void:
 	spots.clear()
 	var over := at.direction_to(global_position)
 	knock = over * 170.0
-	tripped = 1.5
+	tripped = 1.5 * STUN
 	sprite.flip_h = over.x > 0.0
 	floored = true
-	enter(&"dazed", 2.2)
+	enter(&"dazed", 2.2 * STUN)
 	world.hitstop(0.14)
 	world.shake(7.0)
 	world.charge(0.08)
@@ -296,7 +296,7 @@ func _charge(dt: float) -> void:
 
 
 func _hit_wall() -> void:
-	enter(&"dazed", [2.2, 1.9, 1.6][phase - 1])
+	enter(&"dazed", [2.2, 1.9, 1.6][phase - 1] * STUN)
 	attacking = false
 	world.shake(5.0)
 	world.hitstop(0.08)
@@ -390,7 +390,7 @@ func shot_by_own_gun(damage: float) -> void:
 	sprite.offset.y = -20.0
 	world.fx.cancel(warning)
 	attacking = false
-	enter(&"dazed", 1.7)
+	enter(&"dazed", 1.7 * STUN)
 	hurt(Hit.new(&"wall", damage, Vector2.ZERO, 0.0, global_position))
 
 

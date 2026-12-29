@@ -653,7 +653,7 @@ func _move_things(dt: float) -> void:
 
 # --------------------------------------------------------------------------- pearls
 func _pay(amount: float) -> void:
-	_part += amount * World.PEARLS * (1.0 + 0.4 * Game.run.stacks(&"magpie"))
+	_part += amount * World.PEARLS * (1.0 + 0.3 * Game.run.stacks(&"magpie"))
 	var whole := int(_part)
 	_part -= whole
 	gained += whole
