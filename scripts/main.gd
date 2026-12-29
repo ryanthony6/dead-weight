@@ -4,7 +4,6 @@ extends Node
 signal room_entered
 signal run_over(won: bool)
 
-const VIEW := Vector2i(480, 270)
 const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod"}  ## the others share one
 
 var world := World.new()
@@ -18,8 +17,6 @@ var _run_id := 0  ## lets coroutines notice that the run they belong to is over
 
 func _ready() -> void:
 	randomize()
-	get_window().size_changed.connect(_fit_view)
-	_fit_view()
 	add_child(world)
 	add_child(ui)
 	ui.start_run.connect(_start_run)
@@ -36,13 +33,6 @@ func _ready() -> void:
 		add_child(Dev.new(self))
 	else:
 		_to_title()
-
-
-## Shows more of the room on odd window sizes instead of black bars.
-func _fit_view() -> void:
-	var size := get_window().size
-	var times := maxi(1, mini(size.x / VIEW.x, size.y / VIEW.y))
-	get_window().content_scale_size = (size / times).max(VIEW)
 
 
 func _to_title() -> void:

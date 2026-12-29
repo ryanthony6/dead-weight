@@ -36,7 +36,7 @@ grows when a Heave hits somebody, and one that hits nobody ends it.
 - Every enemy attack is telegraphed, and one hit costs one air.
 - Actions respond on the frame you press. Nothing takes control away for more than 0.2 s.
 - Every new mechanic gives the anchor another job, and every enemy tests it differently.
-- 480x270 base, whole-number scaling, one shared palette.
+- 480x270 base, scaled to fill the window, one shared palette.
 - All art, sound, music and lettering is made by the scripts in `tools/`.
 
 ## A run
