@@ -24,8 +24,19 @@ func go() -> void:
 						bad += 1
 						print("BAD ", made.id, " turn ", turn, " doors ", doors, ": ", why)
 					r.free()
-	for i in Layouts.FIGHTS.size():
-		pass
+	for who: StringName in Layouts.ARENAS:
+		for doors: int in ([0] if who == &"sleeper" else [1, 2]):  # nobody leaves the Sleeper by a door
+			var arena := Layouts.arena(who)
+			arena.id = String(who)
+			arena.features = []
+			var r := Room.new()
+			r.build(arena, 0, doors)
+			n += 1
+			var why := problem(r, "arena")
+			if why != "":
+				bad += 1
+				print("BAD arena ", who, " doors ", doors, ": ", why)
+			r.free()
 	print("checked ", n, " rooms, ", bad, " bad")
 	quit()
 
