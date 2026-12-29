@@ -64,7 +64,7 @@ Elites glow, wear a crown of barnacles and are tougher.
 ## Bosses
 
 Every boss lays a weakness on you that lasts until it dies. Its name stays under your air. Stand too close for long and a boss throws you off;
-the floor lights up first. A stunned boss is back up in about half a second, so be ready to hit. Every phase you break drops 1 air, though never the Countess's. The boss at the end of a stage
+the floor lights up first. A stunned boss is back up in about a second, so be ready to hit. Every phase you break drops 1 air, though never the Countess's. The boss at the end of a stage
 leaves 1 more behind when it dies, the ones on the way 2.
 
 | Boss | Where | Your weakness |

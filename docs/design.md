@@ -142,7 +142,7 @@ of air, and a rest stop comes right after them. Every other boss leaves one brea
 
 - **Powder run** (Bosun, from phase 2). He lobs lit powder kegs. Each hisses for 2.6 s inside its marked blast. Hook one and haul, and it flies past you into him.
 - **The noose** (Mother-of-Pearl, phase 1). A ring of pearls on a thread closes round the diver. The anchor cuts it; the loose end whips back and winds her, and for
-  a third of a second she can't keep shut. A roll slips through but wins nothing.
+  0.7 s she can't keep shut. A roll slips through but wins nothing.
 - **Thunderclap** (Mother-of-Pearl, from phase 2). Shock rings with no gap, never sooner after each other than a roll comes back. Just before each clap she stands
   wide open for half a second.
 - **Tidal wave** (Undertow, phase 1). The sea draws back for 1.7 s, then a wall of water crosses the room. Only an anchor resting in the floor holds the
@@ -205,7 +205,7 @@ A barreleye fish as big as a rowing boat: dark scales, a clear dome for a forehe
 A giant isopod as big as a cart, with funeral bits caught on his plates. Phases at 64% and 30%.
 
 - **Roll.** He curls up, his path is painted on the floor, and he bounces 2, 3 or 4 times. A tight chain across the path, with the anchor resting in the
-  floor, tips him over for about 0.6 s. A chain lying along the path does nothing.
+  floor, tips him over for about 1.2 s. A chain lying along the path does nothing.
 - **Open graves.** He digs two or three holes, marked first. Stepping in costs 1 air. If he rolls into one he sticks, belly up, a little longer than a trip.
 - **Headstone.** Thrown at the diver, marked 1.2 s ahead. Inside the ring it chains them to it for up to 8 s: 80 px of chain, and the stone drags. A roll or a zip pulls the
   stone along. Three blows break it. If he rolls into it himself his plates stop nothing for 5 s.
@@ -218,8 +218,8 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 3800, Lantern 4000, Undertaker 4300, Sleeper 15000. Every stun a boss suffers is a fifth of what it
-was (`Boss.STUN`), about half a second: time for one good blow. The length is meant to be earned back: every
+Health: Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 3800, Lantern 4000, Undertaker 4300, Sleeper 15000. Every stun a boss suffers is 40% of what it
+was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
 ## The Sleeper
@@ -246,7 +246,7 @@ Every phase change leaves one air behind.
 
 - **Phase 1, Dreaming (100 to 65%).** Its eyes are shut. Two hands grip the edge of the chasm. They slam, pound three times, rake across the whole
   room, or clap together. After a blow a hand is stuck for a moment, and then it takes 1.4 times the damage. Haul the anchor through a stuck
-  hand twice and it slips: the head comes down for 0.7 s and takes 1.9 times the damage.
+  hand twice and it slips: the head comes down for 1.4 s and takes 1.9 times the damage.
 - **Phase 2, Waking (65 to 30%).** The lights go out and the eyes open. The star seal is on its head, and thrown at directly it is out of reach.
   A green **wrong door** opens on the floor with its other side beside the head: throw through it to hit the seal for 1.6 times the damage,
   or walk, roll or zip in to land on its neck and hop down in front. Pulling a hand loose tears another door open.
@@ -274,24 +274,24 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | 25 to 35% | 0 of 10 runs |
-| 1.0, expert | 40 to 50% | 1 of 10 runs |
+| 0.8, good | 25 to 35% | 2 of 12 runs |
+| 1.0, expert | 40 to 50% | 1 of 12 runs |
 
-Before stuns were cut to a fifth and the charms toned down it was 7 of 24 and 11 of 24. Mother-of-Pearl now ends the most runs.
+Before boss stuns were cut to 40% and the charms toned down it was 7 of 24 and 11 of 24. Runs now end all over the first three stages.
 
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
 | Boss | Time | Hits taken | In 1.0.0 | Hammering both buttons |
 |---|---|---|---|---|
-| The Bosun | 91 s | 2.3 | 34 s, 0.4 | loses every time |
-| The Morning Star | 104 s | 3.7 | | loses every time |
-| Mother-of-Pearl | 175 s | 9.0 | 56 s, 0.3 | loses every time |
-| The Countess | 250 s | 9.0 | | loses every time |
-| The Undertow | 153 s | 6.7 | 66 s, 2.3 | loses every time |
-| The Stargazer | 118 s | 6.0 | | loses every time |
-| The Lantern | 231 s | 12.3 | | loses every time |
-| The Undertaker | 226 s | 12.0 | | loses every time |
-| The Sleeper | 647 s | 62 | | loses every time |
+| The Bosun | 87 s | 1.0 | 34 s, 0.4 | loses every time |
+| The Morning Star | 97 s | 1.0 | | loses every time |
+| Mother-of-Pearl | 134 s | 6.5 | 56 s, 0.3 | loses every time |
+| The Countess | 157 s | 5.0 | | loses every time |
+| The Undertow | 145 s | 7.5 | 66 s, 2.3 | loses every time |
+| The Stargazer | 122 s | 9.5 | | loses every time |
+| The Lantern | 196 s | 7.0 | | loses every time |
+| The Undertaker | 194 s | 9.5 | | loses every time |
+| The Sleeper | 626 s | 56 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak. With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.

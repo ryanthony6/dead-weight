@@ -4,7 +4,7 @@ extends Enemy
 ## a while to die. Game.BOSSES has their names and the weakness each one lays on the diver.
 
 const HUG_TELL := 0.42  ## warning before a boss throws someone off
-const STUN := 0.2  ## how much of a stun a boss sits out, whoever or whatever dealt it
+const STUN := 0.4  ## how much of a stun a boss sits out, whoever or whatever dealt it
 
 var cuts := [0.66, 0.33]  ## health fractions that start phase 2 and 3
 var phase := 1
