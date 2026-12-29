@@ -1,8 +1,8 @@
 # Dead Weight
 
-<a href="https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@6ce890f/media/trailer.mp4"><img src="media/trailer.gif" width="100%" alt="Gameplay: throwing the anchor, the Drop, the whale and the bosses"></a>
+<a href="https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@c5bf0df/media/trailer.mp4"><img src="media/trailer.gif" width="100%" alt="Gameplay: throwing the anchor, the Drop, the whale and the bosses"></a>
 
-*Click to watch the [full 30-second trailer with sound](https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@6ce890f/media/trailer.mp4).*
+*Click to watch the [full 34-second trailer with sound](https://cdn.jsdelivr.net/gh/ryanthony6/dead-weight@c5bf0df/media/trailer.mp4).*
 
 Your ship went down and the crew won't stay down. You are the last diver aboard, and the only weapon left is the anchor.
 
@@ -51,6 +51,7 @@ you can call a ghost whale up through the floor.
 |---|---|
 | ![The Wreck](media/shot-wreck.png) **The Wreck.** The deck still rolls and the cannons still fire. | ![The Reef](media/shot-reef.png) **The Reef.** Currents, geysers and coral that bounces the anchor. |
 | ![The Trench](media/shot-trench.png) **The Trench.** Dark, mined, and full of holes. Light the crystals. | ![The Drop](media/shot-drop.png) **The Drop.** Sink between depths. Faster pays better. |
+| ![The Midnight](media/shot-midnight.png) **The Midnight.** Something else brought a light too. | ![The Morning Star](media/shot-boss.png) **The Morning Star.** One of nine bosses. It points at everyone. |
 
 - 9 kinds of enemy and 9 bosses, each with a weakness it lays on you for the fight
 - 28 charms that change the throw, the chain, the haul and the slam
