@@ -6,7 +6,6 @@ const KINDS: Array[StringName] = [&"bells", &"salvage", &"crossing"]
 
 var world: World
 var _wait := 2.4  ## until the next reinforcement
-var _first := true
 
 
 # ------------------------------------------------------------------ planning a run
@@ -91,20 +90,3 @@ func marks(what: String) -> Array[Vector2]:
 		if world.room.marks[c] == what:
 			out.append(world.room.centre(c))
 	return out
-
-
-## Keeps them coming, never more than `most` at once.
-func reinforce(dt: float, most: int, every: float) -> void:
-	var run := Game.run
-	if run.curse == &"crew":
-		most = ceili(most * 1.5)
-	if _first:
-		_first = false
-		for w: Dictionary in Waves.plan(run)[0]:
-			world.spawn(w.kind, world.spawn_spot(w.kind), {elite = w.elite})
-		return
-	_wait -= dt
-	if _wait <= 0.0 and world.enemies.size() + world._rising.size() < most:
-		_wait = every
-		var kind := Waves.choose(run, {}, 3.0)
-		world.spawn(kind, world.spawn_spot(kind))
