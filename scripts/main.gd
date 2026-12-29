@@ -5,8 +5,7 @@ signal room_entered
 signal run_over(won: bool)
 
 const VIEW := Vector2i(480, 270)
-const BOSS_NAMES := ["The Bosun", "Mother-of-Pearl", "The Undertow", "The Sleeper"]
-const BOSS_LINES := ["He still wants the decks clean", "Everyone looks inside once", "It took the ship", "Do not wake it"]
+const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod"}  ## the others share one
 
 var world := World.new()
 var ui := UI.new()
@@ -88,7 +87,8 @@ func _go_to_room() -> void:
 	if id == _run_id and Game.run.kind() == &"boss":
 		if Game.run.depth != Game.CITY:
 			Sfx.play(&"roar")
-		await ui.boss_card(Game.run.depth, BOSS_NAMES[Game.run.depth], BOSS_LINES[Game.run.depth])
+		var who: Dictionary = Game.BOSSES[Game.run.boss_kind()]
+		await ui.boss_card(who.card, who.name, who.line)
 	if id == _run_id:
 		_busy = false
 
@@ -124,7 +124,7 @@ func enter_room() -> void:
 	Sfx.ambience(theme)
 	Sfx.intensity(run.depth != Game.CITY)  # the Sleeper turns it up itself, when it wakes
 	if run.kind() == &"boss":
-		Sfx.music(&"sleeper" if run.depth == Game.CITY else &"boss")
+		Sfx.music(BOSS_MUSIC.get(run.boss_kind(), &"boss"))
 		ui.boss_bar(world.boss)
 	elif run.kind() == &"rest":
 		Sfx.music(&"shop")
@@ -144,7 +144,7 @@ func _on_cleared() -> void:
 	var run := Game.run
 	Sfx.intensity(false)
 	if run.reward == &"elite":
-		run.brass += 3
+		run.brass += 2
 	if run.kind() != &"boss":
 		world.later(0.5, world.pay_reward.bind(run.reward))
 		return
@@ -153,14 +153,14 @@ func _on_cleared() -> void:
 	if Game.locker_level(&"medic"):
 		world.drop(&"air", world.player.global_position, 2)
 	if run.depth == Game.CITY:
-		run.brass += 100
+		run.brass += 60
 		Game.meta.sleeper_wins += 1
 		if not Game.owns_anchor(&"star"):
 			Game.meta.anchors.append("star")
 		Game.bank()
 		world.over = true
 		world.later(3.4, _win.bind(&"won"))
-	elif run.depth == 2:  # the run is won; what happens after this is up to them
+	elif run.boss_kind() == &"undertow":  # the run is won; what happens after this is up to them
 		run.won_at = run.time
 		Game.bank()
 		world.later(2.6, func() -> void:
@@ -208,7 +208,7 @@ func _on_door(reward: StringName) -> void:
 		run.hp = run.max_hp
 		run.curse = &""
 	run.room += 1
-	if run.room >= Game.ROOMS_PER_DEPTH:
+	if run.room >= Game.ROOMS[run.depth]:
 		run.room = 0
 		run.depth += 1
 	run.reward = reward
@@ -218,7 +218,7 @@ func _on_door(reward: StringName) -> void:
 func _on_died() -> void:
 	ui.boss_bar(null)
 	Sfx.music(&"defeat")
-	var won := Game.run.depth == Game.CITY  # losing to the Sleeper doesn't undo the Undertow
+	var won := Game.run.won_at > 0.0  # losing further down doesn't undo the Undertow
 	ui.show_end(won, Game.end_run(won), &"lost" if won else &"")
 	run_over.emit(won)
 

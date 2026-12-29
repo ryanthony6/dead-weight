@@ -12,6 +12,14 @@ var _kick := 0.0
 var _fumble := 0.0
 
 
+## What the dodge button does right now: {name, wait, gap}, in seconds. It rolls unless there is an anchor to zip to.
+static func dodge_move(player: Player) -> Dictionary:
+	var anchor := player.anchor
+	if anchor != null and anchor.state in [Anchor.FLYING, Anchor.STUCK]:
+		return {name = &"zip", wait = player.zip_wait(), gap = player.zip_gap()}
+	return {name = &"roll", wait = player.roll_wait(), gap = player.roll_gap()}
+
+
 func track(p: Node2D) -> void:
 	player = p
 	if p and p.has_signal("heaved") and not p.is_connected("heaved", _on_heaved):
@@ -41,8 +49,16 @@ func _draw() -> void:
 	var held: bool = player.anchor == null or player.anchor.state == Anchor.HELD
 	if _fumble > 0.0:
 		at.x += roundf(sin(_fumble * 70.0) * 2.0)
+	if ui.denied() > 0.0:
+		at.x += roundf(sin(ui.denied() * 60.0) * 2.0)
 	UiKit.draw_icon(self, "crosshair", 0 if held else 1, CELL, at - Vector2(8, 8), 1.0,
 		UiKit.CORAL if _fumble > 0.0 else Color.WHITE)
+	var dodge := dodge_move(player)
+	if dodge.wait > 0.0:  # fills clockwise until the dodge button works again
+		var part := clampf(1.0 - dodge.wait / dodge.gap, 0.0, 1.0)
+		var mid := at + Vector2(0.5, 0.5)
+		draw_arc(mid, 11.0, 0.0, TAU, 28, Color(UiKit.INK, 0.6), 3.0)
+		draw_arc(mid, 11.0, -PI / 2.0, -PI / 2.0 + TAU * part, 28, UiKit.CORAL if ui.denied() > 0.0 else UiKit.FOAM, 1.0)
 	var left: float = player.heave_left()
 	if left > 0.0:  # a ring closing in: press before it reaches the mark
 		draw_arc(at + Vector2(0.5, 0.5), 8.0 + 11.0 * left, 0.0, TAU, 28, UiKit.INK, 3.0)

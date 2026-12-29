@@ -12,10 +12,12 @@ const ROWS := [
 	["Pause", "Esc", "Start"],
 ]
 const TRICKS := [
-	["Heave", "Attack just as the anchor reaches your hand. Too early spoils it."],
+	["Heave", "Let it land, haul it, and attack just as it reaches your hand."],
+	["Swing", "The anchor hits softly up close. Give it room, and let it land."],
 	["Hold fast", "While the anchor is stuck in the floor, nothing can push you."],
 	["Hook", "The anchor grabs mines, kegs and strongboxes. Haul to fling them."],
 	["Trip", "Run with the chain pulled tight and enemies fall over it."],
+	["Waits", "Rolls, zips and the whale need a moment to come back."],
 ]
 
 

@@ -1,6 +1,6 @@
 class_name UiCityCard
 extends UiDepthCard
-## The way down to the Drowned City. Slow, dark and quiet, until something looks back.
+## The way down to the Sunless Throne. Slow, dark and quiet, until something looks back.
 
 const LINE := "Nobody built this for people."
 const EYE := Vector2(560, 220)

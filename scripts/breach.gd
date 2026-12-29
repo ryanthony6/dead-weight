@@ -6,6 +6,7 @@ const RADIUS := 70.0
 const DAMAGE := 60.0
 const STUN := 1.2
 const BOSS_STUN := 0.4
+const WAIT := 25.0  ## seconds before she can be called again, however fast the meter fills
 const RUSH := 0.2  ## the breach sound needs 0.3 s before the whale is out
 const IMPACT := 0.5
 const SPLASH := 1.25
@@ -35,7 +36,7 @@ var _light: PointLight2D
 
 
 static func can(run: Variant) -> bool:
-	return run != null and run.breach >= 1.0
+	return run != null and run.breach >= 1.0 and run.whale_wait <= 0.0
 
 
 func go(w: World, at: Vector2) -> void:

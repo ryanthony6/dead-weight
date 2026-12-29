@@ -104,13 +104,13 @@ func _wind_up() -> void:
 	Sfx.play(&"tentacle", 0.08, -5.0, 0.8)
 	match mode:
 		&"slam":
-			_enter(WIND, 0.68)
+			_enter(WIND, 0.61)
 			warning = world.fx.warn_line(global_position, global_position + aim * reach, 18.0, span)
 		&"sweep":
-			_enter(WIND, 0.9)
+			_enter(WIND, 0.82)
 			swing = aim.angle() - ARC * spin
 		&"grab":
-			_enter(WIND, 0.75)
+			_enter(WIND, 0.68)
 			warning = world.fx.warn_line(global_position, global_position + aim * reach, 12.0, span)
 
 

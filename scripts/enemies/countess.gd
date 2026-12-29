@@ -1,0 +1,574 @@
+class_name Countess
+extends Boss
+## The Trench's other boss, a vampire squid in evening dress. She glides, throws her candles and hides among
+## copies of herself. Inside her cloak nothing gets at her from the front: throw past her, then haul the
+## anchor in through her back. Every blow she lands feeds her, and from the second phase on there are
+## moments when every blow she takes does too.
+
+const GLIDE := 360.0
+const HEM := 14.0  ## half the width of what a glide cuts
+const FLOAT := Vector2(0, -30)
+const THIRST := 4.2  ## seconds she turns blows into health
+const TORN_TIMES := 2.3  ## damage while she lies there with her cloak torn
+
+var plan: Array[StringName] = []
+var aim := Vector2.RIGHT
+var left := 0.0
+var glides := 0
+var guard := Vector2.DOWN  ## the way the shut cloak faces; its back is open
+var orbit := 0.0
+var spin := 1.0
+var lights: Array[float] = []  ## angles of the candles still circling
+var flare := 0.0  ## how far out they are
+var copies: Array = []
+var turns := 0  ## glides left in the waltz
+var middle := Vector2.ZERO  ## of the dance
+var thirst := 0.0  ## seconds of it left
+var drunk := 0  ## air she has taken; it comes back when she dies
+var glow := Node2D.new()
+
+
+func ready_up() -> void:
+	title = "the Countess"
+	boss = true
+	max_hp = 3400.0
+	cuts = [0.6, 0.25]
+	radius = 17.0
+	weight = 800.0
+	speed = 66.0
+	touch = false
+	flying = true
+	pearls = 25
+	death_time = 3.0
+	gasps = false  # she keeps it all
+	hug_reach = 34.0
+	hug_blast = 42.0
+	hug_patience = 0.55
+	timer = 1.7
+	collision_mask = 0
+	set_sprite("countess", 9, FLOAT)
+	glow.material = Art.unlit(true)
+	glow.draw.connect(_draw_glow)
+	add_child(glow)
+
+
+func tempo() -> float:
+	return [1.0, 1.12, 1.28][phase - 1]
+
+
+func think(dt: float) -> void:
+	timer -= dt
+	_thirst(dt)
+	velocity = Vector2.ZERO
+	var d := to_player()
+	match state:
+		&"start":  # comes down with her arms up, lighting one candle after another
+			sprite.frame = 4
+			var k := clampf(1.0 - timer / 1.7, 0.0, 1.0)
+			sprite.offset.y = FLOAT.y - 60.0 * (1.0 - k) * (1.0 - k)
+			sprite.modulate.a = minf(1.0, k * 2.0)
+			_circle(int(k * 8.0), 34.0)
+			if k == 0.0 or (age < dt * 1.5):
+				world.set_gloom(0.35, 1.5)
+				Sfx.play(&"countess_laugh")
+			if timer <= 0.0:
+				lights.clear()
+				world.shake(2.0)
+				_rest(0.4)
+		&"hover":
+			_float_about(d, dt)
+			if timer <= 0.0:
+				_next()
+		&"glide_wind":
+			sprite.frame = 4 if timer > 0.2 else 5
+			velocity = -aim * 20.0
+			if timer <= 0.0:
+				enter(&"glide", 3.0)
+				Sfx.play(&"zip", 0.05, -2.0, 0.7)
+		&"glide":
+			_glide(dt)
+		&"blood_wind":
+			sprite.frame = 4
+			sprite.offset.y = FLOAT.y - 8.0 * sin(clampf(1.0 - timer / 0.9, 0.0, 1.0) * PI)
+			if randf() < dt * 40.0:  # it comes to her from all sides
+				var out := Vector2.from_angle(randf() * TAU)
+				world.fx.burst(global_position + Vector2(0, -20) + out * 54.0, Art.RED, 1, 150.0, {dir = -out, spread = 0.1, life = 0.35, size = 3.0})
+			if timer <= 0.0:
+				_drink_up()
+		&"candles_wind":
+			sprite.frame = 4
+			_circle(8, 46.0 * (1.0 - timer / 0.55))
+			if timer <= 0.0:
+				enter(&"candles", 0.45)
+		&"candles":
+			_float_about(d, dt * 0.6)
+			sprite.frame = 4
+			if timer <= 0.0:
+				timer = 0.26 / tempo()
+				_throw_candle()
+				if lights.is_empty():
+					_rest(0.5)
+		&"ink":
+			sprite.frame = 4
+			if timer <= 0.0:
+				_split()
+		&"fan":  # out of the cloud, one of three
+			global_position = global_position.lerp(aim, 1.0 - exp(-9.0 * dt))
+			sprite.frame = int(age * 6.0) % 4
+			face(d)
+			if timer <= 0.0:
+				gone = false
+				enter(&"among", 0.3 + 0.8 / tempo() * (randi() % 3))
+		&"among":
+			sprite.frame = int(age * 6.0) % 4
+			face(d)
+			if timer <= 0.0:
+				_aim_glide(0.68)
+		&"cloak_wind":
+			sprite.frame = 4
+			face(d)
+			guard = d.normalized()
+			sprite.offset.y = FLOAT.y - 4.0 * sin(clampf(1.0 - timer / 0.7, 0.0, 1.0) * PI)
+			if timer <= 0.0:
+				enter(&"cloak", [3.4, 3.2, 3.0][phase - 1])
+				Sfx.play(&"cloak_shut")
+				squash(0.25)
+		&"cloak":
+			_cloaked(d, dt)
+		&"torn":
+			sprite.frame = 8
+			sprite.offset = FLOAT + Vector2(sin(age * 40.0), 6)
+			if timer <= 0.0:
+				sprite.offset = FLOAT
+				_rest(0.25)
+		&"waltz":
+			_waltz(dt)
+
+
+func _rest(seconds: float) -> void:
+	attacking = false
+	sprite.rotation = 0.0
+	enter(&"hover", seconds / tempo())
+
+
+func _next() -> void:
+	attacking = true
+	if plan.is_empty():
+		match phase:
+			1: plan.assign([&"glide", &"candles", &"cloak", &"glide"])
+			2: plan.assign([&"blood", &"candles", &"glide", &"cloak", &"ink", &"glide"])
+			3: plan.assign([&"blood", &"waltz", &"cloak", &"candles", &"ink"])
+	match plan.pop_front():
+		&"glide":
+			glides = phase
+			_aim_glide(0.72)
+		&"blood":
+			enter(&"blood_wind", 0.9)
+			world._hint(&"boss_blood", "While she glows red, hitting her heals her. Hold back")
+			Sfx.play(&"vampire", 0.0)
+		&"candles":
+			enter(&"candles_wind", 0.55)
+			Sfx.play(&"candle")
+		&"cloak":
+			enter(&"cloak_wind", 0.7)
+			world._hint(&"boss_cloak", "Throw past her, then haul in through her open back")
+			Sfx.play(&"cloak_open", 0.0, -2.0)
+		&"ink":
+			enter(&"ink", 0.5)
+			Sfx.play(&"burst", 0.0, 0.0, 0.6)
+			world.fx.warn_circle(global_position, 40.0, 0.5)
+		&"waltz":
+			Sfx.play(&"countess_laugh")
+			turns = 5
+			middle = world.player.global_position
+			orbit = (global_position - middle).angle()
+			_copy().dance(self)
+			enter(&"waltz", 0.9)
+
+
+# --------------------------------------------------------------- the red thirst
+func _drink_up() -> void:
+	thirst = THIRST
+	_redden(true)
+	world.shake(2.5)
+	world.fx.ring(global_position + Vector2(0, -20), 70.0, Art.RED, 0.45, 4.0)
+	world.fx.text(global_position + Vector2(0, -66), "Thirsty", Art.CORAL, 10, 1.2)
+	_rest(0.2)
+
+
+func _thirst(dt: float) -> void:
+	if thirst <= 0.0:
+		return
+	thirst -= dt
+	if randf() < dt * 12.0:
+		world.fx.burst(global_position + Vector2(randf_range(-20, 20), -4), Art.RED, 1, 24.0, {rise = 40.0, life = 0.7, size = 2.0})
+	if thirst <= 0.0:
+		_redden(false)
+		Sfx.play(&"candle", 0.0, -4.0, 0.6)
+
+
+func _redden(on: bool) -> void:
+	sprite.material.set_shader_parameter("rim", Art.RED if on else Color(0, 0, 0, 0))
+
+
+## Takes in most of a blow, but never climbs back into a phase that is over.
+func _drink(hit: Hit) -> void:
+	var most: float = max_hp * (cuts[phase - 2] if phase > 1 else 1.0)
+	var gain := minf(hit.damage * 0.75, most - hp)
+	Sfx.play(&"drink", 0.08)
+	_flash = 0.3
+	squash(0.12)
+	if gain > 0.0:
+		hp += gain
+		world.fx.text(global_position + Vector2(randf_range(-10, 10), -44), "+%d" % ceili(gain), Art.CORAL)
+	world.fx.bolt(hit.from, global_position + Vector2(0, -20), Art.RED)
+
+
+# ------------------------------------------------------------------- floating
+func _float_about(d: Vector2, dt: float) -> void:
+	orbit += spin * dt * 0.7
+	if randf() < dt * 0.4:
+		spin = -spin
+	var want := world.player.global_position + Vector2.from_angle(orbit) * 104.0 * Vector2(1.0, 0.8)
+	velocity = (_inside(want) - global_position).limit_length(1.0) * speed * tempo()
+	if absf(angle_difference(orbit, (-d).angle())) > 1.2:  # never swings through the diver
+		orbit = (-d).angle()
+	face(d)
+	sprite.frame = int(age * 6.0) % 4
+	sprite.offset.y = FLOAT.y + sin(age * 3.0) * 2.0
+
+
+func _inside(at: Vector2) -> Vector2:
+	var r := world.room.rect.grow(-26.0)
+	return at.clamp(r.position, r.end)
+
+
+# --------------------------------------------------------------------- glide
+func _aim_glide(seconds: float) -> void:
+	var to := lead([0.12, 0.25, 0.3][phase - 1])
+	aim = global_position.direction_to(to)
+	left = global_position.distance_to(_inside(global_position + aim * (global_position.distance_to(to) + 95.0)))
+	face(aim)
+	seconds /= tempo()
+	enter(&"glide_wind", seconds)
+	warning = world.fx.warn_line(global_position, global_position + aim * left, HEM * 2.0, seconds)
+	Sfx.play(&"cloak_open", 0.08, -8.0, 1.5)
+
+
+func _glide(dt: float) -> void:
+	sprite.frame = 5
+	sprite.rotation = aim.angle() if aim.x >= 0.0 else wrapf(aim.angle() - PI, -PI, PI)
+	var before := global_position
+	var go := minf(GLIDE * dt, left)
+	global_position += aim * go
+	left -= go
+	world.hurt_player_segment(before, global_position, HEM, title)
+	world.smash_props(global_position, 14.0)
+	if int(age * 24.0) != int((age - dt) * 24.0):
+		world.fx.ghost(sprite, Color(Art.RED, 0.5), 0.25)
+	if left > 0.5:
+		return
+	sprite.rotation = 0.0
+	glides -= 1
+	if turns > 0:
+		orbit = (global_position - middle).angle()
+		enter(&"waltz", 0.55)
+	elif glides > 0:
+		_aim_glide(0.62)
+	else:
+		_rest(0.75)
+
+
+# ------------------------------------------------------------------- candles
+func _circle(count: int, out: float) -> void:
+	flare = maxf(out, 0.0)
+	lights.clear()
+	for i in count:
+		lights.append(i * TAU / 8.0)
+
+
+func _light_at(i: int) -> Vector2:
+	return Vector2.from_angle(lights[i] + age * 3.2) * flare * Vector2(1.0, 0.8) + Vector2(0, -22)
+
+
+func _throw_candle() -> void:
+	if lights.is_empty():
+		return
+	var from := global_position + _light_at(0)
+	var dir := from.direction_to(lead(0.25 if phase > 1 else 0.1))
+	world.bullets.fire(&"candle", from, dir * (145.0 + 16.0 * phase), {source = title, life = 3.2})
+	lights.pop_front()
+	Sfx.play(&"candle", 0.12, -6.0, 1.3)
+
+
+# ----------------------------------------------------------- ink and the copies
+func _copy() -> Node:
+	var c := world.spawn(&"countess_copy", global_position, {no_drop = true, instant = true, boss = true})
+	copies.append(c)
+	return c
+
+
+## Three of her come out of the cloud. Only one throws a shadow.
+func _split() -> void:
+	gone = true
+	world.fx.disc(global_position + Vector2(0, -20), 46.0, Art.SKY, 0.35)
+	world.fx.burst(global_position + Vector2(0, -20), Art.SKY, 34, 190.0, {size = 4.0, life = 0.8})
+	world.fx.burst(global_position + Vector2(0, -20), Art.MINT, 14, 120.0, {size = 3.0, life = 0.9})
+	world.shake(2.5)
+	var p := world.player.global_position
+	var start := randf() * TAU
+	var spots: Array[Vector2] = []
+	for i in 3:
+		spots.append(_inside(p + Vector2.from_angle(start + i * TAU / 3.0) * Vector2(118.0, 100.0)))
+	spots.shuffle()
+	aim = spots[0]
+	enter(&"fan", 0.55)
+	for i in 2:
+		_copy().fan_out(self, spots[i + 1], 0.85 + 0.8 / tempo() * (i + (0 if randf() < 0.5 else 1)))
+
+
+# --------------------------------------------------------------------- cloak
+func _cloaked(d: Vector2, dt: float) -> void:
+	var turn := [1.15, 1.35, 1.6][phase - 1] * dt as float
+	guard = guard.rotated(clampf(guard.angle_to(d), -turn, turn)).normalized()
+	velocity = d.normalized() * (28.0 + 8.0 * phase) if d.length() > 30.0 else Vector2.ZERO
+	sprite.flip_h = false
+	sprite.frame = 7 if guard.y < -0.35 else 6  # when it faces away we look into the open back
+	sprite.offset = FLOAT + Vector2(sin(age * 24.0) * 0.8, 0)
+	world.hurt_player_circle(global_position, radius + 5.0, title)
+	if timer <= 0.0:
+		squash(-0.25)
+		Sfx.play(&"cloak_open")
+		world.bullets.ring(&"spine", global_position + Vector2(0, -10), 10 + phase * 2, 98.0, randf() * TAU, {source = title, life = 3.0})
+		_rest(0.5)
+
+
+func blocks(hit: Hit) -> bool:
+	if state != &"cloak" or hit.kind == &"whale":
+		return false
+	return not (hit.kind == &"haul" and hit.dir != Vector2.ZERO and _through_back())
+
+
+## The anchor is coming in from behind her.
+func _through_back() -> bool:
+	var iron := world.player.anchor
+	return iron.dir.dot(guard) > 0.3
+
+
+func hurt(hit: Hit) -> bool:
+	if gone or dying >= 0.0:
+		return false
+	if state == &"cloak":
+		if blocks(hit) and not hit.pierce:
+			if hit.kind == &"throw":
+				_spit_back()
+			return super(hit) if hit.kind != &"throw" else false
+		if hit.kind == &"haul":
+			_tear()
+	if thirst > 0.0 and state != &"torn":
+		if hit.kind == &"whale":  # more than she can swallow
+			thirst = 0.0
+			_redden(false)
+		elif hit.kind in [&"throw", &"haul", &"zip", &"slam", &"blast"]:
+			_drink(hit)
+			return true
+		else:  # what wears her down by itself neither helps nor harms
+			return false
+	if state == &"torn":
+		hit.damage *= TORN_TIMES
+	return super(hit)
+
+
+## Whatever is thrown at the shut cloak comes straight back, with spines.
+func _spit_back() -> void:
+	world.player.anchor.haul()
+	Sfx.play(&"spit_back")
+	squash(0.2)
+	world.shake(1.5)
+	var at := global_position + Vector2(0, -10)
+	for i in 3:
+		var dir := at.direction_to(world.player.global_position).rotated((i - 1) * 0.24)
+		world.bullets.fire(&"spine", at + dir * 14.0, dir * 150.0, {source = title, life = 2.4})
+	world.fx.burst(at, Art.CORAL, 8, 120.0)
+
+
+func _tear() -> void:
+	enter(&"torn", [2.5, 2.2, 1.9][phase - 1])
+	attacking = false
+	world.hitstop(0.1)
+	world.shake(4.0)
+	Sfx.play(&"cloak_open", 0.0, 2.0, 0.8)
+	world.fx.text(global_position + Vector2(0, -62), "TORN", Art.GOLD, 20, 1.1)
+	world.fx.burst(global_position + Vector2(0, -20), Art.RED, 26, 190.0, {size = 3.0})
+
+
+# --------------------------------------------------------------------- waltz
+func _waltz(dt: float) -> void:
+	middle = middle.lerp(world.player.global_position, 1.0 - exp(-2.0 * dt))
+	orbit += 1.5 * dt
+	var want := _inside(middle + Vector2.from_angle(orbit) * Vector2(112.0, 92.0))
+	global_position = global_position.move_toward(want, 230.0 * dt)
+	face(to_player())
+	sprite.frame = int(age * 7.0) % 4
+	sprite.offset.y = FLOAT.y - absf(sin(age * 4.0)) * 4.0
+	if timer <= 0.0:
+		turns -= 1
+		if turns <= 0 or _partner() == null:
+			turns = 0
+			_send_off()
+			_rest(0.6)
+		elif turns % 2:
+			_partner().call(&"cut_in")
+			enter(&"waltz", 0.95)
+		else:
+			glides = 1
+			_aim_glide(0.72)
+
+
+func _partner() -> Node:
+	for c: Variant in copies:
+		if is_instance_valid(c) and not c.dead and c.dancing:
+			return c
+	return null
+
+
+func _send_off() -> void:
+	for c: Variant in copies:
+		if is_instance_valid(c) and not c.dead:
+			c.vanish()
+	copies.clear()
+
+
+# ---------------------------------------------------------------------- moments
+func on_phase(_n: int) -> void:
+	plan.clear()
+	lights.clear()
+	turns = 0
+	thirst = 0.0
+	_redden(false)
+	_send_off()
+	sprite.rotation = 0.0
+	sprite.offset = FLOAT
+	world.fx.cancel(warning)
+	world.bullets.clear()
+	world.shake(4.0)
+	world.fx.ring(global_position, 110.0, Art.RED, 0.5, 4.0)
+	Sfx.play(&"countess_laugh", 0.0, 0.0, 1.0 - 0.06 * phase)
+	if state != &"torn":
+		_rest(0.7)
+
+
+func feed(from: Vector2) -> void:
+	drunk = mini(drunk + 1, 3)
+	super(from)
+
+
+func on_death() -> void:
+	world.drop(&"air", global_position, drunk)
+
+
+func can_shrug() -> bool:
+	return state not in [&"start", &"cloak", &"glide", &"fan"] and not (state == &"torn" and timer > 0.8)
+
+
+func die(hit: Hit) -> void:
+	if dying >= 0.0:
+		return
+	_send_off()
+	thirst = 0.0
+	_redden(false)
+	world.fx.cancel(warning)
+	super(hit)
+	sprite.rotation = 0.0
+	sprite.offset = FLOAT
+	_circle(8, 40.0)
+	world.set_gloom(0.6, 0.6)
+	Sfx.play(&"countess_laugh", 0.0, 0.0, 0.7)
+
+
+## Her candles go out one by one, then the dress comes down with nobody in it.
+func go_down(dt: float) -> void:
+	sprite.frame = 8
+	if dying < 1.9:
+		var lit := 8 - int(dying / 1.9 * 9.0)
+		while lights.size() > maxi(lit, 0):
+			world.fx.burst(global_position + _light_at(0), Art.SKY, 8, 90.0)
+			lights.pop_front()
+			Sfx.play(&"candle", 0.05, -2.0, 0.6)
+		world.shake(1.0)
+	else:
+		lights.clear()
+		_squash = clampf((dying - 1.9) * 1.1, 0.0, 0.75)
+		sprite.modulate.a = 1.0 - smoothstep(2.5, 3.0, dying)
+		if randf() < dt * 30.0:
+			world.fx.burst(global_position + Vector2(randf_range(-26, 26), -4), Art.RED, 2, 50.0, {size = 3.0, life = 0.8})
+		world.set_gloom(0.0, 1.0)
+
+
+func _move(motion: Vector2) -> void:
+	if not gone:
+		global_position = _inside(global_position + motion)
+
+
+func tick(dt: float) -> void:
+	super(dt)
+	if not dead:
+		glow.queue_redraw()
+		queue_redraw()
+
+
+# --------------------------------------------------------------------- drawing
+func _draw() -> void:
+	draw_set_transform(Vector2(0, 8), 0.0, Vector2(1.0, 0.4))
+	draw_circle(Vector2.ZERO, 20.0, Color(Art.INK, 0.5 if not gone else 0.0))
+
+
+func _draw_glow() -> void:
+	var soft := Art.tex("glow")
+	var sheet := Art.tex("countess_light")
+	if thirst > 0.0:  # a slow heartbeat of red; it thins out as it ends
+		var pulse := 40.0 + 9.0 * absf(sin(age * 5.0))
+		var tone := Color(Art.RED, 0.62 * minf(1.0, thirst))
+		glow.draw_texture_rect(soft, Rect2(Vector2(-pulse, -22.0 - pulse), Vector2(pulse, pulse) * 2.0), false, tone)
+		glow.draw_arc(Vector2(0, -20), 36.0, -PI / 2.0, -PI / 2.0 + TAU * thirst / THIRST, 40, Color(Art.CORAL, 0.8), 1.0)
+	for i in lights.size():
+		var at := _light_at(i)
+		glow.draw_texture_rect(soft, Rect2(at - Vector2(13, 13), Vector2(26, 26)), false, Color(Art.SKY, 0.6))
+		glow.draw_texture_rect_region(sheet, Rect2((at - Vector2(5, 5)).round(), Vector2(10, 10)), Art.cell(sheet, int(age * 8.0 + i) % 2, 2))
+	if state == &"cloak":  # her open back glows, so it can be found from any side
+		var back := (-guard).angle()
+		var pulse := 0.5 + 0.25 * sin(age * 9.0)
+		for w: float in [5.0, 2.0]:
+			glow.draw_set_transform(Vector2(0, -14), 0.0, Vector2(1.0, 0.85))
+			glow.draw_arc(Vector2.ZERO, 38.0, back - 0.75, back + 0.75, 16, Color(Art.CORAL, pulse * (0.4 if w > 3.0 else 1.0)), w)
+		glow.draw_set_transform(Vector2.ZERO)
+
+
+# ------------------------------------------------------------------- for the bot
+func peril(at: Vector2) -> float:
+	if state == &"glide" and Feature.near_segment(at, global_position, global_position + aim * left) < HEM + 8.0:
+		return 1.8
+	if state == &"cloak" and at.distance_to(global_position) < radius + 24.0:
+		return 1.6
+	var d := 0.0
+	for c: Variant in copies:
+		if is_instance_valid(c) and not c.dead:
+			d += c.peril(at)
+	return d
+
+
+func advice(p: Player) -> Dictionary:
+	var here := p.global_position
+	if thirst > 0.25 or state == &"blood_wind":  # hold back
+		return {wait = true, plant = true, stand = global_position + global_position.direction_to(here) * 110.0}
+	if state != &"cloak":
+		return {wait = gone}
+	var iron := p.anchor
+	if iron.state == Anchor.STUCK and iron.global_position.distance_to(here) > 40.0:
+		var lined := Feature.near_segment(global_position, iron.global_position, here) < radius + 4.0
+		var good := iron.global_position.direction_to(here).dot(guard) > 0.35
+		var spot := global_position + iron.global_position.direction_to(global_position) * 58.0
+		return {stand = spot, pull = 2.0, wait = true, plant = not (lined and good), haul = lined and good, must = true}
+	# past her shoulder, so that it lands behind
+	var side := here.direction_to(global_position).orthogonal() * (1.0 if int(age) % 2 else -1.0)
+	return {at = global_position + side * 34.0 + here.direction_to(global_position) * 30.0, stand = global_position + global_position.direction_to(here) * 66.0, must = true}

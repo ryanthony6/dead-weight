@@ -288,9 +288,9 @@ const REST := [
 	".............",
 ]
 
-## One arena per depth.
-const BOSS := [
-	[
+## One arena per boss.
+const ARENAS := {
+	&"bosun": [
 		"................",
 		"................",
 		"................",
@@ -309,7 +309,46 @@ const BOSS := [
 		"................",
 		"................",
 	],
-	[
+	&"starfish": [  # a ring of rocks round the middle; her light stops at them
+		"................",
+		"................",
+		"..........##....",
+		"..........##....",
+		"................",
+		"................",
+		"................",
+		"....##..........",
+		"....##..........",
+		"....##..........",
+		"................",
+		"................",
+		"................",
+		"..........##....",
+		"..........##....",
+		"................",
+		"................",
+	],
+	&"barreleye": [  # rocks to get behind when it looks round
+		"................",
+		"................",
+		"................",
+		"...##...........",
+		"...##...........",
+		"................",
+		"................",
+		"................",
+		"........##......",
+		"........##......",
+		"................",
+		"................",
+		"................",
+		"...##...........",
+		"...##...........",
+		"................",
+		"................",
+		"................",
+	],
+	&"clam": [
 		"................",
 		"................",
 		"................",
@@ -329,7 +368,26 @@ const BOSS := [
 		"................",
 		"................",
 	],
-	[
+	&"isopod": [  # room to roll, with four blocks to come off at odd angles
+		"................",
+		"................",
+		"................",
+		"..........##....",
+		"..........##....",
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		".....##.........",
+		".....##.........",
+		"................",
+		"................",
+		"................",
+	],
+	&"undertow": [
 		"................",
 		"................",
 		"................",
@@ -349,7 +407,7 @@ const BOSS := [
 		"................",
 		"................",
 	],
-	[  # one screen, with the drop along the top. Pillars are placed by the Sleeper
+	&"sleeper": [  # one screen, with the drop along the top. Pillars are placed by the Sleeper
 		"oooooooooooooooooooooooooooo",
 		"oooooooooooooooooooooooooooo",
 		"oooooooooooooooooooooooooooo",
@@ -364,23 +422,59 @@ const BOSS := [
 		"............................",
 		"............................",
 	],
-]
+	&"countess": [  # a ballroom: pillars down both sides, the middle left free
+		"................",
+		"................",
+		"................",
+		"................",
+		"..##......##....",
+		"..##......##....",
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		"..##......##....",
+		"..##......##....",
+		"................",
+		"................",
+		"................",
+	],
+	&"lantern": [  # open water: little to stub a toe on in the dark
+		"................",
+		"................",
+		"................",
+		"................",
+		"................",
+		".....##.........",
+		".....##.........",
+		"................",
+		"................",
+		"................",
+		".....##.........",
+		".....##.........",
+		"................",
+		"................",
+		"................",
+		"................",
+	],
+}
+
+
+static func arena(boss: StringName) -> Dictionary:
+	return {rows = _widen(ARENAS[boss]), index = -1}
 
 
 ## Full-width rows, flipped at random for fights.
-static func pick(kind: StringName, depth: int, avoid := -1) -> Dictionary:
+static func pick(kind: StringName, avoid := -1) -> Dictionary:
 	var index := -1
 	var rows: Array = REST
-	if kind == &"boss":
-		rows = BOSS[depth]
-	elif kind == &"fight":
+	if kind == &"fight":
 		index = randi() % FIGHTS.size()
 		if index == avoid:
 			index = (index + 1) % FIGHTS.size()
 		rows = FIGHTS[index]
-	var out: Array[String] = []
-	for row: String in rows:
-		out.append(row + row.reverse() if row.length() < 20 else row)
+	var out := _widen(rows)
 	if kind == &"fight":
 		if randf() < 0.5:
 			out.reverse()
@@ -388,3 +482,11 @@ static func pick(kind: StringName, depth: int, avoid := -1) -> Dictionary:
 			for i in out.size():
 				out[i] = out[i].reverse()
 	return {rows = out, index = index}
+
+
+## Half rows are mirrored.
+static func _widen(rows: Array) -> Array[String]:
+	var out: Array[String] = []
+	for row: String in rows:
+		out.append(row + row.reverse() if row.length() < 20 else row)
+	return out

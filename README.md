@@ -7,7 +7,7 @@
 Your ship went down and the crew won't stay down. You are the last diver aboard, and the only weapon left is the anchor.
 
 Dead Weight is a top-down pixel action roguelite made with Godot. A run goes down through 18 rooms and takes about 15 minutes.
-Something bigger is asleep below that.
+Below that there is a stage most divers never see, and something bigger asleep under it.
 
 ## Play
 
@@ -28,7 +28,9 @@ You have one anchor and two buttons.
 
 So every throw asks: bring the anchor to me, or bring me to the anchor?
 
-Press attack just as it reaches your hand and the next throw is a **Heave**, much harder than usual. Mashing spoils it.
+Press attack just as it reaches your hand and the next throw is a **Heave**, much harder than usual. Mashing spoils it,
+and so does hauling before the anchor has landed.
+Give the anchor room to swing: up close it hits softly. Rolls, zips and the whale take a moment to come back.
 
 The anchor does more than hit things. Stuck in the floor, it holds you against currents and a rolling deck. It hooks mines and
 powder kegs so you can fling them, trips anyone who runs into the tight chain, and knocks enemies overboard. Land enough good hits and
@@ -50,7 +52,7 @@ you can call a ghost whale up through the floor.
 | ![The Wreck](media/shot-wreck.png) **The Wreck.** The deck still rolls and the cannons still fire. | ![The Reef](media/shot-reef.png) **The Reef.** Currents, geysers and coral that bounces the anchor. |
 | ![The Trench](media/shot-trench.png) **The Trench.** Dark, mined, and full of holes. Light the crystals. | ![The Drop](media/shot-drop.png) **The Drop.** Sink between depths. Faster pays better. |
 
-- 9 kinds of enemy and 4 bosses
+- 9 kinds of enemy and 9 bosses, each with a weakness it lays on you for the fight
 - 28 charms that change the throw, the chain, the haul and the slam
 - Goals besides fighting: ring the bells, haul the strongbox, cross the drop
 - 4 anchors and permanent upgrades to buy with brass
@@ -75,6 +77,8 @@ python make_font.py
 python make_world.py
 python make_extra.py
 python make_sleeper.py
+python make_bosses.py
+python make_midnight.py
 python make_audio.py
 ```
 

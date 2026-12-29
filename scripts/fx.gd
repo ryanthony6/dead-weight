@@ -142,6 +142,11 @@ func bolt(from: Vector2, to: Vector2, color: Color) -> void:
 		s.points.append(from.lerp(to, i / float(n)) + side * wobble)
 
 
+## A straight flash along a line, for shots too quick to see.
+func streak(from: Vector2, to: Vector2, color: Color, time := 0.15, width := 6.0) -> void:
+	_shape(&"streak", from, to, 0.0, width, color, time)
+
+
 func decal(pos: Vector2, color: Color) -> void:
 	if world.room.pit_at(pos):
 		return
@@ -233,6 +238,9 @@ func _draw() -> void:
 				var thick := s.radius - hole
 				if thick > 0.5:
 					draw_arc(s.a, hole + thick / 2.0, 0, TAU, 40, c, thick)
+			&"streak":
+				c.a *= 1.0 - k
+				draw_line(s.a, s.b, c, maxf(1.0, s.width * (1.0 - k)))
 			&"bolt":
 				c.a *= 1.0 - k
 				draw_polyline(s.points, c, 3.0)

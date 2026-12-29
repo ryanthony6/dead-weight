@@ -16,6 +16,7 @@ var hands: Array[SleeperHand] = []  ## left, right
 var rift: Rift
 var gaze: Gaze
 var dreams: Dreams
+var nightmare: Nightmare
 var pillars: Array[Pillar] = []
 var look: SleeperLook
 
@@ -37,13 +38,14 @@ var _done := {}  ## one-off moments of the running phase change or death
 func ready_up() -> void:
 	title = "the Sleeper"
 	boss = true
-	max_hp = 7000.0
+	max_hp = 15000.0
 	cuts = [0.65, 0.3]
 	radius = 34.0
 	weight = 9000.0
 	touch = false
 	flying = true
 	pearls = 60
+	gasps = false  # sees to it itself, below
 	death_time = 5.4
 	collision_mask = 0
 	gone = true
@@ -115,6 +117,9 @@ func _arrive() -> void:
 	dreams = Dreams.new()
 	dreams.setup(world, title)
 	world.fx.get_parent().add_child(dreams)
+	nightmare = Nightmare.new()
+	nightmare.setup(world, title)
+	world.fx.get_parent().add_child(nightmare)
 	for at: Vector2 in STANDS:
 		var p := Pillar.new()
 		p.setup(world, world.room.cell(Vector2(middle() + at.x, top() + at.y)))
@@ -153,6 +158,12 @@ func _run_plan(_dt: float) -> void:
 
 
 func _new_set() -> void:
+	_pick_set()
+	if cycle == 1:  # once in every phase, in the thick of it
+		plan.insert(2, [1.0, &"nightmare"])
+
+
+func _pick_set() -> void:
 	match phase:
 		1:
 			var sets := [
@@ -227,6 +238,8 @@ func _go(move: StringName) -> bool:
 			arm = randf() * 400.0
 		&"brood":
 			_call_brood(3)
+		&"nightmare":
+			nightmare.dream(floor_top(), tempo())
 	return true
 
 
@@ -429,6 +442,7 @@ func on_phase(n: int) -> void:
 	gone = true
 	hp = max_hp * cuts[n - 2]
 	gaze.stop()
+	nightmare.stop()
 	rift.shut()
 	world.bullets.clear()
 	for h in hands:
@@ -607,6 +621,7 @@ func die(hit: Hit) -> void:
 	fall = 0.0
 	breath = 0.0
 	dreams.clear()
+	nightmare.stop()
 	super(hit)
 	Sfx.play(&"seal_crack")
 	Sfx.play(&"sleeper_die")
@@ -647,6 +662,10 @@ func _slip(h: SleeperHand) -> void:
 	h.leave()
 
 
+func can_shrug() -> bool:
+	return phase == 3 and not changing()
+
+
 func tick(dt: float) -> void:
 	super(dt)
 	if dead:
@@ -657,6 +676,7 @@ func tick(dt: float) -> void:
 		gaze.eye = look.eye()
 		gaze.tick(dt)
 		dreams.tick(dt)
+		nightmare.tick(dt)
 		for p in pillars:
 			p.tick(dt)
 	look.tick(dt)

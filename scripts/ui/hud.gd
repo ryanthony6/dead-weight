@@ -6,7 +6,11 @@ const AIR := Vector2(12, 12)
 const COIN := Vector2(10, 10)
 const CHARM := Vector2(20, 20)
 const WHALE := Vector2(20, 14)
-const PHASES := {&"sleeper": [0.65, 0.3]}  # by enemy kind; other bosses have no marks on the bar
+const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3]}  # by enemy kind; other bosses have no marks on the bar
+const DIAL := Vector2(16, 16)
+const SKILLS := [&"roll", &"zip", &"whale"]  # frames of skills.png
+const WEAK_HOLD := 1.0  ## how long a new weakness hangs over the diver
+const WEAK_FLY := 0.35  ## then it flies to its place under the air
 const OBJECTIVES := [&"bells", &"salvage", &"crossing"]  # frames 6 to 8 of rewards.png
 
 var ui: UI
@@ -21,8 +25,12 @@ var _goal_part := -1.0
 var _goal_in := 0.0  # 0 hidden, 1 shown
 var _goal_on := false
 var _breach := 0.0  # the meter as drawn, chasing the real one
-var _was_breach := 0.0
+var _was_ready := false
 var _curse := &""
+var denied := 0.0
+var _waits := {&"roll": 0.0, &"zip": 0.0, &"whale": 0.0}  # as of the last frame
+var _weak := &""
+var _weak_t := 0.0
 
 var _hp := 0
 var _shield := 0
@@ -61,6 +69,7 @@ func snap() -> void:
 		_charms = run.charms.duplicate()
 		_breach = run.breach
 		_curse = run.curse
+	_weak = &""  # so it takes hold again in the next boss room
 
 
 func set_boss(b: Node) -> void:
@@ -106,6 +115,8 @@ func _process(dt: float) -> void:
 		if _pops[k] <= 0.0:
 			_pops.erase(k)
 	_watch(run)
+	_watch_skills(run, dt)
+	_watch_weakness(run, dt)
 	_hurt = maxf(_hurt - dt * 2.5, 0.0)
 	_goal_in = move_toward(_goal_in, 1.0 if _goal_on else 0.0, dt * 5.0)
 	_breach = move_toward(_breach, run.breach, dt * (0.6 if run.breach > _breach else 2.5))
@@ -144,13 +155,40 @@ func _watch(run: Game.Run) -> void:
 	if run.curse != _curse:
 		_curse = run.curse
 		_pops["curse"] = 0.6
-	if run.breach >= 1.0 and _was_breach < 1.0:
+	var ready := Breach.can(run)
+	if ready and not _was_ready:
 		_pops["whale"] = 0.6
-	_was_breach = run.breach
+	_was_ready = ready
 	_hp = run.hp
 	_shield = run.shield
 	_pearls = run.pearls
 	_brass = run.brass
+
+
+func _watch_skills(run: Game.Run, dt: float) -> void:
+	denied = maxf(denied - dt, 0.0)
+	var player := ui.player()
+	if player == null or ui.busy():
+		return
+	var now := {&"roll": player.roll_wait(), &"zip": player.zip_wait(), &"whale": run.whale_wait}
+	for id: StringName in SKILLS:
+		if now[id] <= 0.0 and _waits[id] > 0.0:
+			_pops["skill%s" % id] = 0.3
+			Sfx.play(&"skill_ready", 0.0, -9.0 if id == &"roll" else -4.0)
+	_waits = now
+	if Input.is_action_just_pressed(&"dodge") and UiReticle.dodge_move(player).wait > Player.BUFFER:
+		denied = 0.25
+
+
+func _watch_weakness(run: Game.Run, dt: float) -> void:
+	if ui.busy():
+		return
+	if run.weakness != _weak:
+		_weak = run.weakness
+		_weak_t = 0.0
+		if _weak:
+			Sfx.play(&"weakness", 0.0)
+	_weak_t += dt
 
 
 func _boss_part() -> float:
@@ -171,11 +209,14 @@ func _draw() -> void:
 	_draw_place(run)
 	_draw_charms(run)
 	_draw_whale(run)
+	_draw_dials(run)
 	_draw_streak(run)
 	if _goal_in > 0.0:
 		_draw_objective(run)
 	if boss:
 		_draw_boss()
+	if _weak:
+		_draw_weakness(run)
 
 
 func _backing(r: Rect2) -> void:
@@ -208,7 +249,7 @@ func _burst(center: Vector2, t: float, color: Color, from := 4.0) -> void:
 
 
 func _draw_purse(run: Game.Run) -> void:
-	var y := 23 + (13 if run.max_hp + run.shield > 10 else 0)
+	var y := 23 + (13 if run.max_hp + run.shield > 10 else 0) + (15 if _weak_home() else 0)
 	var wide := UiKit.text_width(str(maxi(run.pearls, run.brass)))
 	_backing(Rect2(3, y - 2, wide + 22, 26 if run.brass > 0 else 14))
 	for entry: Array in [["pearl", "pearls", run.pearls], ["brass", "brass", run.brass]]:
@@ -220,6 +261,38 @@ func _draw_purse(run: Game.Run) -> void:
 		y += 12
 	if run.curse:
 		_draw_curse(run, y + 3)
+
+
+func _weak_home() -> bool:
+	return _weak != &"" and _weak_t >= WEAK_HOLD + WEAK_FLY
+
+
+## Hangs over the diver for a second, then settles under the air for the rest of the fight.
+func _draw_weakness(run: Game.Run) -> void:
+	var info := UiKit.weakness(_weak)
+	if info.is_empty():
+		return
+	var cell := Vector2(12, 12)
+	var slot := Vector2(6, 22 + (13 if run.max_hp + run.shield > 10 else 0))
+	if _weak_home():
+		var pop := maxf(0.25 - (_weak_t - WEAK_HOLD - WEAK_FLY), 0.0) * 4.0
+		var plate := Rect2(3, slot.y - 1, UiKit.text_width(info.name) + 23, 14)
+		_backing(plate)
+		draw_rect(plate, Color(UiKit.CREAM, pop))
+		draw_rect(Rect2(plate.position, Vector2(1, plate.size.y)), UiKit.CORAL)
+		UiKit.draw_icon(self, "weaknesses", info.frame, cell, slot)
+		UiKit.text(self, slot + Vector2(15, 1), info.name, UiKit.CORAL)
+		return
+	var wide := UiKit.text_width(info.name, 20) + 30.0
+	var over := ui.player_on_screen() - Vector2(wide / 2.0, 62)
+	over = over.clamp(Vector2(4, 40), Vector2(size.x - wide - 4, size.y - 70))
+	var fly := ease(clampf((_weak_t - WEAK_HOLD) / WEAK_FLY, 0.0, 1.0), 2.0)
+	var into := clampf(_weak_t / 0.18, 0.0, 1.0)
+	var at := over.lerp(slot, fly) + Vector2(sin(_t * 80.0) * 3.0 * maxf(1.0 - _weak_t * 4.0, 0.0), (1.0 - into) * -14.0)
+	draw_arc(ui.player_on_screen(), 10.0 + 60.0 * (1.0 - into), 0.0, TAU, 32, Color(UiKit.CORAL, 0.8 * float(into < 1.0)), 2.0)
+	UiKit.draw_icon(self, "weaknesses", info.frame, cell, at, 2.0 if fly < 0.6 else 1.0, Color(1, 1, 1, into))
+	if fly < 0.3:
+		UiKit.text(self, at + Vector2(29, 2), info.name, Color(UiKit.CORAL, into), 20)
 
 
 func _draw_curse(run: Game.Run, y: float) -> void:
@@ -243,11 +316,11 @@ func _draw_place(run: Game.Run) -> void:
 	for i in last + 1:
 		var c := Vector2(x + i * 10.0 + 3.0, 23)
 		var tint := UiKit.GOLD if i < here else (UiKit.CREAM if i == here else UiKit.STEEL)
-		if i == last:  # the boss is a red diamond
+		if UiKit.has_boss(run.depth, i):  # bosses are red diamonds
 			tint = UiKit.CORAL if i >= here else UiKit.GOLD
 			for d in range(-4, 5):
 				var h := 4 - absi(d)
-				draw_rect(Rect2(c.x + d, c.y - h - 1, 1, h * 2 + 3), UiKit.INK)
+				draw_rect(Rect2(c.x + d, c.y - h - 1, 1, h * 2 + 3), UiKit.CREAM if i == here else UiKit.INK)
 			for d in range(-3, 4):
 				var h := 3 - absi(d)
 				draw_rect(Rect2(c.x + d, c.y - h, 1, h * 2 + 1), tint)
@@ -261,7 +334,7 @@ func _draw_place(run: Game.Run) -> void:
 
 ## In a boss room the bar has the bottom centre, so the charms keep to the left of it.
 func _charms_per_row() -> int:
-	return maxi(int(((_boss_bar().position.x if boss else size.x - 95.0) - 7.0) / 22.0), 1)
+	return maxi(int(((_boss_bar().position.x if boss else size.x - 122.0) - 7.0) / 22.0), 1)
 
 
 ## Lowest line tips may reach down to: above the charm rows and the boss's name.
@@ -289,7 +362,7 @@ func _draw_charms(run: Game.Run) -> void:
 func _draw_whale(run: Game.Run) -> void:
 	var big := WHALE * 2.0
 	var at := Vector2(size.x - big.x - 6.0, size.y - big.y - 5.0)
-	var ready := run.breach >= 1.0
+	var ready := Breach.can(run)
 	var wave := sin(_t * 5.0)
 	if ready:
 		at.y -= roundf(1.0 + wave * 2.0)
@@ -306,11 +379,44 @@ func _draw_whale(run: Game.Run) -> void:
 	if ready:
 		var key: String = UiNotices.KEYS[ui.device].special
 		var w := UiKit.text_width(key) + 7.0
-		var cap := Rect2(at.x - w - 3.0, size.y - 22.0, w, 14)
+		var cap := Rect2(size.x - w - 7.0, size.y - 53.0, w, 14)
 		draw_rect(cap.grow(1), UiKit.INK)
 		draw_rect(cap, UiKit.NAVY if wave < 0.4 else UiKit.BLUE)
 		draw_rect(Rect2(cap.position + Vector2(0, 13), Vector2(w, 1)), UiKit.GOLD)
 		UiKit.text(self, cap.position + Vector2(4, 2), key, UiKit.GOLD, 10, UiKit.LEFT, false)
+
+
+## One dial per move, left of the whale: dark while it waits, filling up from the bottom.
+func _draw_dials(run: Game.Run) -> void:
+	var player := ui.player()
+	if player == null:
+		return
+	var dodge: StringName = UiReticle.dodge_move(player).name
+	var gaps := [player.roll_gap(), player.zip_gap(), Breach.WAIT]
+	var waits := [player.roll_wait(), player.zip_wait(), run.whale_wait]
+	for i in SKILLS.size():
+		var wait: float = waits[i]
+		var next: bool = SKILLS[i] == dodge
+		var pop: float = _pops.get("skill%s" % SKILLS[i], 0.0) / 0.3
+		var at := Vector2(size.x - 114.0 + i * 21.0, size.y - 23.0 - roundf(pop * 3.0))
+		if next and denied > 0.0:
+			at.x += roundf(sin(denied * 60.0) * 2.0)
+		var box := Rect2(at, DIAL)
+		draw_rect(box.grow(2), UiKit.INK)
+		draw_rect(box.grow(1), (UiKit.CORAL if denied > 0.0 else UiKit.GOLD) if next else UiKit.NAVY)
+		draw_rect(box, UiKit.DEEP)
+		var part := clampf(1.0 - wait / gaps[i], 0.0, 1.0) if wait > 0.0 else 1.0
+		var ready := wait <= 0.0 and (i != 2 or run.breach >= 1.0)
+		UiKit.draw_icon(self, "skills", i, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
+		var high := roundf(DIAL.y * part)
+		var tint := Color.WHITE if ready else Color(0.66, 0.72, 0.82)
+		draw_texture_rect_region(UiKit.tex("skills"), Rect2(at + Vector2(0, DIAL.y - high), Vector2(DIAL.x, high)),
+			Rect2(DIAL.x * i, DIAL.y - high, DIAL.x, high), tint)
+		if wait > 1.0:
+			UiKit.text(self, at + Vector2(8, 3), str(ceili(wait)), UiKit.CREAM, 10, UiKit.CENTER)
+		if pop > 0.0:
+			draw_rect(box, Color(UiKit.CREAM, pop * 0.7))
+			draw_rect(box.grow(2.0 + (1.0 - pop) * 5.0), Color(UiKit.CREAM, pop), false, 1.0)
 
 
 func _draw_objective(run: Game.Run) -> void:
@@ -340,7 +446,7 @@ func _draw_streak(run: Game.Run) -> void:
 	if run.streak <= 0:
 		return
 	# sits above the whale, which keeps the corner
-	var at := Vector2(size.x - 7.0, size.y - 62.0)
+	var at := Vector2(size.x - 7.0, size.y - 79.0)
 	UiKit.text(self, at, "Heave x%d" % run.streak, UiKit.GOLD, 10, UiKit.RIGHT)
 	for i in 5:
 		var r := Rect2(at.x - 44 + i * 9, at.y + 14, 7, 4)

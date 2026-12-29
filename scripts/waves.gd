@@ -4,7 +4,6 @@ class_name Waves
 const COST := {&"deckhand": 1.0, &"puffer": 1.0, &"crab": 2.0, &"gunner": 2.0, &"jelly": 2.0,
 	&"eel": 3.0, &"urchin": 2.0, &"lurker": 3.0, &"siren": 3.0}
 const LIMIT := {&"puffer": 3, &"urchin": 2, &"siren": 1, &"eel": 2, &"gunner": 2, &"lurker": 2}  ## per wave
-const BOSSES: Array[StringName] = [&"bosun", &"clam", &"undertow"]
 
 ## Per depth: kind, how often, and the first room it may appear in.
 const POOL := [
@@ -13,16 +12,17 @@ const POOL := [
 		[&"eel", 3.0, 1], [&"urchin", 1.5, 1], [&"gunner", 1.5, 2]],
 	[[&"lurker", 4.0, 0], [&"deckhand", 2.0, 0], [&"gunner", 2.0, 0], [&"siren", 2.5, 1],
 		[&"eel", 2.0, 0], [&"jelly", 2.0, 0], [&"crab", 1.5, 1], [&"urchin", 1.0, 2]],
+	[[&"lurker", 4.0, 0], [&"eel", 3.0, 0], [&"jelly", 3.0, 0], [&"siren", 2.0, 0], [&"urchin", 1.5, 1], [&"gunner", 1.0, 1]],
 ]
 
 
 ## A list of waves; each wave is a list of {kind, elite}.
 static func plan(run: Game.Run) -> Array:
 	var level := run.level()
-	var count := 3 if level < 2 else (4 if level < 10 else (5 if level < 14 else 6))
+	var count := 3 if level < 2 else (4 if level < 10 else (5 if level < 14 or run.depth == Game.MIDNIGHT else 6))
 	var out := []
 	for i in count:
-		var budget := (2.8 + level * 0.6 + i * 0.7) * (1.5 if run.curse == &"crew" else 1.0)
+		var budget := (2.7 + level * 0.42 + i * 0.5) * (1.5 if run.curse == &"crew" else 1.0)
 		out.append(_fill(budget, run))
 	if run.reward == &"elite":
 		for i in 1 + run.depth:

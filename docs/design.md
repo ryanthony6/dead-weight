@@ -14,7 +14,8 @@ One anchor, two buttons.
 Every throw asks the same question: bring the anchor to me, or bring me to the anchor?
 
 **Heave.** Press attack just as the anchor reaches your hand and the next throw is harder, faster and goes further. A streak of Heaves adds
-damage. Mashing during the return spoils it.
+damage. It takes a haul from where the anchor landed, with at least 56 px of chain out, and mashing during the return spoils it. The streak only
+grows when a Heave hits somebody, and one that hits nobody ends it.
 
 **Weight.** Hits knock enemies back. Being thrown into a wall or a powder keg hurts.
 
@@ -48,6 +49,8 @@ Three depths of six rooms: four fights, a rest stop with a shop, then a boss. Af
 | The Reef | jellyfish, eel, urchin | Mother-of-Pearl |
 | The Trench | lurker, siren | The Undertow |
 
+Below the Undertow, for those who go on, lie **The Midnight**, six rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper).
+
 **Charms** and **pearls** last for the run. **Brass** is kept after death and buys small permanent upgrades and other anchors.
 
 ## Depth features
@@ -65,12 +68,14 @@ Each fight room has one feature from its depth, and two from room 3 on. Each fea
 | Trench | **Dark and crystals** | Small light around you. Hit a crystal and it lights a wide circle for 8 s, and lurkers inside are stunned and shown |
 | Trench | **Sea mines** | Tethered, beep when anything is close, blow after 0.8 s. Hook one to throw it |
 | Trench | **Chasms** | Real pits, wide enough that you need the zip |
+| Midnight | **Snares** | Buried mouths under a small light. They shut 0.55 s after anything steps close, sooner when the anchor touches them, and don't care whom they bite. Every room there has them |
 
 ## Room objectives
 
 One of the four fights in each depth is an objective room, a different one each time.
 
-- **Bells.** Three ship's bells. Ring all three with the anchor within 12 s of the first. The dead keep coming until you do.
+- **Bells.** Three ship's bells. They stay dumb while anyone is up. Clear a wave, then ring all three with the anchor within 12 s of the first. Three rounds:
+  the waves are 1.5, 2.4 and 3.4 times an ordinary one, the time 12, 10 and 8.5 s. Too slow, and half the wave comes back first.
 - **Salvage.** A strongbox at the far end. Hook it and haul it, about 40 px a time, onto the lit hatch. Pays pearls on top of the room's reward.
 - **Crossing.** Platforms over a drop, with things shooting at you. Nothing has to die. Get to the far hatch.
 
@@ -93,23 +98,137 @@ Once per depth, a fight room also holds a sunken idol. Touch it for a free rare 
 - **Bosses** enter with a portrait card and their name.
 - **Elites** glow and carry a small crown of barnacles.
 
+## Cooldowns
+
+The roll, the zip and the whale make the diver untouchable or clear a room, so none of them can be repeated freely.
+
+| Move | Back after | Notes |
+|---|---|---|
+| Roll | 1.0 s | 25% sooner per Cork Boots |
+| Zip | 2.0 s from landing | 15% sooner per Cork Boots. Throwing and hauling have no wait |
+| Whale | 25 s, and a full meter | The meter keeps filling meanwhile |
+
+**Weight behind it.** The anchor needs a run-up. On less than 56 px of chain it hits softer, down to 40%, and a haul that starts before the anchor
+has landed has 20% of its force and calls off any ghost anchors. Staying at the end of the chain and letting it land beats hammering at arm's length.
+
+**Slow at first.** The Bower Anchor flies at 360 px/s and comes home at up to 510. Speed is something a run earns: each Whale Grease adds 30% to
+both, and the Grapnel starts 35% faster.
+
+A zip only sets up a Heave when it covers some distance and attack isn't mashed on the way. Test with `--spam`, a bot that hammers both
+buttons: it should lose to every boss. `--spam=left` moves well and clicks attack on a fixed beat: it should not build a streak or win runs. Whoever hugs a boss is thrown off, after a warning.
+
+## Bosses
+
+Every boss has a **twist**, a mechanic of its own that the anchor answers, and lays one **weakness** on the diver for as long as the fight lasts.
+The weakness is named on the boss card and shown on the HUD, and it always points at the way to win.
+
+| Boss | Where | Twist | Weakness |
+|---|---|---|---|
+| **The Bosun** | Wreck, room 6 | **Broadside.** He whistles and the hull guns run out along one wall. Lanes light up, then all of them fire except one or two. Trip a gun with the anchor first and it fires at him instead | **Leaden.** You walk 15% slower |
+| **The Morning Star** (new, starfish) | Reef, room 4 | **Lasers.** Every arm has an eye at its tip, and the eyes fire beams. A thin line shows each one first. An anchor resting in the floor throws a beam back into her middle eye | **Dazzled.** Rolls take 60% longer to come back |
+| **Mother-of-Pearl** | Reef, room 6 | **The great pearl.** She spits out a pearl the size of the diver that rolls and bounces around the room, chasing nobody and flattening everybody. Hit it to turn it, with some weight behind the blow. Knocked into her, it cracks the shell and jams her | **Brittle.** The Heave window is 35% shorter |
+| **The Countess** (new, vampire squid) | Trench, room 4 | **The Cloak.** She turns inside out: her webbed arms close over her in a cage of spines. Anything thrown at it is spat back, and touching it hurts. Haul through her from behind, where the cloak is open | **Bleeding.** Every hit she lands also heals her, and air can't be picked up until she's gone |
+| **The Undertow** | Trench, room 6 | **Whirlpools.** It opens up to three on the floor that drag everything in. Plant the anchor in one to cork it; the water bursts back up at the eye | **Waterlogged.** The zip takes 60% longer to come back |
+| **The Stargazer** (new, barreleye fish) | The Midnight, room 2 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
+| **The Lantern** (new, anglerfish) | The Midnight, room 4 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
+| **The Undertaker** (new, giant isopod) | The Midnight, room 6 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
+
+The Morning Star and the Countess take the place of the fourth fight in the Reef and the Trench, so a run stays 18 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
+of air, and a rest stop comes right after them. Every other boss leaves one breath behind.
+
+### The Bosun, Mother-of-Pearl and the Undertow
+
+- **Powder run** (Bosun, from phase 2). He lobs lit powder kegs. Each hisses for 2.6 s inside its marked blast. Hook one and haul, and it flies past you into him.
+- **The noose** (Mother-of-Pearl, phase 1). A ring of pearls on a thread closes round the diver. The anchor cuts it; the loose end whips back and winds her, and for
+  1.7 s she can't keep shut. A roll slips through but wins nothing.
+- **Thunderclap** (Mother-of-Pearl, from phase 2). Shock rings with no gap, never sooner after each other than a roll comes back. Just before each clap she stands
+  wide open for half a second.
+- **Tidal wave** (Undertow, phase 1). The sea draws back for 1.7 s, then a wall of water crosses the room. Only an anchor resting in the floor holds the
+  diver. Hold fast and the backwash breaks on the eye, which opens early.
+- **Black ink** (Undertow, from phase 2). Pools spread, slow whoever wades in and reach up for them. The anchor wipes a pool away, and it feels that.
+- Cutting an arm costs the Undertow 1.5% of its health, down from 3.5%, so the eye is where the fight is won.
+
+### The Countess
+
+A vampire squid as an old noblewoman of the deep: black-red webbed cloak with pale spines inside, eight arms, blue glowing fingertips, huge
+blue eyes, tattered lace, a ruff. About 60 to 80 s. Phases at 60% and 25%.
+
+- **Glide.** Swoops across the room with the cloak trailing; the hem cuts. A line warns first.
+- **Candlelight.** Her eight arm tips glow, come off and circle as blue lights, then dart at you one after another.
+- **Ink of light.** She squirts a glowing cloud and two copies of her come out of it. Only the real one has a shadow. Hitting a copy bursts it into sparks.
+- **The Cloak**, as above. It is announced: she draws the arms up over her head first.
+- **Red thirst**, from phase 2: for 4.2 s she glows red and every throw, haul, zip, slam or blast gives her 75% of its damage as health, never past the
+  start of the current phase. The whale breaks it, and her torn cloak leaves her open even then.
+- **Waltz**, last phase: she and one copy circle you, taking turns to glide.
+
+### The Lantern
+
+An anglerfish the size of a rowing boat: slab of a head, underslung jaw of glass needles, tiny milky eyes, wrecks' rubbish caught in its teeth, a long
+rod with a warm light at the end. The room is black apart from lights. About 70 to 90 s. Phases at 65% and 30%.
+
+- **Bite.** The light goes still, then the jaws snap shut around it. The circle it will bite is marked.
+- **Trawl.** It ploughs across the whole room with its mouth open, light swinging in front. Side-step, or plant the anchor in its mouth and be towed: haul
+  while towed to tear at it.
+- **Warm light.** For once the light is the only safe place: a wide gold circle glides through the room for about 4 s, and jaws snap at whoever is outside for
+  more than a third of a second. Hitting the jaws at its edge hurts it. At the end the light lingers, and a solid blow blinds it.
+- **False lights.** From phase 2 up to three lures. The true one sways, the false ones only bob.
+- **Mirage.** Phase 2. The light flares and there are three whole fish round the diver, turning slowly for about 5 s. Two are only light. The true one's
+  lure swings, the others bob. Strike the true lure and it goes blind; strike anything else and the lot goes out and it bites.
+- **Suitors.** Small parasitic males, `suitor`, swim out and latch on to you. Each one slows you a little. A roll, or any slam, shakes them off.
+- **Lights out**, last phase: the lure dies and only its eyes and teeth catch the diver's own light for a moment before each bite.
+  Other pairs of eyes blink in the dark with them, but the floor only marks the true bite.
+
+### The Stargazer
+
+A barreleye fish as big as a rowing boat: dark scales, a clear dome for a forehead, and two green eyes inside it that turn. Phases at 62% and 30%.
+
+- **Eyes up.** It calls down shafts of cold light, each marked on the floor first. It can't see the diver, and blows to the dome count for more. Six or seven
+  solid ones crack it. Weak taps make it look straight at the diver.
+- **Eyes ahead.** A cone of sight sweeps in front of it. Whoever it catches is marked, and shafts follow. Pillars break the sight.
+- **Retrace.** Its eyes flash, and for 2.5 s the diver's path is drawn on the floor. Then shafts fall along it in the order it was walked, so never double back. A
+  trail that crosses its own body strikes it too: lost for 1.5 s.
+- **Dart and spit.** It charges along a marked line, and spits a slow fan of shots that bend toward the diver.
+- **Strings**, from phase 2: curtains of stinging jelly drift across the room. The anchor cuts them.
+- **Lights out**, last phase: only the eyes and the dome show, and it looks both ways at once.
+
+### The Undertaker
+
+A giant isopod as big as a cart, with funeral bits caught on his plates. Phases at 64% and 30%.
+
+- **Roll.** He curls up, his path is painted on the floor, and he bounces 2, 3 or 4 times. A tight chain across the path, with the anchor resting in the
+  floor, tips him over for about 3 s. A chain lying along the path does nothing.
+- **Open graves.** He digs two or three holes, marked first. Stepping in costs 1 air. If he rolls into one he sticks, belly up, a second longer than a trip.
+- **Reap.** Wide sweeps of his legs, the next marked before the last one lands. **Burrow.** A ripple follows the diver, then he comes up in a marked circle.
+- **Plates and pillbugs**, from phase 2: plates fly out and come back, and he is softer without them. The small ones can be kicked into him.
+- **Moult**, last phase: his empty shell rolls about on its own. He heads for the whale bones to eat 5% back unless something heavy stops him.
+
+### Harder, not longer
+
+Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
+fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
+
+Health: Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 3800, Lantern 4000, Undertaker 4300, Sleeper 15000. The length is meant to be earned back: every
+boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
+
 ## The Sleeper
 
-The fourth and hardest boss, drawn with Cthulhu in mind: a mountain of a head with a beard of tendrils, clawed hands that grip the edge of
+The last and hardest boss, drawn with Cthulhu in mind: a mountain of a head with a beard of tendrils, clawed hands that grip the edge of
 the world, ragged wings, and a drowned city built at wrong angles.
 
 ### How you reach it
 
 Beat the Undertow and the run is won and saved. Then two hatches open: **surface**, which ends the run with the normal victory, or
-**deeper**: a last Drop into **The Drowned City** (depth 3, theme `city`). It refills all air, lifts any curse and leads to one rest room
-with the shop, then the Sleeper. Losing there, abandoning or closing the game still counts as a win over the Undertow, and the record
+**deeper**: a Drop into **The Midnight** (depth 3, theme `midnight`), a fight, the Stargazer, a fight, the Lantern, a rest and
+the Undertaker, and from there a last one into **The Sunless Throne**
+(depth 4, theme `city`), one rest room with the shop, then the Sleeper. Each of the two refills all air and lifts any curse. Losing there, abandoning or closing the game still counts as a win over the Undertow, and the record
 time is the moment the Undertow fell.
 
 ### The fight
 
-About 2.5 to 4 minutes, 7000 health, because a run gets here with around 22 charms. Harder than everything before it, never unfair: every
-attack has a tell, a safe spot and an answer that uses the anchor. With builds from real winning runs the bot at skill 0.8 wins about
-three times in ten, at 0.5 almost never.
+About 5 to 9 minutes, 15000 health, because a run gets here with around 26 charms. Harder than everything before it, never unfair: every
+attack has a tell, a safe spot and an answer that uses the anchor. No bot has beaten it at this health: at skill 0.8
+it takes 42 hits on average before the Sleeper goes down, at 1.0 it takes 32.
 
 The arena is one screen: a chasm along the top, four pillars, 28 tiles wide. Each new idea is shown once alone before it is combined.
 Every phase change leaves one air behind.
@@ -134,7 +253,7 @@ The usual rules hold: one hit costs 1 air, no attack is off screen without a war
 
 ### What beating it gives
 
-100 brass, its own ending, a title screen where a huge eye opens in the dark water, and a fourth anchor in the Locker:
+60 brass, its own ending, a title screen where a huge eye opens in the dark water, and a fourth anchor in the Locker:
 `star`, **Star Iron**, "It was never iron. Shields don't stop it." damage 1.1, speed 1.05, range 1.15, radius 1.05. Its throws and hauls ignore
 shields, though not a siren's ward, and do 0.35 times the damage to a boss that is shut. It can't be bought, only earned.
 
@@ -142,11 +261,25 @@ shields, though not a siren's ward, and do 0.35 times the damage to a boss that 
 
 Measured with the test bot, starting from default progress and without god mode. It sees every telegraph but plays without cunning.
 
-| Bot skill | Wins against the Undertow | Last measured, 24 runs each |
+| Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8 | 60 to 75% | 67% |
-| 0.5 | 25 to 35% | 29% |
-| 0.2 | almost never, but usually sees the Reef | 4%, 58% reached it |
+| 0.8, good | 25 to 35% | 7 of 24 runs |
+| 1.0, expert | 40 to 50% | 11 of 24 runs |
 
-- The Sleeper should fall to the 0.8 bot in about a quarter of its tries. Last measured: 10 of 44.
-- A winning run should end with under about 100 pearls left. Last measured: 69 on average.
+One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
+
+| Boss | Time | Hits taken | In 1.0.0 | Hammering both buttons |
+|---|---|---|---|---|
+| The Bosun | 93 s | 2.2 | 34 s, 0.4 | loses every time |
+| The Morning Star | 118 s | 2.5 | | loses every time |
+| Mother-of-Pearl | 98 s | 3.4 | 56 s, 0.3 | loses every time |
+| The Countess | 180 s | 7.2 | | loses every time |
+| The Undertow | 145 s | 4.5 | 66 s, 2.3 | loses every time |
+| The Stargazer | 92 s | 3.7 | | loses every time |
+| The Lantern | 127 s | 3.9 | | loses every time |
+| The Undertaker | 128 s | 3.3 | | loses every time |
+| The Sleeper | 416 s | 42 | | loses every time |
+
+- Clicking attack every 0.12 s (`--spam=left`) builds no streak. With the bot's own dodging it still wins some single fights, always slower.
+- The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.
+- A winning run should end with under about 100 pearls left. Last measured: 47 on average, and 65 to 83 brass.

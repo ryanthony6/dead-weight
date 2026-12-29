@@ -6,9 +6,11 @@ const BLACK := Color("06070f")
 const DEEP := Color("161d36")
 const NAVY := Color("22365c")
 const BLUE := Color("33598a")
+const BLOOD := Color("7d1d3a")
 const MOSS := Color("2f5a3c")
 const LIME := Color("acd152")
 const MINT := Color("c8f2d4")
+const SKY := Color("5b93c4")
 const FOAM := Color("79d3b2")
 const CREAM := Color("f6edd2")
 const BONE := Color("d8c6a2")
@@ -79,25 +81,41 @@ static func font() -> Font:
 
 
 # ------------------------------------------------------------------ places
-const CITY := 3  ## the depth below the last one; only a rest and the Sleeper
-
-
 static func depth_name(depth: int) -> String:
-	return Game.DEPTH_NAMES[depth] if depth < Game.DEPTH_NAMES.size() else "The Drowned City"
+	return Game.DEPTH_NAMES[depth] if depth < Game.DEPTH_NAMES.size() else ""
 
 
 static func rooms_in(depth: int) -> int:
-	return 2 if depth == CITY else Game.ROOMS_PER_DEPTH
+	return Game.ROOMS[depth]
 
 
 ## Which of a depth's rooms this is, from 0. The city counts as 0 and 1 even if its rooms are numbered 4 and 5.
 static func room_in(depth: int, room: int) -> int:
-	return room - 4 if depth == CITY and room >= 4 else room
+	return room - 4 if depth == Game.CITY and room >= 4 else room
+
+
+static func has_boss(depth: int, room: int) -> bool:
+	return Game.BOSS_ROOMS[depth].has(room)
 
 
 ## "The Reef, room 3 of 6"
 static func place(depth: int, room: int) -> String:
 	return "%s, room %d of %d" % [depth_name(depth), room_in(depth, room) + 1, rooms_in(depth)]
+
+
+# ------------------------------------------------------------------ weaknesses
+## {name, text, frame} for a weakness, or empty when there is none.
+static func weakness(id: StringName) -> Dictionary:
+	var all: Dictionary = Game.WEAKNESSES
+	return {name = all[id].name, text = all[id].text, frame = all.keys().find(id)} if all.has(id) else {}
+
+
+## What the boss with this card lays on the diver.
+static func boss_weakness(card: int) -> Dictionary:
+	for b: Dictionary in Game.BOSSES.values():
+		if b.card == card:
+			return weakness(b.weakness)
+	return {}
 
 
 # ------------------------------------------------------------------ text

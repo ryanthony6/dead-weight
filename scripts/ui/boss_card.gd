@@ -8,20 +8,32 @@ const LOOKS := [
 	[Color("22365c"), Color("ea7f38"), Color("f8c450")],
 	[Color("7d1d3a"), Color("f2686b"), Color("f9aaa2")],
 	[Color("492650"), Color("bd86d6"), Color("f8c450")],
+	[Color("1d5563"), Color("5c9440"), Color("acd152")],
+	[Color("4e0f2a"), Color("5b93c4"), Color("c92f45")],
+	[Color("161d36"), Color("33598a"), Color("f8c450")],
+	[Color("6b2a1e"), Color("ea7f38"), Color("fdeea0")],
+	[Color("0d2b2e"), Color("3e8f6c"), Color("a6f0b4")],
+	[Color("38332f"), Color("a8432e"), Color("e6dcc4")],
 ]
 
 var _index := 0
 var _lead := ""  # "The" or "Mother-of-"
 var _tail := ""
 var _line := ""
+var _weak := {}
+var line_at := 0.5  ## when the words come up
+var weak_at := 0.8
 
 
 func setup(index: int, boss_name: String, line: String) -> void:
+	can_skip = false
 	_index = clampi(index, 0, LOOKS.size() - 1)
 	var cut := maxi(boss_name.rfind(" "), boss_name.rfind("-")) + 1
 	_lead = boss_name.left(cut).strip_edges()
 	_tail = boss_name.substr(cut)
 	_line = line
+	_weak = UiKit.boss_weakness(index)
+	length = weak_at + 2.4 if _weak else 1.8  # time to read it
 
 
 func _draw() -> void:
@@ -48,11 +60,17 @@ func _draw() -> void:
 	for y in [band.position.y - 2.0, band.end.y]:
 		draw_rect(Rect2(0, y, size.x, 2), Color(look[2], open))
 
-	_draw_portrait(look, zoom, art, top, bye)
+	if UiKit.has_frame("portraits", _index, CELL):
+		_draw_portrait(look, zoom, art, top + roundf(_dip()), bye)
 	_draw_bars(top, bye)
 	_draw_name(look, art, bye)
 	if _t < 0.42:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(UiKit.CREAM, 0.85 * (1.0 - _part(0.26, 0.16)) * float(_t > 0.26)))
+
+
+## How far the portrait bows, in pixels.
+func _dip() -> float:
+	return 0.0
 
 
 ## A slanted cut of the portrait, sliding in from the right and never quite stopping.
@@ -92,7 +110,8 @@ func _draw_name(look: Array, art: Vector2, bye: float) -> void:
 		big += 10
 	var small := 20 if _lead == "The" else big
 	var gap := small + (2.0 if small == big else 0.0)
-	var tall := gap + big + 26.0
+	var words := UiKit.wrap(_weak.text, room) if _weak else PackedStringArray()
+	var tall := gap + big + 26.0 + (20.0 + words.size() * 11.0 if _weak else 0.0)
 	var at := Vector2(18.0 - (1.0 - _snap(0.2, 0.2)) * 340.0 - bye * 440.0 + _t * 4.0, (size.y - tall) / 2.0)
 	var rattle := 1.0 - _part(0.4, 0.25)
 	if _t > 0.4 and rattle > 0.0:
@@ -103,8 +122,20 @@ func _draw_name(look: Array, art: Vector2, bye: float) -> void:
 	UiKit.stamp(self, low, _tail, look[1], big)
 	var under := low + Vector2(0, big + 5.0)
 	draw_rect(Rect2(under, Vector2(room * _part(0.38, 0.22), 3)), look[2])
-	var typed := _line.left(int(maxf(_t - 0.5, 0.0) * 90.0))
+	var typed := _line.left(int(maxf(_t - line_at, 0.0) * 90.0))
 	if typed:
 		var p := under + Vector2(0, 9)
 		draw_rect(Rect2(p - Vector2(3, 2), Vector2(UiKit.text_width(typed) + 6, 13)), Color(UiKit.INK, 0.8))
 		UiKit.text(self, p, typed, UiKit.CREAM, 10, UiKit.LEFT, false)
+	if _weak and _t > weak_at:
+		_draw_weakness(under + Vector2(0, 27), words, room)
+
+
+func _draw_weakness(at: Vector2, words: PackedStringArray, room: float) -> void:
+	at.x -= roundf((1.0 - _snap(weak_at, 0.2)) * 60.0)
+	draw_rect(Rect2(at - Vector2(3, 2), Vector2(room + 4, 17 + words.size() * 11)), Color(UiKit.INK, 0.85))
+	draw_rect(Rect2(at - Vector2(3, 2), Vector2(2, 17 + words.size() * 11)), UiKit.CORAL)
+	UiKit.draw_icon(self, "weaknesses", _weak.frame, Vector2(12, 12), at + Vector2(2, -1))
+	UiKit.text(self, at + Vector2(17, 1), "Weakness: %s." % _weak.name, UiKit.CORAL)
+	for i in words.size():
+		UiKit.text(self, at + Vector2(3, 14 + i * 11), words[i], UiKit.CREAM, 10, UiKit.LEFT, false)

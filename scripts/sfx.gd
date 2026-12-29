@@ -12,9 +12,15 @@ const EFFECTS: Array[StringName] = [
 	&"whale_ready", &"whale_call", &"breach", &"idol", &"curse", &"curse_end", &"fish",
 	&"sleeper_breath", &"sleeper_wake", &"sleeper_roar", &"hand_slam", &"hand_rake", &"gaze", &"gate", &"whisper",
 	&"seal_hit", &"seal_crack", &"dream_throw", &"sleeper_die",
+	&"whistle", &"gun_out", &"broadside", &"spit_back", &"cloak_shut", &"cloak_open", &"countess_laugh", &"candle",
+	&"pearl_roll", &"pearl_crack", &"lure_on", &"lure_out", &"jaws", &"trawl", &"latch", &"whirlpool", &"cork", &"spout",
+	&"weakness", &"skill_ready", &"skill_wait",
+	&"laser_charge", &"laser", &"star_spin", &"arm_off", &"mirage", &"vampire", &"drink",
+	&"eye_turn", &"sight", &"shaft", &"dome_crack", &"string_cut", &"clank", &"curl", &"ball_roll", &"flip", &"dig", &"shed", &"moult",
+	&"fuse", &"noose", &"thread_snap", &"thunderclap", &"wave_rise", &"wave_crash", &"ink_spread", &"flash", &"warm_light", &"grave",
 ]
 const STINGS: Array[StringName] = [&"victory", &"defeat"]  ## music that plays once
-const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper"]  ## music with a calm version to fade to
+const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight"]  ## music with a calm version to fade to
 const LOOP_FROM := {&"sleeper": 47.12}  ## seconds; the opening plays once. Matches SLEEPER_LOOP in make_audio.py
 const VOICES := 24
 const GAP_MS := 45  ## the same effect can't start twice within this time
@@ -132,7 +138,7 @@ func intensity(high: bool) -> void:
 	_heat_tween.tween_method(_set_heat, _heat, 1.0 if high else 0.0, 0.5 if high else 2.0)
 
 
-## Quiet background for a depth: wreck, reef or trench. An empty name stops it.
+## Quiet background for a depth: wreck, reef, trench, midnight or city. An empty name stops it.
 func ambience(name: StringName, fade := 2.0) -> void:
 	if name == _ambience.track:
 		return

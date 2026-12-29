@@ -2,12 +2,15 @@ class_name Bullets
 extends Node2D
 ## Every enemy projectile, kept in one list and drawn in one go.
 
-const KINDS := {&"shot": 0, &"spine": 1, &"pearl": 2, &"ink": 3, &"spark": 4, &"wave": 5, &"star": 6, &"glyph": 7}
+const KINDS := {&"shot": 0, &"spine": 1, &"pearl": 2, &"ink": 3, &"spark": 4, &"wave": 5, &"star": 6, &"glyph": 7,
+	&"candle": 0}
 const GLOW := {&"shot": Color("ea7f38"), &"spine": Color("f9aaa2"), &"pearl": Color("c8f2d4"),
 	&"ink": Color("80459a"), &"spark": Color("fdeea0"), &"wave": Color("79d3b2"),
-	&"star": Color("acd152"), &"glyph": Color("bd86d6")}
+	&"star": Color("acd152"), &"glyph": Color("bd86d6"),
+	&"candle": Color("5b93c4")}
 const POINTED := [&"spine", &"wave"]
 const FRAMES := 8
+const BEND := 0.55  ## rad/s that shots turn toward a diver who is being watched
 
 
 class Shot:
@@ -74,6 +77,8 @@ func tick(dt: float) -> void:
 			s.vel += s.vel.normalized() * s.accel * dt
 		if s.turn != 0.0:
 			s.vel = s.vel.rotated(s.turn * dt)
+		if Game.run.weakness == &"watched":
+			s.vel = s.vel.rotated(clampf(s.vel.angle_to(world.player.global_position - s.pos), -BEND * dt, BEND * dt))
 		var before := s.pos
 		s.pos += (s.vel + world.terrain.push_at(s.pos, true)) * dt
 		if s.age > s.life or world.room.wall_at(s.pos):
@@ -98,5 +103,9 @@ func _draw() -> void:
 	for s in list:
 		var angle := s.vel.angle() if s.kind in POINTED else 0.0
 		draw_set_transform(s.pos.round(), angle)
+		if s.kind == &"candle":  # one of the Countess's own lights
+			var light := Art.tex("countess_light")
+			draw_texture_rect_region(light, Rect2(-5, -5, 10, 10), Art.cell(light, int(s.age * 10.0) % 2, 2))
+			continue
 		draw_texture_rect_region(t, Rect2(-6, -6, 12, 12), Art.cell(t, KINDS[s.kind], FRAMES))
 	draw_set_transform(Vector2.ZERO)
