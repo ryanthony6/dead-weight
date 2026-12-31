@@ -39,7 +39,7 @@ var eyes := Node2D.new()  ## eyes and teeth, bright in the dark
 func ready_up() -> void:
 	title = "the Lantern"
 	boss = true
-	max_hp = 4000.0
+	max_hp = 5500.0
 	cuts = [0.65, 0.3]
 	radius = 27.0
 	weight = 5000.0

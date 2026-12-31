@@ -119,7 +119,8 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 - **The Morning Star.** A thin line shows where a beam is about to burn. Walk along with the turning ones. Leave the anchor in the floor
   between you and an arm, and the beam goes back into her eye. Kill an arm that has come loose before it crawls home.
 - **The Countess.** Once she closes her cloak, anything thrown at it comes straight back. Throw past her, then haul the anchor in through her
-  glowing back. When she splits in three, only the real one has a shadow. The air she drinks from you, up to 3, drops when she dies.
+  glowing back. When she splits in three, burst the two copies before they fly back and heal her. They look just like her,
+  but watch the shadows: a copy's skips a beat now and then. The air she drinks from you, up to 3, drops when she dies.
   When she holds out her hand, don't throw at it: she takes the chain and reels you in. Roll, or haul, to get away. If the chain already runs past
   her with the anchor in the floor, she grabs it and falls.
   From her second phase on she sometimes glows red: every blow heals her until the ring round her runs out, and so does each of the four drops of
@@ -137,7 +138,7 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
   From its second phase on it shows you three fish. Only one is real, the one whose light swings. Hit a false one and it bites.
   When the light turns into a wide gold circle, get inside and stay there until it fades. Then hit it.
 - **The Undertow.** When the water runs back, plant the anchor in the floor and hold on. Drag the anchor through the ink to wipe it away. Cutting its arms hurts it a little. Hit the eye when it opens. Throw into a whirlpool to cork it, and the eye opens early.
-- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
+- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. While he is curled up or rolling nothing hurts him. Leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 

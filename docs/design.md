@@ -162,7 +162,7 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Undertow** | Trench, room 8 | **Whirlpools.** It opens up to three on the floor that drag everything in. Plant the anchor in one to cork it; the water bursts back up at the eye | **Waterlogged.** The zip takes 60% longer to come back |
 | **The Stargazer** (new, barreleye fish) | The Midnight, room 3 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
 | **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
-| **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
 The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
@@ -203,7 +203,10 @@ blue eyes, tattered lace, a ruff. About 60 to 80 s. Phases at 60% and 25%.
 
 - **Glide.** Swoops across the room with the cloak trailing; the hem cuts. A line warns first.
 - **Candlelight.** Her eight arm tips glow, come off and circle as blue lights, then dart at you one after another.
-- **Ink of light.** She squirts a glowing cloud and two copies of her come out of it. Only the real one has a shadow. Hitting a copy bursts it into sparks.
+- **Ink of light.** She squirts a glowing cloud and three of her come out of it. They circle the diver, glide in turns and change places, and look, move and
+  sound the same. A copy takes 60 damage before it bursts into sparks, with numbers like hers. Only its shadow gives it away: it skips a beat every 1.9 s.
+  After 9 s (8 in the last phase) the copies that are left glow red and fly back to her, and each one gives her 3% of her health, never past a phase
+  she has lost. So does her partner in the last waltz.
 - **The Cloak**, as above. It is announced: she draws the arms up over her head first.
 - **The invitation.** She holds out a hand: 0.6 s of warning, then 1.2 s. A throw that reaches it is caught, and she reels the diver in for a bite. A roll slips the
   chain, a haul wrenches it loose at the price of the Heave streak. A chain already running past her, anchor in the floor, pulls her over.
@@ -265,7 +268,7 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 3800, Lantern 4000, Undertaker 4300, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -334,11 +337,11 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Bosun | 87 s | 1.0 | 34 s, 0.4 | loses every time |
 | The Morning Star | 139 s | 3.3 | | loses every time |
 | Mother-of-Pearl | about 170 s | 9 | 56 s, 0.3 | loses every time |
-| The Countess | 157 s | 5.0 | | loses every time |
+| The Countess | about 150 s | 5 | | loses every time |
 | The Undertow | 145 s | 7.5 | 66 s, 2.3 | loses every time |
-| The Stargazer | 122 s | 9.5 | | loses every time |
-| The Lantern | 196 s | 7.0 | | loses every time |
-| The Undertaker | 176 s | 6.5 | | loses every time |
+| The Stargazer | 86 s | 5 | | loses every time |
+| The Lantern | 185 s | 6 | | loses every time |
+| The Undertaker | 222 s | 9 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak, and at arm's length does 9 damage a second, against 38 for full throws and hauls (it was 20). With the bot's own dodging it still wins some single fights, always slower.
