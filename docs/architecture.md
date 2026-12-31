@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd` |
@@ -192,6 +192,7 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 
 | Boss | Its twist |
 |---|---|
+| `shipworm.gd` | `parts/worm_holes.gd` opens and closes pits (`Room.open_pit`, `close_pit`), `parts/masts.gd`, `shipworm_tail.gd` |
 | `bosun.gd` | `parts/powder_keg.gd`, a loose keg with a fuse, and `parts/hull_guns.gd`, a terrain feature the boss installs |
 | `clam.gd` | `great_pearl.gd`, `parts/noose.gd`, `parts/shock_rings.gd` |
 | `undertow.gd` | `parts/tidal_wave.gd`, `parts/ink_pools.gd` and `parts/whirlpools.gd`, also a feature; its pull is an ordinary `push_at`, so a planted anchor holds |
@@ -204,7 +205,8 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
   `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
-  `Bullets.tick`, `rusted` in `Anchor._return`.
+  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`.
+- **Holes.** `WormHoles` only digs where all twelve tiles round the hole are floor, away from the doors and the start, so the room can't be cut in two. Six are open at most.
 - **Hugging.** `Boss._mind_hugs` throws off whoever stays closer than `hug_reach` for `hug_patience` seconds, after a warning. `can_shrug()` says
   when it is allowed to.
 - **Short swings.** `Anchor.swing` is the weight behind the blow being struck. It grows with the length of chain up to `RUN_UP`, and a haul that
@@ -315,6 +317,7 @@ The other bosses: `whistle` (0.86 s) and `lure_on` (0.95 s, two notes up, the se
 `gun_out` 0.8 s, the gun locks at 0.55 s. `broadside` 1.8 s holds five shots within 0.31 s, so play it once for the whole wall.
 `cloak_shut` 0.63 s, closed at 0.27 s. `cloak_open` 0.5 s. `jaws` 0.6 s, shut at once. `trawl` 2.2 s, full from 0.35 to 1.7 s.
 `pearl_roll` (1.05 s) and `whirlpool` (1.8 s) swell and fade, so repeat them while the thing is there. `spout` 1.1 s and `weakness` 0.9 s start at once.
+`gnaw` (0.8 s) repeats while the Shipworm is under the floor.
 `skill_ready` and `skill_wait` are under 0.1 s and very quiet by design.
 
 Music: title, wreck, reef, trench, boss, shop, drop (26.7 s). `wreck_calm`, `reef_calm` and `trench_calm` are used by `intensity`.
@@ -372,7 +375,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -397,6 +400,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `barreleye`, `barreleye_eyes`, `barreleye_dome` | 128x96 | Body: 0-3 swim, dart, dazed, dead. Eyes: up, half way, ahead, wide open, dazed, shut. Dome: whole, one crack, two, broken. Drawn in that order at the same spot, dome centre (86, 38), facing right |
 | `isopod` | 96x80 | 0-3 walk, legs raised, reap, half curled, on his back twice, dug in, dead. Faces right |
 | `isopod_ball` | 56x56 | 0-7 a full turn clockwise, empty shell |
+| `shipworm` | 72x92 | head just out, up, leaning, mouth open, being pulled, biting. Leans right. The middle of the hole is (36, 82) |
+| `shipworm_out` | 136x60 | thrashing twice, dead. Head on the right |
+| `shipworm_tail` | 72x72 | waving twice, swinging. Bottom edge in the hole |
+| `mast` | 48x112 | whole, chewed through, stump. Stands on the bottom edge, fades out at the top |
+| `mast_down` | 272x44 | 1, lying flat, its foot on the left |
 | `pillbug` | 16x16 | 0-1 walk, 2-5 rolling |
 | `isopod_plate` | 20x20 | 4, spinning |
 | `grave` | 48x32 | mark, half dug, open, filled. Hole centre (24, 21) |
@@ -408,7 +416,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed |
 | `skills` | 16x16 | roll, zip, whale |
 | `tiles_base` | 16x16 | as for the depths |
 | `locker` | 32x38 | shut, open |
@@ -421,8 +429,8 @@ Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`.
-The last four add frames to sheets the others write, so keep them at the end and in this order.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`.
+From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
 

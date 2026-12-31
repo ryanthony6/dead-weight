@@ -51,9 +51,9 @@ you can call a ghost whale up through the floor.
 |---|---|
 | ![The Wreck](media/shot-wreck.png) **The Wreck.** The deck still rolls and the cannons still fire. | ![The Reef](media/shot-reef.png) **The Reef.** Currents, geysers and coral that bounces the anchor. |
 | ![The Trench](media/shot-trench.png) **The Trench.** Dark, mined, and full of holes. Light the crystals. | ![The Drop](media/shot-drop.png) **The Drop.** Sink between depths. Faster pays better. |
-| ![The Midnight](media/shot-midnight.png) **The Midnight.** Something else brought a light too. | ![The Morning Star](media/shot-boss.png) **The Morning Star.** One of nine bosses. It points at everyone. |
+| ![The Midnight](media/shot-midnight.png) **The Midnight.** Something else brought a light too. | ![The Morning Star](media/shot-boss.png) **The Morning Star.** One of ten bosses. It points at everyone. |
 
-- 9 kinds of enemy and 9 bosses, each with a weakness it lays on you for the fight
+- 9 kinds of enemy and 10 bosses, each with a weakness it lays on you for the fight
 - 28 charms that change the throw, the chain, the haul and the slam
 - Goals besides fighting: ring the bells, haul the strongbox, cross the drop
 - 4 anchors and permanent upgrades to buy with brass
@@ -81,6 +81,7 @@ python make_sleeper.py
 python make_bosses.py
 python make_midnight.py
 python make_base.py
+python make_shipworm.py
 python make_audio.py
 ```
 

@@ -117,6 +117,11 @@ func open_pit(c: Vector2i) -> void:
 	_put(c, PIT)
 
 
+func close_pit(c: Vector2i) -> void:
+	_put(c, 0)
+	has_pits = PIT in _grid
+
+
 func _put(c: Vector2i, v: int) -> void:
 	_grid[_at(c)] = v
 	_flow_from = Vector2i(-1, -1)

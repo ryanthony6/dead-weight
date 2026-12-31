@@ -17,7 +17,7 @@ const EFFECTS: Array[StringName] = [
 	&"weakness", &"skill_ready", &"skill_wait",
 	&"laser_charge", &"laser", &"star_spin", &"arm_off", &"mirage", &"vampire", &"drink",
 	&"eye_turn", &"sight", &"shaft", &"dome_crack", &"string_cut", &"clank", &"curl", &"ball_roll", &"flip", &"dig", &"shed", &"moult",
-	&"fuse", &"noose", &"thread_snap", &"thunderclap", &"wave_rise", &"wave_crash", &"ink_spread", &"flash", &"warm_light", &"grave",
+	&"fuse", &"noose", &"thread_snap", &"thunderclap", &"wave_rise", &"wave_crash", &"ink_spread", &"flash", &"warm_light", &"grave", &"gnaw",
 ]
 const STINGS: Array[StringName] = [&"victory", &"defeat"]  ## music that plays once
 const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight"]  ## music with a calm version to fade to

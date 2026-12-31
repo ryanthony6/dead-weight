@@ -31,7 +31,7 @@ To get back to the title, pause in the base.
 
 ## A run
 
-Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the Reef and the Trench the sixth fight is a boss as well, and it pays a
+Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the first three depths the sixth fight is a boss as well, and it pays a
 rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
 next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm.
 
@@ -79,6 +79,7 @@ leaves 1 more behind when it dies, the ones on the way 2.
 
 | Boss | Where | Your weakness |
 |---|---|---|
+| The Shipworm | sixth room of the Wreck | **Frayed:** your throws reach 20% less |
 | The Bosun | end of the Wreck | **Leaden:** you walk slower |
 | The Morning Star | sixth room of the Reef | **Dazzled:** rolls take longer to come back |
 | Mother-of-Pearl | end of the Reef | **Brittle:** the Heave window is shorter |
@@ -89,6 +90,10 @@ leaves 1 more behind when it dies, the ones on the way 2.
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
+- **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
+  the whole worm comes out like a cork and lies there. Later it holds on, and it takes two hauls. When the tail comes up as well, hit that and the head comes to you.
+  From its second phase on, don't leave the anchor lying: it bites the chain and reels you in. Haul, or roll free. Once it has chewed through a mast, stand in the red lane until the
+  worm starts to come up under you, then get out of the way and let the mast land on it. The holes are boarded over with every phase you break.
 - **The Bosun.** From his second phase on he throws lit kegs: hook one and haul it into him. Get him to charge into a wall and he's dazed. When he whistles, guns run out along one side: stand in a lane that isn't lit,
   or hit a gun before it fires and it shoots him instead.
 - **The Morning Star.** A thin line shows where a beam is about to burn. Walk along with the turning ones. Leave the anchor in the floor
