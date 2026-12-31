@@ -15,6 +15,7 @@ signal lobby_used(what: StringName)  ## locker or book
 const RISE_TIME := 0.8
 const BIG_STOP := 0.08  ## hitstops from here on are for special moments and always happen
 const STOP_REST := 14.0  ## after a small one, this many times its length until the next. Without it a flurry of hits reads as lag
+const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
 const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70)]
@@ -262,6 +263,10 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 	if run.curse == &"thin":
 		odds.erase(&"air")
 	var count := 3 if randf() < 0.25 else 2
+	if run.room + 1 in PLAIN:
+		odds.erase(&"charm")
+		odds.erase(&"elite")
+		count = mini(randi_range(1, 2), odds.size())
 	while out.size() < count:
 		var total := 0.0
 		for v: float in odds.values():

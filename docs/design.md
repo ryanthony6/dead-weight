@@ -49,7 +49,7 @@ once, with a count per chapter. A find is saved the moment it is made, so a lost
 
 ## A run
 
-Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`). After a fight you pick the next door by the reward above it.
+Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air (`World.PLAIN`), so eight rooms hand out about as many charms as six did.
 
 | Depth | Enemies that start here | Boss |
 |---|---|---|
@@ -314,10 +314,10 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | 25 to 35% | 6 of 24 runs |
-| 1.0, expert | 40 to 50% | 7 of 24 runs |
+| 0.8, good | about 15% | 2 of 7 runs |
+| 1.0, expert | about 25% | 1 of 7 runs |
 
-In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. More rooms mean more charms, so shop prices went up by 70% to hold runs back a little. Runs end all over the first three stages.
+In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%. Runs end all over the first three stages.
 
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
@@ -336,4 +336,4 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak. With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.
-- A winning run should end with under about 100 pearls left. Last measured: 42 on average, with 87 brass and 24 charms.
+- A winning run should end with under about 100 pearls left. Last measured: 40 on average, with 84 brass and 19 charms.
