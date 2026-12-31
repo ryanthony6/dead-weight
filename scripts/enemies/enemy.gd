@@ -112,7 +112,7 @@ func setup(w: World, k: StringName, opts: Dictionary) -> void:
 	collision_layer = 0
 	collision_mask = 1
 	ready_up()
-	var scale_hp: float = 1.0 + 0.15 * Game.run.level()
+	var scale_hp: float = 1.0 + 0.15 * Game.run.strength()
 	if boss:
 		scale_hp = 1.0
 	if elite:

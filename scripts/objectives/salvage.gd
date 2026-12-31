@@ -59,7 +59,7 @@ func _crew(dt: float) -> void:
 		_wait = EVERY
 		wave += 1
 		var run := Game.run
-		_due.append_array(Waves._fill((2.7 + run.level() * 0.42) * (1.0 + MORE * (wave - 1)) * (1.5 if run.curse == &"crew" else 1.0), run))
+		_due.append_array(Waves._fill((2.7 + run.strength() * 0.42) * (1.0 + MORE * (wave - 1)) * (1.5 if run.curse == &"crew" else 1.0), run))
 		if wave == PAY.size() + 1:
 			world.fx.text(world.player.global_position + Vector2(0, -26), "No more pearls", Art.CORAL, 10, 1.4)
 	while not _due.is_empty() and up < CROWD + Game.run.depth:

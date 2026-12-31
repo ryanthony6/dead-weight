@@ -78,8 +78,17 @@ func _ready() -> void:
 			main.bargain = func() -> bool: return randf() < 0.75
 	if ["bot", "depth", "room", "reward", "charms", "anchor", "feature", "objective", "curse"].any(func(k: String) -> bool: return args.has(k)):
 		_begin.call_deferred()
+	elif args.has("lobby"):
+		_enter_lobby.call_deferred()
 	else:
 		main._to_title()
+
+
+## --lobby starts there; --lobby=book or --lobby=locker opens that too.
+func _enter_lobby() -> void:
+	await main._to_base()
+	if args.lobby != "":
+		main._on_lobby_used(StringName(args.lobby))
 
 
 func _begin() -> void:

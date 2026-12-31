@@ -3,8 +3,7 @@ extends UiScreen
 ## How the run went. There are four ways it can end; WORDS has the lettering for each. A picture of how it
 ## ended, the numbers, and the charms that came along.
 
-signal again
-signal leave
+signal home
 
 const PICTURE := Vector2(112, 96)
 const COUNT_TIME := 0.7  ## numbers roll up over this long
@@ -71,13 +70,9 @@ func _ready() -> void:
 	v.add_child(_charms)
 	_best = UiKit.label("", UiKit.GOLD, 10, HORIZONTAL_ALIGNMENT_CENTER)
 	v.add_child(_best)
-	var h := row(6)
-	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	v.add_child(h)
-	first = UiKit.button("Dive again", _on_again, 104)
-	h.add_child(first)
-	h.add_child(UiKit.button("Locker", func() -> void: ui.open_locker(), 84))
-	h.add_child(UiKit.button("Title", func() -> void: leave.emit(), 84))
+	first = UiKit.button("Back to base", _on_home, 110)
+	first.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(first)
 
 
 func fill(won: bool, new_best: bool, deep: StringName) -> void:
@@ -122,10 +117,10 @@ func back() -> void:
 	pass
 
 
-func _on_again() -> void:
+func _on_home() -> void:
 	if not _going:
 		_going = true
-		again.emit()
+		home.emit()
 
 
 func _stat(what: String) -> Label:

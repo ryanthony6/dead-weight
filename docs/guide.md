@@ -19,9 +19,19 @@ Spoilers from here on. The first run teaches the basics.
 - **Pits** cost you 1 air if you walk in. Rolling and zipping carry you across.
 - **The whale** meter fills with hits, kills and above all Heaves. The whale stuns the room, clears bullets and never hurts you.
 
+## Your base
+
+**Dive** on the title takes you to your base, and every run ends there again, won or lost. Walk up to something and use it with E, or A on a gamepad.
+
+- **The hatch**, straight ahead, starts a run. You can simply walk through it.
+- **The locker** is where you spend brass: see [The Locker](#the-locker).
+- **The book** shows every charm and curse you've met, and a dark shape for each one you haven't. It fills up as you find them, even on a run you lose.
+
+To get back to the title, pause in the base.
+
 ## A run
 
-Each depth has four fights, a rest stop with a shop, and a boss. In the Reef and the Trench the fourth fight is a boss as well, and it pays a
+Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the Reef and the Trench the sixth fight is a boss as well, and it pays a
 rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
 next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm.
 
@@ -70,12 +80,12 @@ leaves 1 more behind when it dies, the ones on the way 2.
 | Boss | Where | Your weakness |
 |---|---|---|
 | The Bosun | end of the Wreck | **Leaden:** you walk slower |
-| The Morning Star | fourth room of the Reef | **Dazzled:** rolls take longer to come back |
+| The Morning Star | sixth room of the Reef | **Dazzled:** rolls take longer to come back |
 | Mother-of-Pearl | end of the Reef | **Brittle:** the Heave window is shorter |
-| The Countess | fourth room of the Trench | **Bleeding:** her hits heal her, and you can't pick up air |
+| The Countess | sixth room of the Trench | **Bleeding:** her hits heal her, and you can't pick up air |
 | The Undertow | end of the Trench | **Waterlogged:** zips take longer to come back |
-| The Stargazer | second room of the Midnight | **Watched:** shots bend toward you |
-| The Lantern | fourth room of the Midnight | **Drawn:** you drift toward its lights |
+| The Stargazer | third room of the Midnight | **Watched:** shots bend toward you |
+| The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
@@ -106,7 +116,7 @@ leaves 1 more behind when it dies, the ones on the way 2.
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 
-Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: two
+Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
 fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne.
 
 <details>
@@ -161,7 +171,7 @@ Most can be taken more than once, up to the number shown.
 
 ## The Locker
 
-You find brass during a run and keep it when you die. Spend it from the title screen.
+You find brass during a run and keep it when you die. Spend it at the locker in your base.
 
 | Upgrade | What it does | Brass |
 |---|---|---|

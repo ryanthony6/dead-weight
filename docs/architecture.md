@@ -4,7 +4,7 @@ Godot 4.8, GDScript, typed where it helps. Nodes are built in code; the only sce
 Coordinates are pixels at 480x270. Tiles are 16 px.
 
 ```
-Main (scripts/main.gd)            run flow: title -> rooms -> rewards -> death or victory
+Main (scripts/main.gd)            run flow: title -> lobby -> rooms -> rewards -> death or victory -> lobby
 ├─ World (scripts/world.gd)       one room in play: actors, waves, camera, hitstop, shake
 │  ├─ Room (scripts/room.gd)      layout, baked floor and wall image, collision, flow field
 │  ├─ actors (y-sorted)           Player, Anchor, Enemy, Prop, Pickup, Door
@@ -19,13 +19,14 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd` |
 | Enemies and bosses | `scripts/enemies/` |
 | Rooms, traps and goals | `scripts/layouts.gd`, `scripts/layouts_extra.gd`, `scripts/terrain/`, `scripts/objectives/`, checked by `tools/check_layouts.gd` |
 | The Drop, the whale, room atmosphere | `scripts/drop.gd`, `scripts/breach.gd`, `scripts/ambience.gd`, shaders in `scripts/fx/` |
+| The lobby and its furniture | `scripts/lobby.gd`; its pages are `scripts/ui/locker.gd` and `book_page.gd` |
 | Run state, saving, prices of permanent upgrades | `scripts/game.gd` |
 
 ## Input actions
@@ -42,7 +43,7 @@ with mask 1. All damage is plain distance checks against `radius`; fast things s
 ## One step of the game
 
 `World._physics_process` steps everything by calling `tick(dt)` in a fixed order: diver, anchor, rising enemies,
-enemies, bullets, props, pickups, bombs, doors, shop, effects, waves, camera. Hitstop skips the step, slow motion
+enemies, bullets, props, pickups, bombs, doors, shop, lobby, effects, waves, camera. Hitstop skips the step, slow motion
 shrinks `dt`. So game objects never use `_process`, and time inside a room is counted from `dt` or `world.later()`.
 
 `Layouts` holds the room interiors as text, `Waves` decides who turns up, `Shop`, `Door`, `Pickup`, `Prop` and `Bomb`
@@ -213,17 +214,32 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 - `Player.burden` counts what clings to the diver; whoever clings adds to it every tick.
 - `advice()` and `peril()` on a boss are only for the test bot: where the opening is, and what the floor warnings don't show.
 
+## The lobby
+
+The lobby is a room like the others, so walking, throwing, doors, lamps and the camera work there as they are. `Game.idle_run()` puts a stand-in run in
+place with `depth = Game.BASE`, one row past the last depth in the tables that go by depth (`Game.THEMES`, `World.DAYLIGHT`, `Ambience.EDGE` and so on),
+and `run.kind()` is `lobby`. Nothing ends or banks that run, so nothing about it is ever on record. `World.start_room` builds `Lobby`, which holds the
+furniture and the prompts; `world.lobby_used` tells Main to open the locker or the book, and the hatch is an ordinary `Door`.
+
+`Main._to_base()` is the only way in: from Dive, the end screen and "Abandon run". `_go_to_room(swap)` changes `Game.run` behind the shut wipe, so
+the old room never runs with the new run.
+
+`Game.discover(id)` writes a charm, curse or weakness in the book (`Game.meta.found`) and saves at once. `Game.meta.fresh` holds those not looked at yet.
+Ids must be unique across the three lists. The book itself is built from `Charms.LIST`, `UiKit.CURSES` and `Game.WEAKNESSES`.
+
 ## UI API
 
 ```gdscript
 class_name UI extends CanvasLayer
-signal start_run
-signal to_title
+signal to_base                                  # Dive, and the way out of the end screen
+signal to_title                                 # from the lobby's pause menu
 signal abandon_run
 var device: StringName                          # &"mouse", &"keys" or &"pad", whatever was touched last
 func show_title() -> void
 func show_hud(on: bool) -> void                 # the HUD polls Game.run, including breach, curse and objective
 func bind(world: World) -> void                 # for the anchor and Heave indicator
+func open_locker() -> void                      # pauses, like the book
+func open_book() -> void
 func pick_charm(options: Array[StringName], luck := 0.0) -> StringName   # coroutine, offers rerolls, pauses the tree
 func offer_idol(charm: StringName, curse: StringName) -> bool            # coroutine, pauses. Applies nothing itself
 func boss_card(index: int, name: String, line: String) -> void           # coroutine, 3 to 5 s, pauses. Call after wipe_in.
@@ -321,7 +337,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `crate` / `keg` | 18x22 / 16x22 | whole / plain, lit |
 | `chest` | 28x24 | closed, open |
 | `hatch` | 32x32 | closed, half, open. Sits in the north wall |
-| `rewards` | 16x16 | charm, air, pearls, elite, shop, boss, bells, salvage, crossing, surface, deeper |
+| `rewards` | 16x16 | charm, air, pearls, elite, shop, boss, bells, salvage, crossing, surface, deeper, dive |
 | `charms` | 20x20 | in `Charms.LIST` order |
 | `bullets` | 12x12 | shot, spine, pearl, ink, spark, wave, star, glyph. Directional ones point right |
 | `ward` | 40x40 | 2, bubble around a shielded enemy |
@@ -394,13 +410,19 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `whirlpool` | 56x40 | 0-3 turning, corked |
 | `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread |
 | `skills` | 16x16 | roll, zip, whale |
+| `tiles_base` | 16x16 | as for the depths |
+| `locker` | 32x38 | shut, open |
+| `book_stand` | 32x32 | 0 at rest, 1-3 a page turning |
+| `base_window` | 36x28 | 4, fish and kelp outside |
+| `stove` | 24x36 | 3, burning |
+| `bunk` | 36x44 | 1 |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`.
-The last three add frames to sheets the others write, so keep them at the end and in this order.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`.
+The last four add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
 
@@ -441,6 +463,7 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 | `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for a boss |
 | `--menus` | the bot leaves the charm cards to `--press` |
 | `--depth=0..4`, `--room=0..5`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
+| `--lobby`, `--lobby=book`, `--lobby=locker` | start in the lobby, with that page open. `--press` reaches everything there with `interact` |
 | `--build=24` | that many random charms, about what a run has by the end |
 | `--deeper` | the bot takes the hatch down after the Undertow |
 | `--god`, `--seed=`, `--notutorial`, `--keep` | no damage, fixed randomness, skip tips, keep the test save's progress |

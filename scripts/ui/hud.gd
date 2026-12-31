@@ -199,6 +199,11 @@ func _draw() -> void:
 	var run: Game.Run = Game.run
 	if run == null:
 		return
+	if run.depth == Game.BASE:  # nothing to count but the savings
+		_backing(Rect2(3, 3, UiKit.text_width(str(Game.meta.brass)) + 22, 16))
+		UiKit.draw_icon(self, "brass", 0, COIN, Vector2(7, 6))
+		UiKit.text(self, Vector2(20, 6), str(Game.meta.brass))
+		return
 	var jolt := Vector2(roundf(sin(_hurt * 40.0) * 3.0 * _hurt), 0)
 	# dark backing, because the north wall behind this is busy
 	var bubbles := run.max_hp + run.shield
@@ -307,11 +312,11 @@ func _draw_curse(run: Game.Run, y: float) -> void:
 
 func _draw_place(run: Game.Run) -> void:
 	var right := size.x - 7.0
-	var wide := maxf(UiKit.text_width(UiKit.depth_name(run.depth)), 62.0)
+	var last := UiKit.rooms_in(run.depth) - 1
+	var wide := maxf(UiKit.text_width(UiKit.depth_name(run.depth)), last * 10.0 + 12.0)
 	_backing(Rect2(right - wide - 4, 3, wide + 8, 27))
 	UiKit.text(self, Vector2(right, 5), UiKit.depth_name(run.depth), UiKit.CREAM, 10, UiKit.RIGHT)
 	var here := UiKit.room_in(run.depth, run.room)
-	var last := UiKit.rooms_in(run.depth) - 1
 	var x := right - last * 10.0 - 8.0
 	for i in last + 1:
 		var c := Vector2(x + i * 10.0 + 3.0, 23)

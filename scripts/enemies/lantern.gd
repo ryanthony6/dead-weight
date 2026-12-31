@@ -628,7 +628,7 @@ func _plough(dt: float) -> void:
 
 func _torn_jaw() -> void:
 	towing = false
-	hurt(Hit.new(&"wall", 60.0 * (1.0 + 0.11 * Game.run.level()), Vector2.ZERO, 0.0, mouth()))
+	hurt(Hit.new(&"wall", 60.0 * (1.0 + 0.11 * Game.run.strength()), Vector2.ZERO, 0.0, mouth()))
 	world.fx.burst(mouth(), Art.RED, 24, 190.0, {size = 3.0})
 	if dying < 0.0:
 		_go_blind(2.0)

@@ -1,5 +1,5 @@
 extends Node
-## Runs the game: title, rooms, rewards, bosses, endings.
+## Runs the game: title, lobby, rooms, rewards, bosses, endings.
 
 signal room_entered
 signal run_over(won: bool)
@@ -19,7 +19,7 @@ func _ready() -> void:
 	randomize()
 	add_child(world)
 	add_child(ui)
-	ui.start_run.connect(_start_run)
+	ui.to_base.connect(_to_base)
 	ui.to_title.connect(_to_title)
 	ui.abandon_run.connect(_abandon)
 	world.cleared.connect(_on_cleared)
@@ -29,6 +29,7 @@ func _ready() -> void:
 	world.prompt.connect(ui.tip)
 	world.goal_changed.connect(ui.objective)
 	world.idol_touched.connect(_on_idol)
+	world.lobby_used.connect(_on_lobby_used)
 	if Dev.wanted():
 		add_child(Dev.new(self))
 	else:
@@ -49,26 +50,34 @@ func _to_title() -> void:
 	ui.show_title()
 
 
-func _start_run() -> void:
-	if _busy:
-		return
+## Every run starts in the lobby and leads back to it.
+func _to_base() -> void:
 	_run_id += 1
-	Game.new_run()
-	await _go_to_room()
+	await _go_to_room(func() -> void:
+		if is_instance_valid(drop):
+			drop.queue_free()
+		Game.idle_run())
 
 
-## Wipes to the room Game.run points at.
-func _go_to_room() -> void:
+func _start_run() -> void:
+	_run_id += 1
+	await _go_to_room(Game.new_run)
+
+
+## Wipes to the room Game.run points at. `swap` puts another run there once the old room is out of sight.
+func _go_to_room(swap := Callable()) -> void:
 	var id := _run_id
 	_busy = true
 	await ui.wipe_out()
 	if id != _run_id:
 		return
-	if Game.run.room == 0 and Game.run.depth > 0:
+	if swap.is_valid():
+		swap.call()
+	if Game.run.room == 0 and Game.run.depth > 0 and Game.run.depth != Game.BASE:
 		await _sink_to(Game.run.depth)
 		if id != _run_id:
 			return
-	if Game.run.room == 0:
+	if Game.run.room == 0 and Game.run.depth != Game.BASE:
 		await ui.depth_card(Game.run.depth)
 		if id != _run_id:
 			return
@@ -111,12 +120,12 @@ func enter_room() -> void:
 	ui.show_hud(true)
 	room_entered.emit()
 	var theme := StringName(Game.THEMES[run.depth])
-	Sfx.ambience(theme)
+	Sfx.ambience(theme if run.depth != Game.BASE else &"wreck")
 	Sfx.intensity(run.depth != Game.CITY)  # the Sleeper turns it up itself, when it wakes
 	if run.kind() == &"boss":
 		Sfx.music(BOSS_MUSIC.get(run.boss_kind(), &"boss"))
 		ui.boss_bar(world.boss)
-	elif run.kind() == &"rest":
+	elif run.kind() in [&"rest", &"lobby"]:
 		Sfx.music(&"shop")
 	else:
 		Sfx.music(theme)
@@ -185,8 +194,21 @@ func _on_idol(idol: Idol) -> void:
 	idol.answer(took)
 
 
+func _on_lobby_used(what: StringName) -> void:
+	if _busy:
+		return
+	Sfx.play(&"chest" if what == &"locker" else &"ui_ok")
+	if what == &"locker":
+		ui.open_locker()
+	else:
+		ui.open_book()
+
+
 func _on_door(reward: StringName) -> void:
 	if _busy:
+		return
+	if reward == Lobby.HATCH:
+		_start_run()
 		return
 	var run := Game.run
 	if reward == &"surface":
@@ -222,4 +244,5 @@ func _win(deep := &"") -> void:
 func _abandon() -> void:
 	if Game.run and (is_instance_valid(drop) or world.player):  # leaving mid-drop keeps the brass too
 		Game.end_run(Game.run.won_at > 0.0)
-	_to_title()
+	world.over = true  # nothing more happens to it while the wipe shuts
+	_to_base()

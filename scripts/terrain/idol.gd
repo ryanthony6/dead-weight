@@ -59,6 +59,7 @@ func answer(took: bool) -> void:
 	glow.visible = false
 	var run := Game.run
 	Game.add_charm(charm)
+	Game.discover(curse)
 	run.curse = curse
 	run.curse_rooms = ROOMS
 	run.curse_live = false

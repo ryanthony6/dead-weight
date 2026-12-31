@@ -151,7 +151,7 @@ func hints() -> Array:
 
 ## Makes toys and traps keep up with tougher enemies.
 func power() -> float:
-	return 1.0 + 0.11 * Game.run.level()
+	return 1.0 + 0.11 * Game.run.strength()
 
 
 ## Once per depth, in a room without a goal.

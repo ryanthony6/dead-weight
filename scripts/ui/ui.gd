@@ -2,7 +2,7 @@ class_name UI
 extends CanvasLayer
 ## The HUD and every menu. Main calls the functions here and listens to the three signals.
 
-signal start_run
+signal to_base
 signal to_title
 signal abandon_run
 
@@ -25,6 +25,7 @@ var _title := UiTitle.new()
 var _locker := UiLocker.new()
 var _settings := UiSettings.new()
 var _controls := UiControls.new()
+var _book := UiBook.new()
 var _pick := UiCharmPick.new()
 var _pause := UiPause.new()
 var _end := UiEnd.new()
@@ -49,14 +50,14 @@ func _ready() -> void:
 	for c: CanvasItem in [_hud, _reticle, _notices]:
 		c.visible = false
 		add_child(c)
-	for s: UiScreen in [_title, _pick, _idol, _end, _pause, _locker, _settings, _controls]:
+	for s: UiScreen in [_title, _pick, _idol, _end, _pause, _locker, _book, _settings, _controls]:
 		s.ui = self
 		add_child(s)
-	for s: UiScreen in [_locker, _settings, _controls, _pause]:
+	for s: UiScreen in [_locker, _book, _settings, _controls, _pause]:
 		s.back_pressed.connect(_pop.bind(s))
-	_title.dive.connect(func() -> void: start_run.emit())
-	_end.again.connect(func() -> void: start_run.emit())
-	_end.leave.connect(func() -> void: to_title.emit())
+	_title.dive.connect(func() -> void: to_base.emit())
+	_end.home.connect(func() -> void: to_base.emit())
+	_pause.leave.connect(func() -> void: to_title.emit())
 	_pause.abandon.connect(func() -> void:
 		_pop(_pause)
 		abandon_run.emit())
@@ -210,6 +211,10 @@ func hud_floor() -> float:
 # ------------------------------------------------------------------ screens
 func open_locker() -> void:
 	_push(_locker)
+
+
+func open_book() -> void:
+	_push(_book)
 
 
 func open_settings() -> void:

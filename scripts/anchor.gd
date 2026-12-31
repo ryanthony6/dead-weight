@@ -56,10 +56,15 @@ var _tick := 0
 func setup(w: World, p: Player) -> void:
 	world = w
 	player = p
-	_spec = Game.ANCHORS[Game.run.anchor]
+	refit()
 	sprite = Art.sprite("anchor_rot", ANGLES)
 	sprite.vframes = KINDS.size()
 	add_child(sprite)
+
+
+## Reads which anchor this is.
+func refit() -> void:
+	_spec = Game.ANCHORS[Game.run.anchor]
 
 
 func throw(direction: Vector2, is_heave: bool) -> void:

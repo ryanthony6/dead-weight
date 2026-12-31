@@ -6,7 +6,7 @@
 
 Your ship went down and the crew won't stay down. You are the last diver aboard, and the only weapon left is the anchor.
 
-Dead Weight is a top-down pixel action roguelite made with Godot. A run goes down through 18 rooms and takes about 15 minutes.
+Dead Weight is a top-down pixel action roguelite made with Godot. A run goes down through 24 rooms and takes about 20 minutes.
 Below that there is a stage most divers never see, and something bigger asleep under it.
 
 ## Play
@@ -80,6 +80,7 @@ python make_extra.py
 python make_sleeper.py
 python make_bosses.py
 python make_midnight.py
+python make_base.py
 python make_audio.py
 ```
 

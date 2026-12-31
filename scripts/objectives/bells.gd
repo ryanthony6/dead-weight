@@ -74,7 +74,7 @@ func _call_wave(size: float) -> void:
 	for b in bells:
 		b.rung = false
 	var run := Game.run
-	_due = Waves._fill((2.7 + run.level() * 0.42) * size * (1.5 if run.curse == &"crew" else 1.0), run)
+	_due = Waves._fill((2.7 + run.strength() * 0.42) * size * (1.5 if run.curse == &"crew" else 1.0), run)
 
 
 ## Brings them up a few at a time. True once the whole wave is down.

@@ -18,7 +18,7 @@ const POOL := [
 
 ## A list of waves; each wave is a list of {kind, elite}.
 static func plan(run: Game.Run) -> Array:
-	var level := run.level()
+	var level := run.strength()
 	var count := 3 if level < 2 else (4 if level < 10 else (5 if level < 14 or run.depth == Game.MIDNIGHT else 6))
 	var out := []
 	for i in count:

@@ -8,6 +8,9 @@ var _total: UiBrassTotal
 
 
 func _ready() -> void:
+	pauses = true
+	muffles = false
+	hides_hud = true
 	dim(0.8)
 	var v := center_box(6)
 	var head := row()

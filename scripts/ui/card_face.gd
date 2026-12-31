@@ -4,9 +4,10 @@ class_name UiCardFace
 const SIZE := Vector2(132, 158)
 
 
-## `art` is [sheet, frame, cell size, scale]. `foot` is the line at the bottom left, `corner` bottom right.
+## `art` is [sheet, frame, cell size, scale]. `foot` is the line at the bottom left, `corner` bottom right,
+## `shade` colours the picture.
 static func paint(ci: CanvasItem, size: Vector2, hot: bool, tag: String, tint: Color, art: Array,
-		title: String, body: String, foot := "", corner := "") -> void:
+		title: String, body: String, foot := "", corner := "", shade := Color.WHITE) -> void:
 	var mid := size.x / 2.0
 	ci.draw_style_box(UiKit.panel_style(hot), Rect2(Vector2.ZERO, size))
 	UiKit.text(ci, Vector2(mid, 9), tag, tint, 10, UiKit.CENTER)
@@ -14,7 +15,7 @@ static func paint(ci: CanvasItem, size: Vector2, hot: bool, tag: String, tint: C
 	ci.draw_rect(plate, UiKit.INK)
 	ci.draw_rect(plate.grow(-1), tint, false, 1.0)
 	var cell: Vector2 = art[2]
-	UiKit.draw_icon(ci, art[0], art[1], cell, plate.get_center() - cell * art[3] / 2.0, art[3])
+	UiKit.draw_icon(ci, art[0], art[1], cell, plate.get_center() - cell * art[3] / 2.0, art[3], shade)
 	UiKit.text(ci, Vector2(mid, 75), title, UiKit.GOLD if hot else UiKit.CREAM, 10, UiKit.CENTER)
 	var y := 90.0
 	for line in UiKit.wrap(body, size.x - 22.0):

@@ -1,6 +1,6 @@
 class_name Objective
 extends Node2D
-## A room that asks for something other than killing everyone. One per depth.
+## A room that asks for something other than killing everyone. Two per depth, never the same kind.
 
 const KINDS: Array[StringName] = [&"bells", &"salvage", &"crossing"]
 
@@ -14,17 +14,16 @@ static func _draw_up(run: Game.Run) -> void:
 	var kinds := KINDS.duplicate()
 	kinds.shuffle()
 	for depth in 3:
-		var at := randi_range(1, 2 if Game.BOSS_ROOMS[depth].has(3) else 3)
-		var rest := [0, 1, 2].filter(func(r: int) -> bool: return r != at and depth + r > 0)
-		run.goals.append({room = at, kind = kinds[depth], idol = rest.pick_random()})
+		var early := randi_range(1, 2)
+		var late := randi_range(3, 4 if Game.BOSS_ROOMS[depth].has(5) else 5)
+		var rest := range(5).filter(func(r: int) -> bool: return r not in [early, late] and depth + r > 0)
+		run.goals.append({rooms = {early: kinds[depth], late: kinds[(depth + 1) % 3]}, idol = rest.pick_random()})
 
 
 static func _goal_at(run: Game.Run, depth: int, room: int) -> StringName:
 	if run.goals.is_empty():
 		_draw_up(run)
-	if depth > 2 or run.goals[depth].room != room:
-		return &""
-	return run.goals[depth].kind
+	return run.goals[depth].rooms.get(room, &"") if depth < run.goals.size() else &""
 
 
 static func here(run: Game.Run) -> StringName:
@@ -33,7 +32,7 @@ static func here(run: Game.Run) -> StringName:
 
 ## The goal of the room behind this one's doors.
 static func ahead(run: Game.Run) -> StringName:
-	return _goal_at(run, run.depth, run.room + 1) if run.room < 3 else &""
+	return _goal_at(run, run.depth, run.room + 1)
 
 
 static func idol_here(run: Game.Run) -> bool:

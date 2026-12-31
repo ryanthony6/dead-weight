@@ -39,9 +39,17 @@ grows when a Heave hits somebody, and one that hits nobody ends it.
 - 480x270 base, scaled to fill the window, one shared palette.
 - All art, sound, music and lettering is made by the scripts in `tools/`.
 
+## The base
+
+Every run starts in the base and leads back to it, however it ended. It is one small lit room with no danger and no numbers but the brass, so the
+way into the next run is a walk of a second or two, not a menu. The hatch is in plain sight of where you arrive.
+
+The locker and the **book** stand on either side of it. The book holds every charm, idol curse and boss weakness, blacked out until the diver has had it
+once, with a count per chapter. A find is saved the moment it is made, so a lost run still leaves something behind.
+
 ## A run
 
-Three depths of six rooms: four fights, a rest stop with a shop, then a boss. After a fight you pick the next door by the reward above it.
+Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`). After a fight you pick the next door by the reward above it.
 
 | Depth | Enemies that start here | Boss |
 |---|---|---|
@@ -49,7 +57,7 @@ Three depths of six rooms: four fights, a rest stop with a shop, then a boss. Af
 | The Reef | jellyfish, eel, urchin | Mother-of-Pearl |
 | The Trench | lurker, siren | The Undertow |
 
-Below the Undertow, for those who go on, lie **The Midnight**, six rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper).
+Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper).
 
 **Charms** and **pearls** last for the run. **Brass** is kept after death and buys small permanent upgrades and other anchors.
 
@@ -72,7 +80,7 @@ Each fight room has one feature from its depth, and two from room 3 on. Each fea
 
 ## Room objectives
 
-One of the four fights in each depth is an objective room, a different one each time.
+Two of the six fights in each depth are objective rooms, one early and one late, never the same kind.
 
 - **Bells.** Three ship's bells. They stay dumb while anyone is up. Clear a wave, then ring all three with the anchor within 12 s of the first. Three rounds:
   the waves are 1.5, 2.4 and 3.4 times an ordinary one, the time 12, 10 and 8.5 s. Too slow, and half the wave comes back first.
@@ -125,17 +133,17 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 
 | Boss | Where | Twist | Weakness |
 |---|---|---|---|
-| **The Bosun** | Wreck, room 6 | **Broadside.** He whistles and the hull guns run out along one wall. Lanes light up, then all of them fire except one or two. Trip a gun with the anchor first and it fires at him instead | **Leaden.** You walk 15% slower |
-| **The Morning Star** (new, starfish) | Reef, room 4 | **Lasers.** Every arm has an eye at its tip, and the eyes fire beams. A thin line shows each one first. An anchor resting in the floor throws a beam back into her middle eye | **Dazzled.** Rolls take 60% longer to come back |
-| **Mother-of-Pearl** | Reef, room 6 | **The great pearl.** She spits out a pearl the size of the diver that rolls and bounces around the room, chasing nobody and flattening everybody. Hit it to turn it, with some weight behind the blow. Knocked into her, it cracks the shell and jams her | **Brittle.** The Heave window is 35% shorter |
-| **The Countess** (new, vampire squid) | Trench, room 4 | **The Cloak.** She turns inside out: her webbed arms close over her in a cage of spines. Anything thrown at it is spat back, and touching it hurts. Haul through her from behind, where the cloak is open | **Bleeding.** Every hit she lands also heals her, and air can't be picked up until she's gone |
-| **The Undertow** | Trench, room 6 | **Whirlpools.** It opens up to three on the floor that drag everything in. Plant the anchor in one to cork it; the water bursts back up at the eye | **Waterlogged.** The zip takes 60% longer to come back |
-| **The Stargazer** (new, barreleye fish) | The Midnight, room 2 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
-| **The Lantern** (new, anglerfish) | The Midnight, room 4 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
-| **The Undertaker** (new, giant isopod) | The Midnight, room 6 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **The Bosun** | Wreck, room 8 | **Broadside.** He whistles and the hull guns run out along one wall. Lanes light up, then all of them fire except one or two. Trip a gun with the anchor first and it fires at him instead | **Leaden.** You walk 15% slower |
+| **The Morning Star** (new, starfish) | Reef, room 6 | **Lasers.** Every arm has an eye at its tip, and the eyes fire beams. A thin line shows each one first. An anchor resting in the floor throws a beam back into her middle eye | **Dazzled.** Rolls take 60% longer to come back |
+| **Mother-of-Pearl** | Reef, room 8 | **The great pearl.** She spits out a pearl the size of the diver that rolls and bounces around the room, chasing nobody and flattening everybody. Hit it to turn it, with some weight behind the blow. Knocked into her, it cracks the shell and jams her | **Brittle.** The Heave window is 35% shorter |
+| **The Countess** (new, vampire squid) | Trench, room 6 | **The Cloak.** She turns inside out: her webbed arms close over her in a cage of spines. Anything thrown at it is spat back, and touching it hurts. Haul through her from behind, where the cloak is open | **Bleeding.** Every hit she lands also heals her, and air can't be picked up until she's gone |
+| **The Undertow** | Trench, room 8 | **Whirlpools.** It opens up to three on the floor that drag everything in. Plant the anchor in one to cork it; the water bursts back up at the eye | **Waterlogged.** The zip takes 60% longer to come back |
+| **The Stargazer** (new, barreleye fish) | The Midnight, room 3 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
+| **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
+| **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
-The Morning Star and the Countess take the place of the fourth fight in the Reef and the Trench, so a run stays 18 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
+The Morning Star and the Countess take the place of the sixth fight in the Reef and the Trench, so a run stays 24 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
 of air, and a rest stop comes right after them. Every other boss leaves one breath behind.
 
 ### The Bosun, Mother-of-Pearl and the Undertow
@@ -230,7 +238,7 @@ the world, ragged wings, and a drowned city built at wrong angles.
 ### How you reach it
 
 Beat the Undertow and the run is won and saved. Then two hatches open: **surface**, which ends the run with the normal victory, or
-**deeper**: a Drop into **The Midnight** (depth 3, theme `midnight`), a fight, the Stargazer, a fight, the Lantern, a rest and
+**deeper**: a Drop into **The Midnight** (depth 3, theme `midnight`), two fights, the Stargazer, two fights, the Lantern, a rest and
 the Undertaker, and from there a last one into **The Sunless Throne**
 (depth 4, theme `city`), one rest room with the shop, then the Sleeper. Each of the two refills all air and lifts any curse. Losing there, abandoning or closing the game still counts as a win over the Undertow, and the record
 time is the moment the Undertow fell.
