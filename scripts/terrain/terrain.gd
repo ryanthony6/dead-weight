@@ -15,7 +15,8 @@ const FEATURES := {
 	&"chasm": preload("res://scripts/terrain/pits.gd"),
 	&"snare": preload("res://scripts/terrain/snares.gd"),
 }
-const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"], [&"dark", &"mine", &"chasm"]]
+const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"], [&"dark", &"mine", &"chasm"],
+	[], [], [&"current", &"geyser", &"chasm"]]
 const NEEDS_LAYOUT := [&"chasm"]  ## can't be dropped into just any room
 const MARKS := {"C": &"cannon", "r": &"planks", "b": &"coral", "v": &"geyser", "x": &"dark", "m": &"mine", "y": &"snare",
 	"<": &"current", ">": &"current", "^": &"current", "w": &"current"}

@@ -61,7 +61,7 @@ func _stock() -> void:
 
 
 func _deep_price(base: int) -> int:
-	return roundi(base * (1.0 + DEEPER * mini(Game.run.depth, 2)) / 5.0) * 5
+	return roundi(base * (1.0 + DEEPER * mini(Game.run.tier(), 2)) / 5.0) * 5
 
 
 ## What it really costs, with a Haggler along.

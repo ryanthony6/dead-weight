@@ -149,7 +149,7 @@ func _sink_to(depth: int) -> void:
 	if choose.is_valid():  # an automatic run
 		drop.brain = drop.autopilot
 	ui.wipe_in()
-	await drop.play(depth - 1)
+	await drop.play(depth)
 	if id != _run_id:
 		return
 	if Game.run.hp <= 0:  # they never got there; the shaft stays up behind the end page
@@ -221,7 +221,7 @@ func _on_cleared() -> void:
 		Game.bank()
 		world.later(2.6, func() -> void:
 			world.open_doors()
-			ui.banner("The way up is open", "So is the way down"))
+			ui.banner("The way up is open", "And two ways further down"))
 	else:
 		world.later(1.4, world.pay_reward.bind(&"boss"))
 
@@ -285,14 +285,14 @@ func _on_door(reward: StringName) -> void:
 		world.over = true
 		world.later(0.3, _win)
 		return
-	if reward == &"deeper":
+	if reward in [&"deeper", &"lost"]:
 		Game.bank()  # quitting further down doesn't undo any of it
 		run.hp = run.max_hp
 		run.curse = &""
 	run.room += 1
 	if run.room >= Game.ROOMS[run.depth]:
 		run.room = 0
-		run.depth += 1
+		run.depth = Game.ATLANTIS if reward == &"lost" else run.depth + 1
 	run.reward = reward
 	_go_to_room()
 

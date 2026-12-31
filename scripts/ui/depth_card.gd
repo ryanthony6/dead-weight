@@ -2,9 +2,9 @@ class_name UiDepthCard
 extends UiShow
 ## Arriving at a new depth: the shaft rushes past, the anchor drops in, and the name lands under it.
 
-const LINES := ["Your ship. Mostly.", "Pretty. All of it stings.", "Bring your own light.", "Something else brought one too."]
+const LINES := ["Your ship. Mostly.", "Pretty. All of it stings.", "Bring your own light.", "Something else brought one too.", "", "", "They never lost it. You did."]
 ## Per depth: tint over the shaft, colour of the name's shadow.
-const LOOKS := [[Color("4e3135"), Color("a8432e")], [Color("2b8a83"), Color("c92f45")], [Color("2f2131"), Color("80459a")], [Color("0c1a2e"), Color("3f6f8f")]]
+const LOOKS := [[Color("4e3135"), Color("a8432e")], [Color("2b8a83"), Color("c92f45")], [Color("2f2131"), Color("80459a")], [Color("0c1a2e"), Color("3f6f8f")], [], [], [Color("2f6f9a"), Color("c08a2c")]]
 const SHAFT := Vector2(480, 270)
 const LAND := 0.5  ## when the anchor hits
 
@@ -99,11 +99,12 @@ func _draw_anchor(look: Array) -> void:
 	draw_rect(Rect2(mid - roundf(rule / 2.0), rest + 42, rule, 1), UiKit.GOLD)
 	var soft := _part(LAND + 0.3, 0.25)
 	UiKit.text(self, Vector2(mid, rest + 48), LINES[_depth], Color(UiKit.BONE, soft), 10, UiKit.CENTER)
-	var steps := maxi(3, _depth + 1)  # nobody told you about the fourth
+	var down: int = Game.TIER[_depth]
+	var steps := maxi(3, down + 1)  # nobody told you about the fourth
 	for i in steps:  # how far down that is
 		var c := Vector2(mid + roundf((i - (steps - 1) / 2.0) * 14.0), rest + 68)
 		draw_rect(Rect2(c - Vector2(3, 3), Vector2(6, 6)), Color(UiKit.INK, soft))
-		draw_rect(Rect2(c - Vector2(2, 2), Vector2(4, 4)), Color(UiKit.GOLD if i <= _depth else UiKit.STEEL, soft))
+		draw_rect(Rect2(c - Vector2(2, 2), Vector2(4, 4)), Color(UiKit.GOLD if i <= down else UiKit.STEEL, soft))
 
 
 ## The player's own anchor, hanging down to `y`.

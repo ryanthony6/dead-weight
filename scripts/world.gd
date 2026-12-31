@@ -18,11 +18,11 @@ const STOP_REST := 14.0  ## after a small one, this many times its length until 
 const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
-const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70)]
+const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.86, 0.86, 0.90)]
 const GLOOM := Color(0.035, 0.035, 0.075)
-const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450")]
-const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8]
-const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6, 0.15]  ## the diver's own light
+const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450"), Color("fdeea0")]
+const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8, 0.7]
+const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6, 0.15, 0.25]  ## the diver's own light
 
 var player: Player
 var room: Room
@@ -184,7 +184,7 @@ func start_room(run: Game.Run, left := {}) -> void:
 	_actors.add_child(player)
 	_actors.add_child(player.anchor)
 	player.anchor.global_position = room.start
-	_helmet = _add_light(player, Color("fdeea0") if run.depth < 2 else Color("c8f2d4"), HELMET[run.depth], 1.0)
+	_helmet = _add_light(player, Color("fdeea0") if run.depth < 2 or run.depth == Game.ATLANTIS else Color("c8f2d4"), HELMET[run.depth], 1.0)
 	room.update_flow(player.position)
 	terrain.setup(plan.features)
 	_dim = maxf(terrain.darkness(), 0.8 if run.curse == &"murk" else 0.0)
@@ -290,7 +290,9 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 			if run.depth < 2:
 				out.append(&"charm")
 			elif run.depth == 2:
-				out.assign([&"surface", &"deeper"])
+				out.assign([&"surface", &"deeper", &"lost"])
+			elif run.depth == Game.ATLANTIS:
+				out.append(&"surface")
 			else:
 				out.append(&"deeper")
 			return out
@@ -589,7 +591,7 @@ func may_attack(who: Enemy) -> bool:
 	for e in enemies:
 		if e != who and e.attacking and not e.boss:
 			busy += 1
-	return busy < 3 + mini(Game.run.depth, 3)
+	return busy < 3 + mini(Game.run.tier(), 3)
 
 
 func enemy_died(e: Enemy, hit: Hit) -> void:

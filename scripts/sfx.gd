@@ -20,7 +20,7 @@ const EFFECTS: Array[StringName] = [
 	&"fuse", &"noose", &"thread_snap", &"thunderclap", &"wave_rise", &"wave_crash", &"ink_spread", &"flash", &"warm_light", &"grave", &"gnaw",
 ]
 const STINGS: Array[StringName] = [&"victory", &"defeat"]  ## music that plays once
-const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight"]  ## music with a calm version to fade to
+const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight", &"atlantis"]  ## music with a calm version to fade to
 const LOOP_FROM := {&"sleeper": 47.12}  ## seconds; the opening plays once. Matches SLEEPER_LOOP in make_audio.py
 const VOICES := 24
 const GAP_MS := 45  ## the same effect can't start twice within this time
@@ -138,7 +138,7 @@ func intensity(high: bool) -> void:
 	_heat_tween.tween_method(_set_heat, _heat, 1.0 if high else 0.0, 0.5 if high else 2.0)
 
 
-## Quiet background for a depth: wreck, reef, trench, midnight or city. An empty name stops it.
+## Quiet background for a depth: wreck, reef, trench, midnight, city or atlantis. An empty name stops it.
 func ambience(name: StringName, fade := 2.0) -> void:
 	if name == _ambience.track:
 		return

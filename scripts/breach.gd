@@ -103,7 +103,7 @@ func _once(what: StringName, when: float) -> bool:
 
 ## Everything it does to the room happens on this one step.
 func _burst_out() -> void:
-	var dmg := DAMAGE * (1.0 + 0.25 * Game.run.depth)
+	var dmg := DAMAGE * (1.0 + 0.25 * Game.run.tier())
 	for e: Enemy in world.enemies.duplicate():
 		if e.dead:
 			continue

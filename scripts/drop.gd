@@ -1,7 +1,7 @@
 class_name Drop
 extends Node2D
 ## The bonus stage between two depths: sink down the shaft, collect pearls, mind the wreckage.
-## `await play(from_depth)` runs it from the first bubble to standing on the next sea bed.
+## `await play(to_depth)` runs it from the first bubble to standing on the next sea bed.
 ## The last one, down to the city, is quieter: less to collect, less to dodge, and something is down there.
 ## It draws on its own CanvasLayer in screen pixels, so it needs no camera. Shaft space is 480 wide.
 
@@ -27,6 +27,7 @@ const LINKS := 9
 const FATHOM := 13.0  ## pixels
 const NOT_YET := 1.0e9
 const HUSH := Vector2(11.5, 19.0)  ## last drop: seconds between which nothing is in the shaft but you and it
+const TO_ATLANTIS := 4  ## `_from` on the way to Atlantis: it gets lighter instead of darker
 const ROW := 27  ## height of one course of carved stone
 
 
@@ -116,9 +117,9 @@ var _font: Font
 
 
 # --------------------------------------------------------------------------- API
-func play(from_depth: int) -> void:
-	_from = clampi(from_depth, 0, 3)
-	_next_theme = ["reef", "trench", "midnight", "city"][_from]
+func play(to_depth: int) -> void:
+	_from = clampi(to_depth - 1, 0, 3) if to_depth != Game.ATLANTIS else TO_ATLANTIS
+	_next_theme = Game.THEMES[to_depth]
 	_font = load("res://assets/fonts/dw.fnt")
 	_view = get_viewport_rect().size
 	_build()
@@ -129,7 +130,7 @@ func play(from_depth: int) -> void:
 		_streaks.append(Vector3(randf_range(96, 384), randf() * _view.y, randf_range(0.4, 1.0)))
 	_next = _view.y + 30.0
 	_track()
-	if _from < 3:
+	if _from != 3:
 		Sfx.ambience(&"")
 		Sfx.music(&"drop", 0.4)
 	else:  # no music on the way down to the city
@@ -499,9 +500,9 @@ func _sink(dt: float) -> void:
 		_crossed = true
 		Sfx.ambience(&"city", 4.0)
 		Sfx.play(&"whisper", 0.0, -6.0)
-	if not _whale_heard and _time > (8.5 if _from < 3 else HUSH.x + 1.0):  # something enormous goes by
+	if not _whale_heard and _time > (8.5 if _from != 3 else HUSH.x + 1.0):  # something enormous goes by
 		_whale_heard = true
-		if _from < 3:
+		if _from != 3:
 			Sfx.play(&"whale_call", 0.0, -15.0, 0.8)
 		else:
 			Sfx.play(&"sleeper_breath", 0.0, -2.0, 0.8)
@@ -831,21 +832,21 @@ func _track() -> void:
 		_far[i].region_rect.size.y = _view.y + 8.0
 
 	var t := clampf(_time / 25.0, 0.0, 1.0)
-	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05), Color(0.5, 0.62, 0.8)][_from]
-	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.42, 0.62), Color(0.5, 0.85, 0.72)][_from]
+	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05), Color(0.5, 0.62, 0.8), Color(0.72, 0.8, 1.05)][_from]
+	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.42, 0.62), Color(0.5, 0.85, 0.72), Color(1.3, 1.16, 0.9)][_from]
 	var tone := light.lerp(deep, t)
 	for w in _near:
 		w.modulate = tone
 	_far[0].modulate = Color(tone.r * 1.05, tone.g * 1.25, tone.b * 1.2).lerp(tone * 0.8, t)
 	for i in range(1, _far.size()):
 		_far[i].modulate = Color(tone.r * 0.55, tone.g * 0.62, tone.b * 0.7)
-	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0, 99.0][_from] as float))
+	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0, 99.0, 2.0][_from] as float))
 	_rays.visible = shine > 0.0
 	_rays.material.set_shader_parameter("size", _view)
 	_rays.material.set_shader_parameter("power", 0.16 * shine)
 	_dark.material.set_shader_parameter("lamp", Vector2(side + _x, _deep - _scroll + 22.0))
 	_dark.material.set_shader_parameter("reach", 175.0 - 45.0 * t)
-	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.76, 0.72][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
+	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.76, 0.72, 0.15][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
 	for n: CanvasItem in [_distance, _marks, _stuff, _line, _ground, _glow, _score]:
 		n.queue_redraw()
 
@@ -904,7 +905,7 @@ func _draw_marks() -> void:
 	for i in range(first, first + 3):
 		var y := i * step + 60.0
 		if i >= 0 and y < _floor - 20.0 and y < _carved_at - 20.0:
-			var n := 20 + i * 20 + _from * 260
+			var n := 20 + i * 20 + (2 if _from == TO_ATLANTIS else _from) * 260
 			_marks.draw_rect(Rect2(66, y, 16, 1), Color(Art.CREAM, 0.4))
 			_marks.draw_string(_font, Vector2(40, y + 4), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Art.CREAM, 0.4))
 

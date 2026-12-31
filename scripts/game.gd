@@ -2,11 +2,13 @@ extends Node
 ## Autoload "Game": the current run, what is kept between runs, settings and saving.
 
 const ROOMS_PER_DEPTH := 8
-const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne"]
-const THEMES := ["wreck", "reef", "trench", "midnight", "city", "base"]
+const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne", "", "Atlantis"]
+const THEMES := ["wreck", "reef", "trench", "midnight", "city", "base", "atlantis"]
 const MIDNIGHT := 3  ## below the Undertow, for those who go on: a stage with three bosses
 const CITY := 4  ## one rest, then the Sleeper
 const BASE := 5  ## no depth at all: the lobby, where the diver lives between runs
+const ATLANTIS := 6  ## the other way on from the Undertow, beside the Midnight and as hard
+const TIER := [0, 1, 2, 3, 4, 0, 3]  ## how far down each depth counts as. Everything that gets harder goes by this, not by its number
 
 ## `card` is a frame of portraits.png, `weakness` a key of WEAKNESSES.
 const BOSSES := {
@@ -35,8 +37,8 @@ const WEAKNESSES := {
 	&"rusted": {name = "Rusted", text = "The anchor comes home slower."},
 	&"frayed": {name = "Frayed", text = "Your throws reach 20% less."},
 }
-const ROOMS := [8, 8, 8, 8, 2]  ## per depth
-const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}]  ## per depth
+const ROOMS := [8, 8, 8, 8, 2, 1, 8]  ## per depth
+const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {
@@ -62,7 +64,7 @@ const ANCHORS := {
 
 
 class Run:
-	var depth := 0  ## 0..2, then MIDNIGHT and CITY
+	var depth := 0  ## 0..2, then MIDNIGHT and CITY, or ATLANTIS
 	var room := 0  ## 0..7; 6 is the rest stop, 7 the depth's boss. See BOSS_ROOMS for the others
 	var reward := &"charm"  ## what this room pays: charm, air, pearls, elite, shop, boss
 	var hp := 5
@@ -113,9 +115,12 @@ class Run:
 	func level() -> int:
 		return depth * ROOMS_PER_DEPTH + room
 
-	## Drives enemy count and toughness: 6 more with every depth, however many rooms it has.
+	func tier() -> int:
+		return TIER[depth]
+
+	## Drives enemy count and toughness: 6 more with every tier, however many rooms a depth has.
 	func strength() -> float:
-		return depth * 6.0 + room * (1.0 if depth == CITY else 6.0 / ROOMS_PER_DEPTH)
+		return tier() * 6.0 + room * (1.0 if depth == CITY else 6.0 / ROOMS_PER_DEPTH)
 
 	## Everything above as plain data, and back again.
 	func pack() -> Dictionary:
