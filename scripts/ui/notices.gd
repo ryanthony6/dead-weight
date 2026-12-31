@@ -7,8 +7,8 @@ extends Control
 ## They turn into the right key for whatever the player last touched.
 
 const KEYS := {
-	&"mouse": {move = "WASD", aim = "Mouse", attack = "Left click", dodge = "Right click", interact = "E", pause = "Esc", special = "Q"},
-	&"keys": {move = "WASD", aim = "WASD", attack = "J", dodge = "K", interact = "E", pause = "Esc", special = "Q"},
+	&"mouse": {move = "WASD", aim = "Mouse", attack = "Left click", dodge = "Right click", interact = "E", pause = "Esc", special = "E"},
+	&"keys": {move = "WASD", aim = "WASD", attack = "J", dodge = "K", interact = "E", pause = "Esc", special = "E"},
 	&"pad": {move = "Left stick", aim = "Right stick", attack = "RT", dodge = "LT", interact = "A", pause = "Start", special = "LB"},
 }
 const BANNER_TIME := 2.4

@@ -41,7 +41,6 @@ func _ready() -> void:
 	add_child(_menu)
 	first = UiKit.button("Dive", _on_dive, 120)
 	_menu.add_child(first)
-	_menu.add_child(UiKit.button("Locker", func() -> void: ui.open_locker(), 120))
 	_menu.add_child(UiKit.button("Settings", func() -> void: ui.open_settings(), 120))
 	_menu.add_child(UiKit.button("Controls", func() -> void: ui.open_controls(), 120))
 	_menu.add_child(UiKit.button("Quit", func() -> void: get_tree().quit(), 120))
@@ -72,7 +71,7 @@ func back() -> void:
 
 
 func _on_dive() -> void:
-	if not _diving:  # one run per visit, however often it is pressed
+	if not _diving:  # once per visit, however often it is pressed
 		_diving = true
 		dive.emit()
 

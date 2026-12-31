@@ -30,6 +30,12 @@ const CURSES := {
 	&"murk": {name = "Murk", text = "You can barely see past your own helmet."},
 	&"crew": {name = "Full Crew", text = "Half again as many of them."},
 	&"thin": {name = "Thin Air", text = "Nothing gives you air back."},
+	&"frenzy": {name = "Frenzy", text = "The crew and every shot are 20% faster."},
+	&"vengeful": {name = "Restless Dead", text = "The dead burst where they fell."},
+	&"eye": {name = "The Eye", text = "Something strikes where you stand."},
+	&"tithe": {name = "Tithe", text = "Every hit also costs you 5 pearls."},
+	&"famine": {name = "Famine", text = "Nothing you kill drops pearls."},
+	&"calm": {name = "Becalmed", text = "The whale can't hear you."},
 }
 
 enum { LEFT, CENTER, RIGHT }

@@ -11,7 +11,7 @@ const FAR := 9999
 
 const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
 	Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1)]
-const RIM := {"wreck": Color("7d5049"), "reef": Color("d97a7e"), "trench": Color("565a94"), "midnight": Color("3f6f8f"), "city": Color("5c9440")}
+const RIM := {"wreck": Color("7d5049"), "reef": Color("d97a7e"), "trench": Color("565a94"), "midnight": Color("3f6f8f"), "city": Color("5c9440"), "base": Color("ad8c63")}
 
 var size: Vector2i
 var rect: Rect2
@@ -115,6 +115,11 @@ func set_prop(c: Vector2i, on: bool) -> void:
 func open_pit(c: Vector2i) -> void:
 	has_pits = true
 	_put(c, PIT)
+
+
+func close_pit(c: Vector2i) -> void:
+	_put(c, 0)
+	has_pits = PIT in _grid
 
 
 func _put(c: Vector2i, v: int) -> void:

@@ -70,6 +70,9 @@ func cut(a: Vector2, b: Vector2, r: float) -> int:
 
 
 func tick(dt: float) -> void:
+	var diver := world.player
+	var mirror := diver.state == Player.ROLL and Game.run.stacks(&"mirror") > 0
+	var pace := Hex.HURRY if Game.run.curse == &"frenzy" else 1.0
 	for i in range(list.size() - 1, -1, -1):
 		var s := list[i]
 		s.age += dt
@@ -80,8 +83,11 @@ func tick(dt: float) -> void:
 		if Game.run.weakness == &"watched":
 			s.vel = s.vel.rotated(clampf(s.vel.angle_to(world.player.global_position - s.pos), -BEND * dt, BEND * dt))
 		var before := s.pos
-		s.pos += (s.vel + world.terrain.push_at(s.pos, true)) * dt
+		s.pos += (s.vel * pace + world.terrain.push_at(s.pos, true)) * dt
 		if s.age > s.life or world.room.wall_at(s.pos):
+			_pop(i)
+		elif mirror and Feature.near_segment(diver.global_position, before, s.pos) < s.radius + 9.0:
+			world.gear.send_back(s)
 			_pop(i)
 		elif world.hurt_player_segment(before, s.pos, s.radius, s.source):
 			_pop(i)

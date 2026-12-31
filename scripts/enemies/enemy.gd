@@ -5,6 +5,7 @@ extends CharacterBody2D
 signal died(enemy: Enemy)
 
 const SMACK_SPEED := 75.0  ## knockback speed at which hitting a wall hurts
+const TOUGHER := [1.0, 1.1, 1.2, 1.2, 1.2]  ## health of the ordinary crew, per depth, to keep up with the charms by then
 
 var world: World
 var kind: StringName
@@ -112,9 +113,11 @@ func setup(w: World, k: StringName, opts: Dictionary) -> void:
 	collision_layer = 0
 	collision_mask = 1
 	ready_up()
-	var scale_hp: float = 1.0 + 0.15 * Game.run.level()
+	var scale_hp: float = 1.0 + 0.15 * Game.run.strength()
 	if boss:
 		scale_hp = 1.0
+	elif Waves.COST.has(k):
+		scale_hp *= TOUGHER[Game.run.depth]
 	if elite:
 		scale_hp *= 2.0
 		speed *= 1.12
@@ -159,7 +162,7 @@ func tick(dt: float) -> void:
 			_burn_tick = 0.5
 			world.fx.burst(global_position, Art.ORANGE, 4, 40.0, {rise = 80.0})
 			hurt(Hit.new(&"burn", 3.0 * Game.run.stacks(&"powder")))
-			if dead:
+			if hp <= 0.0:  # a boss takes a while to be dead
 				return
 	if stun <= 0.0:
 		think(dt)

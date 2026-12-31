@@ -2,10 +2,10 @@ class_name Shop
 extends Node2D
 ## The octopus at the rest stop. A breath of air, three charms and a fresh look at the shelves, paid in pearls.
 
-const PRICE := [40, 60, 85]  ## by tier
+const PRICE := [68, 102, 145]  ## by tier
 const DEEPER := 0.6  ## charms cost this much more with every depth
-const AIR_PRICE := 15
-const RESTOCK_PRICE := 15  ## and as much again each time
+const AIR_PRICE := 25
+const RESTOCK_PRICE := 25  ## and as much again each time
 const LINES := ["Mind the damp.", "No refunds. No surface.", "Everything's slightly wet.", "You look heavy."]
 
 
@@ -64,6 +64,11 @@ func _deep_price(base: int) -> int:
 	return roundi(base * (1.0 + DEEPER * mini(Game.run.depth, 2)) / 5.0) * 5
 
 
+## What it really costs, with a Haggler along.
+func cost(g: Good) -> int:
+	return roundi(g.price * (1.0 - 0.15 * Game.run.stacks(&"haggle")))
+
+
 func tick(dt: float) -> void:
 	_age += dt
 	merchant.frame = int(_age * 5.0) % 4
@@ -84,10 +89,10 @@ func tick(dt: float) -> void:
 func _describe(g: Good) -> String:
 	var key := "A" if world.player.device == &"pad" else "E"
 	if g.id == &"air":
-		return "Fresh Air: get 1 air back. %d pearls [%s]" % [g.price, key]
+		return "Fresh Air: get 1 air back. %d pearls [%s]" % [cost(g), key]
 	if g.id == &"restock":
-		return "Fresh stock: three other charms. %d pearls [%s]" % [g.price, key]
-	return "%s: %s %d pearls [%s]" % [Charms.LIST[g.id].name, Charms.LIST[g.id].text, g.price, key]
+		return "Fresh stock: three other charms. %d pearls [%s]" % [cost(g), key]
+	return "%s: %s %d pearls [%s]" % [Charms.LIST[g.id].name, Charms.LIST[g.id].text, cost(g), key]
 
 
 func buy() -> bool:
@@ -95,14 +100,14 @@ func buy() -> bool:
 		return false
 	var run := Game.run
 	var full := near.id == &"air" and run.hp >= run.max_hp
-	if run.pearls < near.price or full:
+	if run.pearls < cost(near) or full:
 		Sfx.play(&"deny")
 		world.fx.text(world.player.global_position + Vector2(0, -22), "Air is full" if full else "Not enough pearls", Art.CORAL)
 		return false
-	run.pearls -= near.price
+	run.pearls -= cost(near)
 	if near.id == &"air":
 		run.hp += 1
-		near.price += 10  # refills get dearer
+		near.price += 17  # refills get dearer
 		world.prompt.emit(_describe(near))
 		Sfx.play(&"air")
 	elif near.id == &"restock":
@@ -142,10 +147,10 @@ func _draw() -> void:
 		else:
 			draw_texture_rect_region(charms, Rect2(at + bob - Vector2(10, 10), Vector2(20, 20)),
 				Art.cell(charms, Charms.index(g.id), Charms.LIST.size()))
-		var label := str(g.price)
+		var label := str(cost(g))
 		var w := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x
 		draw_string(font, (at + Vector2(-w / 2.0, 17)).round(), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 10,
-			Art.CREAM if Game.run.pearls >= g.price else Art.CORAL)
+			Art.CREAM if Game.run.pearls >= cost(g) else Art.CORAL)
 
 
 func _draw_die(at: Vector2) -> void:

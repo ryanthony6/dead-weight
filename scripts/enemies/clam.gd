@@ -169,7 +169,7 @@ func _next() -> void:
 func thread_cut(_at: Vector2) -> void:
 	if dying >= 0.0 or state in [&"jammed", &"inhale", &"open", &"hop", &"clap_wind"]:
 		return
-	hurt(Hit.new(&"wall", 40.0 * (1.0 + 0.11 * Game.run.level()), Vector2.ZERO, 0.0, mouth()))
+	hurt(Hit.new(&"wall", 40.0 * (1.0 + 0.11 * Game.run.strength()), Vector2.ZERO, 0.0, mouth()))
 	if dying >= 0.0:
 		return
 	attacking = false
@@ -336,7 +336,7 @@ func _spit_great() -> void:
 ## Hit by her own pearl. As good as an anchor in the mouth.
 func cracked_by_pearl(at: Vector2) -> void:
 	world.fx.burst(at, Art.CORAL, 18, 170.0, {size = 3.0})
-	hurt(Hit.new(&"wall", 45.0 * (1.0 + 0.11 * Game.run.level()), Vector2.ZERO, 0.0, at))
+	hurt(Hit.new(&"wall", 45.0 * (1.0 + 0.11 * Game.run.strength()), Vector2.ZERO, 0.0, at))
 	if dying < 0.0:
 		_jam(null)
 

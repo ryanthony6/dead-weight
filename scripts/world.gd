@@ -10,25 +10,30 @@ signal chest_opened(luck: float)
 signal prompt(text: String)
 signal goal_changed(text: String, progress: float)
 signal idol_touched(idol: Idol)
+signal lobby_used(what: StringName)  ## locker or book
 
 const RISE_TIME := 0.8
 const BIG_STOP := 0.08  ## hitstops from here on are for special moments and always happen
 const STOP_REST := 14.0  ## after a small one, this many times its length until the next. Without it a flurry of hits reads as lag
+const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
-const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74)]
+const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70)]
 const GLOOM := Color(0.035, 0.035, 0.075)
-const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152")]
-const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5]
-const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6]  ## the diver's own light
+const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450")]
+const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8]
+const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6, 0.15]  ## the diver's own light
 
 var player: Player
 var room: Room
 var enemies: Array[Enemy] = []
 var bullets: Bullets
 var fx: Fx
+var gear: Gear
+var hex: Hex
 var boss: Enemy
 var shop: Shop
+var lobby: Lobby
 var terrain: Terrain
 var ambience: Ambience
 var goal: Objective  ## null in an ordinary fight
@@ -102,6 +107,7 @@ func start_room(run: Game.Run) -> void:
 	hit_log.clear()
 	boss = null
 	shop = null
+	lobby = null
 	goal = null
 	rift = null
 	_tilt = Vector2.ZERO
@@ -129,7 +135,7 @@ func start_room(run: Game.Run) -> void:
 	_wear_off_curse()
 	var kind := run.kind()
 	var paths := next_rewards(run)
-	var plan := Terrain.plan(run, kind, _last_layout)
+	var plan := Lobby.plan() if kind == &"lobby" else Terrain.plan(run, kind, _last_layout)
 	room = Room.new()
 	_stage.add_child(room)
 	room.build(plan, run.depth, paths.size())
@@ -148,6 +154,10 @@ func start_room(run: Game.Run) -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	_stage.add_child(_actors)
+	gear = Gear.new()
+	gear.setup(self)
+	_stage.add_child(gear)
+	hex = Hex.new(self)
 	bullets = Bullets.new()
 	bullets.world = self
 	_stage.add_child(bullets)
@@ -160,7 +170,7 @@ func start_room(run: Game.Run) -> void:
 		_stage.move_child(d, _chain.get_index())
 		doors.append(d)
 	if run.depth != Game.CITY or kind != &"boss":  # nothing hangs over the drop
-		_hang_lamps(run.depth)
+		_hang_lamps(run.depth, 2 if kind == &"lobby" else 4)
 	for c: Vector2i in room.prop_cells:
 		var p := Prop.new()
 		p.setup(self, room.prop_cells[c], c)
@@ -199,11 +209,19 @@ func start_room(run: Game.Run) -> void:
 			_actors.add_child(shop)
 			is_clear = true
 			later(0.6, open_doors)
+		&"lobby":
+			_waves = []
+			lobby = Lobby.new()
+			lobby.setup(self)
+			_actors.add_child(lobby)
+			is_clear = true
+			open_doors()
 		&"boss":
 			_waves = []
 			var at := Vector2(room.rect.get_center().x, room.rect.position.y + room.rect.size.y * 0.36)
 			boss = spawn(run.boss_kind(), at, {boss = true})
 			run.weakness = Game.BOSSES[run.boss_kind()].weakness
+			Game.discover(run.weakness)
 	_look = Vector2.ZERO
 	_place_camera(1.0)
 	ambience = Ambience.new()
@@ -216,6 +234,9 @@ func start_room(run: Game.Run) -> void:
 ## What the doors out of this room lead to.
 func next_rewards(run: Game.Run) -> Array[StringName]:
 	var out: Array[StringName] = []
+	if run.depth == Game.BASE:
+		out.append(Lobby.HATCH)
+		return out
 	if run.depth == Game.CITY:
 		if run.kind() == &"rest":
 			out.append(&"boss")
@@ -223,8 +244,8 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 	if Game.BOSS_ROOMS[run.depth].get(run.room + 1, &"") != &"" and run.kind() == &"fight":
 		out.append(&"boss")
 		return out
-	match run.room:
-		5:
+	match Game.ROOMS_PER_DEPTH - run.room:
+		1:
 			if run.depth < 2:
 				out.append(&"charm")
 			elif run.depth == 2:
@@ -232,7 +253,7 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 			else:
 				out.append(&"deeper")
 			return out
-		4:
+		2:
 			out.append(&"boss")
 			return out
 		3:
@@ -242,6 +263,10 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 	if run.curse == &"thin":
 		odds.erase(&"air")
 	var count := 3 if randf() < 0.25 else 2
+	if run.room + 1 in PLAIN:
+		odds.erase(&"charm")
+		odds.erase(&"elite")
+		count = mini(randi_range(1, 2), odds.size())
 	while out.size() < count:
 		var total := 0.0
 		for v: float in odds.values():
@@ -266,10 +291,10 @@ func _add_light(to: Node2D, color: Color, energy: float, light_scale: float) -> 
 	return l
 
 
-func _hang_lamps(depth: int) -> void:
+func _hang_lamps(depth: int, count: int) -> void:
 	var r := room.rect
-	for i in 4:
-		var x := r.position.x + r.size.x * (i + 0.5) / 4.0
+	for i in count:
+		var x := r.position.x + r.size.x * (i + 0.5) / count
 		x = floorf(x / 16.0) * 16.0 + 8.0
 		if doors.any(func(d: Door) -> bool: return absf(d.position.x - x) < 26.0):
 			x += 32.0
@@ -316,9 +341,13 @@ func _physics_process(dt: float) -> void:
 	_tick_rising(dt)
 	for e: Enemy in enemies.duplicate():
 		if not e.dead:
-			e.tick(dt)
+			fx.hurry = Hex.HURRY if Game.run.curse == &"frenzy" and Waves.COST.has(e.kind) else 1.0  # a boss and its parts keep their own time
+			e.tick(dt * fx.hurry)
+	fx.hurry = 1.0
 	_spread_out()
 	bullets.tick(dt)
+	gear.tick(dt)
+	hex.tick(dt)
 	_tick_list(_props, dt)
 	_tick_list(_pickups, dt)
 	_tick_list(_bombs, dt)
@@ -326,6 +355,8 @@ func _physics_process(dt: float) -> void:
 		d.tick(dt)
 	if shop:
 		shop.tick(dt)
+	if lobby:
+		lobby.tick(dt)
 	fx.tick(dt)
 	_run_waves(dt)
 	_beat(dt)
@@ -425,6 +456,7 @@ func _finish() -> void:
 	is_clear = true
 	_slow = 0.35
 	bullets.clear()
+	hex.rest()
 	Game.run.rooms_cleared += 1
 	Game.run.brass += 1
 	for p in _pickups:
@@ -528,14 +560,18 @@ func enemy_died(e: Enemy, hit: Hit) -> void:
 		fx.decal(e.global_position, Color(0.06, 0.09, 0.14, 0.4))
 	charge(0.012)
 	hitstop(0.035)
+	hex.died(e, hit)
+	var fed := run.curse != &"famine"
 	if not e.no_drop:
-		drop(&"pearl", e.global_position, e.pearls)
+		if fed:
+			drop(&"pearl", e.global_position, e.pearls)
 		if e.elite:
 			drop(&"brass", e.global_position, 2)
 	if e.boss:
 		drop(&"brass", e.global_position, 5, 2)
-		drop(&"pearl", e.global_position, 20)
-		drop(&"air", e.global_position, 2 if run.room < 5 else 1)  # the early ones took the place of a fight that could pay air
+		if fed:
+			drop(&"pearl", e.global_position, 20)
+		drop(&"air", e.global_position, 2 if run.room < Game.ROOMS_PER_DEPTH - 1 else 1)  # the early ones took the place of a fight that could pay air
 		shake(7.0)
 		_slow = 0.9
 	elif run.stacks(&"leech"):
@@ -571,7 +607,7 @@ func pay_reward(reward: StringName) -> void:
 			open_doors()
 		_:
 			var c := drop(&"chest", mid, 1)[0]
-			c.luck = 2.0 if Game.run.room < 5 and reward == &"boss" else {&"elite": 0.8, &"boss": 1.0}.get(reward, 0.0)
+			c.luck = 2.0 if Game.run.room < Game.ROOMS_PER_DEPTH - 1 and reward == &"boss" else {&"elite": 0.8, &"boss": 1.0}.get(reward, 0.0)
 			fx.ring(mid, 40.0, Art.GOLD, 0.4)
 			fx.burst(mid, Art.GOLD, 14, 90.0)
 
@@ -659,7 +695,7 @@ func explode(pos: Vector2, radius: float, damage: float, hurts_player := false, 
 ## Fills the whale meter.
 func charge(amount: float) -> void:
 	var run := Game.run
-	if run.breach >= 1.0 or over:
+	if run.breach >= 1.0 or over or run.curse == &"calm":
 		return
 	if run.weakness == &"dread":
 		amount *= 0.5
@@ -729,6 +765,8 @@ func player_went_down() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if shop and player and event.is_action_pressed("interact"):
 		shop.buy()
+	elif lobby and player and event.is_action_pressed("interact"):
+		lobby.use()
 
 
 # --------------------------------------------------------------- feel and view

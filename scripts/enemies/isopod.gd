@@ -7,6 +7,7 @@ extends Boss
 const PLATES := 0.42  ## what gets through them
 const BARE := 0.6  ## with plates flung out, and after the moult
 const BELLY := 1.7
+const TOUGH := [0.6, 0.6, 0.8]  ## what gets through to him on top of all that, per phase
 const CRACKED := 5.0  ## seconds his plates stop nothing after he has met his own stone
 const BALL := 20.0  ## his size when curled up
 const TRIP := 17.0  ## how close to the chain his edge has to come
@@ -702,6 +703,7 @@ func hurt(hit: Hit) -> bool:
 		hit.damage *= BELLY
 	elif hit.kind != &"whale" and cracked <= 0.0:  # nothing stops the whale
 		hit.damage *= BARE if soft else PLATES
+	hit.damage *= TOUGH[phase - 1]
 	var heavy := hit.heave or hit.kind in [&"slam", &"whale"]
 	var solid: bool = heavy or (hit.kind in [&"throw", &"haul"] and world.player.anchor.swing >= 0.72)
 	if not super(hit):

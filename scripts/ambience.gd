@@ -4,8 +4,8 @@ extends Node2D
 ## dark shapes in front, the vignette and the ripple on big hits. Nothing here touches the fight.
 ## World makes one per room and calls setup(); it puts its own parts into the room's node order.
 
-const PLANT_COUNT := [22, 34, 26, 24, 20]
-const FISH_COUNT := [6, 13, 7, 4, 0]  ## nothing swims in the city
+const PLANT_COUNT := [22, 34, 26, 24, 20, 0]
+const FISH_COUNT := [6, 13, 7, 4, 0, 0]  ## nothing swims in the city, or indoors
 const PLANKTON := 15
 const PAD := 8  ## empty columns added beside each plant frame, so it can lean without being cut off
 const CORNER := 96.0  ## size of the foreground shapes
@@ -15,8 +15,8 @@ const RIPPLE_TIME := 0.55
 const SILL := 9.0  ## how far up the wall the portholes sit
 
 ## What the vignette fades to and how strong it is, per depth.
-const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("02040c"), Color("020a0b")]
-const EDGE_POWER := [0.5, 0.42, 0.62, 0.72, 0.7]
+const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("02040c"), Color("020a0b"), Color("140b10")]
+const EDGE_POWER := [0.5, 0.42, 0.62, 0.72, 0.7, 0.45]
 const BREATH := 6.5  ## seconds for the city to breathe in and out
 const EYES := 9
 
@@ -151,7 +151,7 @@ func setup(w: World) -> void:
 	_screen = CanvasLayer.new()
 	add_child(_screen)
 	_screen.layer = 1
-	if depth >= 2:
+	if depth in [2, Game.MIDNIGHT, Game.CITY]:
 		_motes = _full_rect("motes")
 	if depth == Game.CITY:  # here it drifts up, slowly, and it is green
 		_motes.material.set_shader_parameter("fall", -5.0)

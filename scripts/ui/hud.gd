@@ -6,7 +6,7 @@ const AIR := Vector2(12, 12)
 const COIN := Vector2(10, 10)
 const CHARM := Vector2(20, 20)
 const WHALE := Vector2(20, 14)
-const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3]}  # by enemy kind; other bosses have no marks on the bar
+const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32]}  # by enemy kind; other bosses have no marks on the bar
 const DIAL := Vector2(16, 16)
 const SKILLS := [&"roll", &"zip", &"whale"]  # frames of skills.png
 const WEAK_HOLD := 1.0  ## how long a new weakness hangs over the diver
@@ -199,6 +199,11 @@ func _draw() -> void:
 	var run: Game.Run = Game.run
 	if run == null:
 		return
+	if run.depth == Game.BASE:  # nothing to count but the savings
+		_backing(Rect2(3, 3, UiKit.text_width(str(Game.meta.brass)) + 22, 16))
+		UiKit.draw_icon(self, "brass", 0, COIN, Vector2(7, 6))
+		UiKit.text(self, Vector2(20, 6), str(Game.meta.brass))
+		return
 	var jolt := Vector2(roundf(sin(_hurt * 40.0) * 3.0 * _hurt), 0)
 	# dark backing, because the north wall behind this is busy
 	var bubbles := run.max_hp + run.shield
@@ -307,11 +312,11 @@ func _draw_curse(run: Game.Run, y: float) -> void:
 
 func _draw_place(run: Game.Run) -> void:
 	var right := size.x - 7.0
-	var wide := maxf(UiKit.text_width(UiKit.depth_name(run.depth)), 62.0)
+	var last := UiKit.rooms_in(run.depth) - 1
+	var wide := maxf(UiKit.text_width(UiKit.depth_name(run.depth)), last * 10.0 + 12.0)
 	_backing(Rect2(right - wide - 4, 3, wide + 8, 27))
 	UiKit.text(self, Vector2(right, 5), UiKit.depth_name(run.depth), UiKit.CREAM, 10, UiKit.RIGHT)
 	var here := UiKit.room_in(run.depth, run.room)
-	var last := UiKit.rooms_in(run.depth) - 1
 	var x := right - last * 10.0 - 8.0
 	for i in last + 1:
 		var c := Vector2(x + i * 10.0 + 3.0, 23)
@@ -376,7 +381,7 @@ func _draw_whale(run: Game.Run) -> void:
 			Rect2(WHALE.x, 0, fill, WHALE.y), tint)
 	if _pops.has("whale"):
 		_burst(at + big / 2.0, 1.0 - _pops.whale / 0.6, UiKit.FOAM, 14.0)
-	if ready:
+	if ready and run.kind() != &"rest":  # in the shop that key buys
 		var key: String = UiNotices.KEYS[ui.device].special
 		var w := UiKit.text_width(key) + 7.0
 		var cap := Rect2(size.x - w - 7.0, size.y - 53.0, w, 14)
@@ -406,7 +411,7 @@ func _draw_dials(run: Game.Run) -> void:
 		draw_rect(box.grow(1), (UiKit.CORAL if denied > 0.0 else UiKit.GOLD) if next else UiKit.NAVY)
 		draw_rect(box, UiKit.DEEP)
 		var part := clampf(1.0 - wait / gaps[i], 0.0, 1.0) if wait > 0.0 else 1.0
-		var ready := wait <= 0.0 and (i != 2 or run.breach >= 1.0)
+		var ready := wait <= 0.0 and (i != 2 or Breach.can(run))
 		UiKit.draw_icon(self, "skills", i, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
 		var high := roundf(DIAL.y * part)
 		var tint := Color.WHITE if ready else Color(0.66, 0.72, 0.82)

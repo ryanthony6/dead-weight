@@ -1145,9 +1145,101 @@ def charm_icons():
     for x in range(8, 20):
         c.px(x, 17 + (x // 2) % 2, "sky")
         c.px(x, 18 + (x // 2) % 2, "blue")
+    c = new()  # splinters: shards flying off a wall
+    c.rect(1, 2, 3, 16, "wood")
+    c.rect(3, 2, 1, 16, "sand")
+    for y in (6, 11, 15):
+        c.rect(1, y, 2, 1, "bark")
+    for a, b, d in (((5, 7), (17, 1), (9, 10)), ((7, 9), (19.6, 11), (7, 13)), ((5, 12), (15, 19.6), (10, 12))):
+        c.poly([a, b, d], "silver", "white")
+    c.px(11, 7, "gold")
+    c.px(14, 14, "gold")
+    c = new()  # running start: a boot with the wind behind it
+    c.rect(9, 3, 5, 9, "blue")
+    c.rect(9, 3, 1, 9, "sky")
+    c.rect(9, 3, 5, 2, "gold")
+    c.poly([(9, 11), (14, 11), (19, 14), (19, 17), (9, 17)], "blue", "sky")
+    c.rect(9, 16, 10, 2, "bone")
+    for x, y, w in ((2, 6, 5), (0, 10, 7), (3, 14, 4)):
+        c.rect(x, y, w, 1, "white")
+    c = new()  # spiked suit: a helmet full of spines
+    for i in range(9):
+        a = i / 9 * TAU - math.pi / 2
+        x, y = math.cos(a), math.sin(a)
+        c.poly([(10 + x * 9.8, 10 + y * 9.8), (10 + x * 5 - y * 2.2, 10 + y * 5 + x * 2.2), (10 + x * 5 + y * 2.2, 10 + y * 5 - x * 2.2)], "bone", "cream")
+    c.blob(10, 10, 6.0, 6.0, "brass")
+    c.blob(10, 10, 3.2, 3.2, ["ink", "deep", "teal", "foam"])
+    c.px(9, 8, "white")
+    c = new()  # haggler: a price tag, cut
+    c.poly([(2, 8), (8, 2), (18, 2), (18, 12), (12, 18)], "bone", "cream")
+    c.ring(15, 5.4, 2.0, "wood", 1.1)
+    c.line(5, 9, 11, 15, "red")
+    c.line(6, 9, 12, 15, "red")
+    c.blob(11.4, 8.8, 2.6, 2.6, "pearl")
+    c = new()  # polished iron: a mirror with a shot coming back
+    c.blob(7, 8, 6.2, 6.6, ["orange", "gold", "lemon"])
+    c.blob(7, 8, 4.7, 5.1, ["sky", "foam", "mint", "white"])
+    c.line(4, 9, 8, 5, "white")
+    c.limb(7, 14.6, 7, 18, 1.4, 1.4, "gold")
+    c.blob(17, 4.4, 2.2, 2.2, ["orange", "gold", "lemon"])
+    c.line(12, 9, 15, 6, "coral")
+    c.line(12, 10, 17, 15, "coral")
+    c.rect(16, 15, 3, 1, "coral")
+    c = new()  # taut line: a chain pulled between two hooks
+    for x, s in ((1, 1), (18, -1)):
+        c.line(x, 4, x, 16, "gold")
+        c.line(x + s, 4, x + s, 16, "orange")
+    for i in range(5):
+        x = 4.6 + i * 2.7
+        c.blob(x, 10, 1.7, 2.2 if i % 2 else 1.2, ["steel", "silver", "white"])
+    for x, y in ((6, 4), (10, 3), (13, 4), (6, 15), (10, 16), (13, 15)):
+        c.rect(x, y, 1, 2, "lemon")
+    c = new()  # remora
+    c.limb(6, 11, 14, 9.6, 1.6, 3.4, ["navy", "blue", "steel", "silver"])
+    c.poly([(1, 7), (7, 11), (1, 15.6)], "steel", "silver")
+    c.poly([(9, 13), (13, 13), (9, 17)], "steel")
+    c.rect(10, 5, 7, 2, "bone")
+    for x in (11, 13, 15):
+        c.rect(x, 5, 1, 2, "sand")
+    c.rect(15, 9, 1, 2, "ink")
+    c.px(15, 9, "white")
+    c.rect(16, 12, 2, 1, "red")
+    c = new()  # boiling wake: steam off a line of hot water
+    c.poly([(1, 15), (19, 11), (19, 15), (1, 19)], "sea", "foam")
+    for x, y, r in ((4, 14.6, 1.7), (9, 13.6, 2.2), (14.6, 12.4, 1.8)):
+        c.blob(x, y, r, r, ["foam", "mint", "white"])
+    for x in (4, 9, 14):
+        for i, dx in enumerate((0, 1, 1, 0, -1, -1, 0)):
+            c.rect(x + dx, 9 - i - (x == 9), 2, 1, "coral" if i < 3 else "pink")
+    c = new()  # miser's purse
+    c.blob(10, 12.6, 7.2, 6.0, ["plum", "violet", "lilac"])
+    c.poly([(6, 7), (4, 2), (8, 4), (10, 1.6), (12, 4), (16, 2), (14, 7)], "violet", "lilac")
+    c.rect(6, 7, 8, 2, "gold")
+    c.blob(10, 13, 2.8, 2.8, "pearl")
+    c = new()  # kraken's arm
+    c.tube([(6, 19), (5, 13), (9, 9), (15, 9.6), (16, 5), (12.4, 3.4)], lambda u: 3.2 - u * 1.9, "rot", 0.08)
+    for x, y in ((8, 16), (8, 13), (11, 11), (14, 11)):
+        c.px(x, y, "cream")
+    c.rect(1, 18, 11, 1, "sky")
+    c = new()  # storm glass: weather in a bottle
+    c.blob(10, 11.6, 7.2, 6.8, ["navy", "blue", "sky"])
+    c.rect(8, 2, 4, 4, "sky")
+    c.rect(7, 1, 6, 2, "wood")
+    c.poly([(11, 6), (6.6, 12), (9.6, 12), (8, 17), (14, 10.6), (10.8, 10.6), (12.6, 6)], "lemon", "white")
+    c.px(5, 9, "white")
+    c.px(5, 10, "white")
+    c = new()  # glass helmet, cracked
+    c.blob(10, 9, 7.6, 7.4, ["sea", "foam", "mint", "white"])
+    c.blob(10, 9.6, 5.8, 5.4, ["blue", "sky", "sky"])
+    c.rect(4, 15, 12, 3, "gold")
+    c.rect(4, 17, 12, 1, "orange")
+    for a, b in (((12, 3), (9, 7)), ((9, 7), (12, 9)), ((12, 9), (9, 13)), ((12, 9), (15, 10))):
+        c.line(*a, *b, "white")
+    c.px(6, 6, "white")
+    c.px(6, 7, "white")
     for c in out:
         c.outline()
-    assert len(out) == 28
+    assert len(out) == 40
     save("charms", out)
 
 

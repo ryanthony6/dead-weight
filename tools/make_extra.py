@@ -1014,7 +1014,63 @@ def curses():
     for i in range(10):
         c.rect(1 + i, 10 - i, 2, 1, "red")
     fr.append(c.outline())
+    c = Cv(12, 12)  # frenzy: teeth coming fast
+    c.poly([(3, 1), (11, 6), (3, 11), (5, 6)], "red", "coral")
+    for y in (3, 6, 9):
+        c.rect(0, y, 3, 1, "gold")
+    c.px(7, 5, "white")
+    c.px(8, 6, "white")
+    fr.append(c.outline())
+    c = Cv(12, 12)  # restless dead: a skull going off
+    for a, b in (((0, 2), (3, 4)), ((11, 2), (8, 4)), ((0, 10), (3, 8)), ((11, 10), (8, 8)), ((6, 0), (6, 2))):
+        c.line(*a, *b, "lilac")
+    c.blob(6, 6, 3.4, 3.2, ["sand", "bone", "cream"])
+    c.rect(4, 5, 1, 2, "ink")
+    c.rect(7, 5, 1, 2, "ink")
+    c.rect(5, 9, 3, 1, "bone")
+    fr.append(c.outline())
+    c = Cv(12, 12)  # the eye, wide open, with lashes
+    for x, y in ((2, 1), (6, 0), (9, 1), (2, 10), (6, 11), (9, 10)):
+        c.px(x, y, "lime")
+    c.blob(6, 6, 5.2, 3.8, ["leaf", "lime", "lemon"])
+    c.rect(5, 3, 2, 6, "ink")
+    c.px(4, 4, "white")
+    fr.append(c.outline())
+    c = Cv(12, 12)  # tithe: a pearl in an open hand
+    c.blob(6, 3.6, 2.7, 2.7, "pearl")
+    c.rect(1, 8, 10, 2, "coral")
+    c.rect(3, 10, 6, 1, "red")
+    for x in (1, 10):
+        c.rect(x, 6, 1, 2, "coral")
+    fr.append(c.outline())
+    c = Cv(12, 12)  # famine: a fish picked clean
+    c.rect(3, 5, 6, 1, "bone")
+    for x in (4, 6):
+        c.rect(x, 3, 1, 5, "cream")
+    c.poly([(8, 3), (12, 5.6), (8, 9)], "cream")
+    c.px(9, 5, "ink")
+    c.poly([(3, 5.5), (0, 2.6), (0, 8.4)], "bone")
+    fr.append(c.outline())
+    c = Cv(12, 12)  # becalmed: a tail over flat water
+    c.poly([(1, 1), (5, 3), (6, 5), (7, 3), (11, 1), (9, 6), (3, 6)], "steel", "silver")
+    c.rect(5, 5, 2, 3, "steel")
+    c.rect(0, 8, 12, 1, "sky")
+    c.rect(2, 10, 8, 1, "blue")
+    fr.append(c.outline())
     save("curses", fr)
+
+
+def remora():
+    fr = []
+    for i in range(2):  # the tail beats
+        c = Cv(16, 10)
+        c.limb(5, 5.4, 11.6, 4.8, 1.2, 2.6, ["teal", "sea", "foam", "mint"])
+        c.poly([(1, 1.6 + i * 2), (5.6, 5.2), (1, 7 + i * 2)], "foam", "mint")
+        c.rect(8, 1, 5, 1, "bone")
+        c.rect(12, 4, 1, 2, "ink")
+        c.rect(13, 6, 1, 1, "red")
+        fr.append(c.outline())
+    save("remora", fr)
 
 
 # ------------------------------------------------------------------ living rooms
@@ -1441,7 +1497,7 @@ def diver_sink():
     save("diver_sink", fr)
 
 
-SHEETS = [whale, portraits, cannon, pits, bounce_coral, geyser, current, crystal, mine, bell, strongbox, target_hatch, idol, curses,
+SHEETS = [whale, portraits, cannon, pits, bounce_coral, geyser, current, crystal, mine, bell, strongbox, target_hatch, idol, curses, remora,
           plants, fish, foregrounds, cracks, barnacles, drop_bg, drop_junk, diver_sink]
 
 if __name__ == "__main__":

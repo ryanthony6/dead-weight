@@ -27,7 +27,7 @@ func setup(w: World, title: String) -> void:
 	material = Art.unlit()
 	_spare = Game.run.beaten.duplicate()
 	if _spare.is_empty():
-		_spare.assign([&"bosun", &"starfish", &"clam", &"countess", &"undertow", &"barreleye", &"lantern", &"isopod"])
+		_spare.assign([&"shipworm", &"bosun", &"starfish", &"clam", &"countess", &"undertow", &"barreleye", &"lantern", &"isopod"])
 	_spare.erase(&"sleeper")
 	_spare.shuffle()
 
@@ -44,7 +44,7 @@ func stop() -> void:
 
 ## `quick` above 1 shortens the warnings.
 func dream(floor_top: float, quick: float) -> void:
-	who = _spare.pop_back() if not _spare.is_empty() else [&"bosun", &"starfish", &"clam", &"countess", &"undertow", &"barreleye", &"lantern", &"isopod"].pick_random()
+	who = _spare.pop_back() if not _spare.is_empty() else [&"shipworm", &"bosun", &"starfish", &"clam", &"countess", &"undertow", &"barreleye", &"lantern", &"isopod"].pick_random()
 	Sfx.play(&"whisper", 0.0, 4.0)
 	Sfx.play(&"gate", 0.0, -2.0, 0.6)
 	world.fx.text(world.player.global_position + Vector2(0, -36), "You remember", Art.LILAC, 10, 1.3)
@@ -229,6 +229,19 @@ func isopod(floor_top: float, quick: float) -> void:
 	_at(0.95 / quick, func() -> void:
 		_rush(330.0, 17.0, 0)
 		Sfx.play(&"ball_roll"))
+
+
+## Comes up under the diver, twice.
+func shipworm(_floor_top: float, quick: float) -> void:
+	for i in 2:
+		_at(i * 1.0 / quick, func() -> void:
+			_to = world.player.global_position
+			world.fx.warn_circle(_to, 34.0, 0.9 / quick)
+			Sfx.play(&"gnaw", 0.0, -2.0))
+		_at((i + 0.9) / quick, func() -> void:
+			_show("shipworm", 6, 3, _to, Shipworm.FOOT, false)
+			_blow(_to, 33.0))
+	_at(2.1 / quick, _done)
 
 
 # ----------------------------------------------------------------------- moving

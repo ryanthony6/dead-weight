@@ -36,7 +36,7 @@ var _light: PointLight2D
 
 
 static func can(run: Variant) -> bool:
-	return run != null and run.breach >= 1.0 and run.whale_wait <= 0.0
+	return run != null and run.breach >= 1.0 and run.whale_wait <= 0.0 and run.curse != &"calm"
 
 
 func go(w: World, at: Vector2) -> void:

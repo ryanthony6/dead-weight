@@ -1,13 +1,16 @@
 class_name UiPause
 extends UiScreen
-## Pause menu on the left, everything you are carrying on the right.
+## Pause menu on the left, everything you are carrying on the right. In the lobby there is nothing to
+## carry or give up, only the way back to the title.
 
 signal abandon
+signal leave
 
 var _list: VBoxContainer
 var _head: Label
 var _where: Label
 var _abandon: Button
+var _bag: Control
 var _sure := false
 
 
@@ -35,11 +38,11 @@ func _ready() -> void:
 	_abandon.focus_exited.connect(_unsure)
 	left.add_child(_abandon)
 
-	var p := PanelContainer.new()
-	h.add_child(p)
+	_bag = PanelContainer.new()
+	h.add_child(_bag)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 4)
-	p.add_child(right)
+	_bag.add_child(right)
 	_head = UiKit.label("", UiKit.SAND)
 	right.add_child(_head)
 	var sc := ScrollContainer.new()
@@ -59,7 +62,9 @@ func opened() -> void:
 		_list.remove_child(c)
 		c.queue_free()
 	var run: Game.Run = Game.run
-	if run == null:
+	_bag.visible = not _at_base()
+	if _at_base():
+		_where.text = "Back at base"
 		return
 	_where.text = "%s\nTime %s\nKills %d" % [UiKit.place(run.depth, run.room).replace(", r", "\nR"),
 		UiKit.clock(run.time), run.kills]
@@ -70,7 +75,14 @@ func opened() -> void:
 		_list.add_child(UiCharmRow.new(id, run.charms[id]))
 
 
+func _at_base() -> bool:
+	return Game.run.depth == Game.BASE
+
+
 func _on_abandon() -> void:
+	if _at_base():
+		leave.emit()
+		return
 	if not _sure:
 		_sure = true
 		_abandon.text = "Sure? Press again"
@@ -80,7 +92,7 @@ func _on_abandon() -> void:
 
 func _unsure() -> void:
 	_sure = false
-	_abandon.text = "Abandon run"
+	_abandon.text = "Back to title" if _at_base() else "Abandon run"
 
 
 class UiCharmRow:

@@ -16,6 +16,7 @@ const HAUL_START := 165.0
 const HAUL_PULL := 1500.0
 const HAUL_SPEED := 510.0
 const LINK := 5.0
+const TAUT := 0.35  ## Taut Line: what a haul from full reach gains per copy
 const ANGLES := 16  ## drawn directions in anchor_rot.png, clockwise from right
 const KINDS := [&"anchor", &"grapnel", &"stone", &"star"]
 
@@ -36,6 +37,7 @@ var sprite: Sprite2D
 var cargo: Cargo  ## what the hook has hold of
 var spring := 1.0  ## bouncing off coral makes it hit harder
 var swing := 1.0  ## how much weight is behind the blow being struck, SHORT to 1
+var stretch := 0.0  ## 0..1, how far out the anchor lay when the haul began
 var full := false  ## the haul started from rest at the end of a real length of chain; only that sets up a Heave
 var folds: Array[Rift.Fold] = []  ## wrong doors the chain runs through, from the diver outwards
 
@@ -56,10 +58,15 @@ var _tick := 0
 func setup(w: World, p: Player) -> void:
 	world = w
 	player = p
-	_spec = Game.ANCHORS[Game.run.anchor]
+	refit()
 	sprite = Art.sprite("anchor_rot", ANGLES)
 	sprite.vframes = KINDS.size()
 	add_child(sprite)
+
+
+## Reads which anchor this is.
+func refit() -> void:
+	_spec = Game.ANCHORS[Game.run.anchor]
 
 
 func throw(direction: Vector2, is_heave: bool) -> void:
@@ -72,7 +79,7 @@ func throw(direction: Vector2, is_heave: bool) -> void:
 	global_position = player.global_position + dir * 6.0
 	if world.room.wall_at(global_position):
 		global_position = player.global_position
-	_reach = REACH * _spec.range * (1.0 + 0.2 * run.stacks(&"chain")) * (1.25 if heave else 1.0)
+	_reach = REACH * _spec.range * (1.0 + 0.2 * run.stacks(&"chain")) * (1.25 if heave else 1.0) * (0.8 if run.weakness == &"frayed" else 1.0)
 	_left = _far_ledge(_reach) if world.room.has_pits else _reach
 	_bounces = _spec.bounces + run.stacks(&"skip")
 	_hit.clear()
@@ -118,6 +125,9 @@ func _grease() -> float:
 func haul() -> void:
 	swing = _heft() * (YANKED if state == FLYING else 1.0)
 	full = swing >= 1.0
+	stretch = 0.0
+	if full:
+		stretch = clampf((global_position.distance_to(player.global_position) - RUN_UP) / (REACH - RUN_UP), 0.0, 1.0) if folds.is_empty() else 1.0
 	if state == FLYING:  # the ghosts turn back with it
 		_echoes.clear()
 	state = RETURNING
@@ -308,6 +318,7 @@ func _fly(dt: float) -> void:
 
 
 func _meet_wall(next: Vector2) -> void:
+	world.gear.splinter(global_position, dir)
 	if _bounces > 0:
 		_bounces -= 1
 		var turned := false
@@ -386,7 +397,7 @@ func _return(dt: float) -> void:
 		# knock them aside rather than onto the diver
 		var side := signf(dir.cross(e.global_position - before))
 		var push := dir.rotated(side if side != 0.0 else 1.0)
-		if player.strike(e, HAUL_DAMAGE * swing, &"haul", push, 175.0, before) and not e.dead and not e.boss:
+		if player.strike(e, HAUL_DAMAGE * swing * (1.0 + TAUT * stretch * Game.run.stacks(&"taut")), &"haul", push, 175.0, before) and not e.dead and not e.boss:
 			_dragged.append(e)
 	if Game.run.stacks(&"undertow"):
 		for e in _dragged:

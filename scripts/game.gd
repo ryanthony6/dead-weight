@@ -1,11 +1,12 @@
 extends Node
 ## Autoload "Game": the current run, what is kept between runs, settings and saving.
 
-const ROOMS_PER_DEPTH := 6
+const ROOMS_PER_DEPTH := 8
 const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne"]
-const THEMES := ["wreck", "reef", "trench", "midnight", "city"]
+const THEMES := ["wreck", "reef", "trench", "midnight", "city", "base"]
 const MIDNIGHT := 3  ## below the Undertow, for those who go on: a stage with three bosses
 const CITY := 4  ## one rest, then the Sleeper
+const BASE := 5  ## no depth at all: the lobby, where the diver lives between runs
 
 ## `card` is a frame of portraits.png, `weakness` a key of WEAKNESSES.
 const BOSSES := {
@@ -18,6 +19,7 @@ const BOSSES := {
 	&"starfish": {card = 6, name = "The Morning Star", line = "It points at everyone", weakness = &"dazzled"},
 	&"barreleye": {card = 7, name = "The Stargazer", line = "It sees you through its own skull", weakness = &"watched"},
 	&"isopod": {card = 8, name = "The Undertaker", line = "Everything sinks to him in the end", weakness = &"rusted"},
+	&"shipworm": {card = 9, name = "The Shipworm", line = "It is eating the ship", weakness = &"frayed"},
 }
 
 ## Laid on the diver for as long as the boss lives. The order is the frame order of weaknesses.png.
@@ -31,9 +33,10 @@ const WEAKNESSES := {
 	&"dazzled": {name = "Dazzled", text = "Rolls take longer to come back."},
 	&"watched": {name = "Watched", text = "Shots bend toward you."},
 	&"rusted": {name = "Rusted", text = "The anchor comes home slower."},
+	&"frayed": {name = "Frayed", text = "Your throws reach 20% less."},
 }
-const ROOMS := [6, 6, 6, 6, 2]  ## per depth
-const BOSS_ROOMS := [{5: &"bosun"}, {3: &"starfish", 5: &"clam"}, {3: &"countess", 5: &"undertow"}, {1: &"barreleye", 3: &"lantern", 5: &"isopod"}, {1: &"sleeper"}]  ## per depth
+const ROOMS := [8, 8, 8, 8, 2]  ## per depth
+const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {
@@ -60,7 +63,7 @@ const ANCHORS := {
 
 class Run:
 	var depth := 0  ## 0..2, then MIDNIGHT and CITY
-	var room := 0  ## 0..5; 4 is the rest stop, 5 the depth's boss. See BOSS_ROOMS for the others
+	var room := 0  ## 0..7; 6 is the rest stop, 7 the depth's boss. See BOSS_ROOMS for the others
 	var reward := &"charm"  ## what this room pays: charm, air, pearls, elite, shop, boss
 	var hp := 5
 	var max_hp := 5
@@ -85,17 +88,20 @@ class Run:
 	var whale_wait := 0.0  ## seconds until she can be called again
 	var weakness := &""  ## what this room's boss has laid on the diver
 	var beaten: Array[StringName] = []  ## bosses put down this run
-	var curse := &""  ## murk, crew or thin
+	var curse := &""  ## a key of UiKit.CURSES
+	var last_curse := &""  ## the last one an idol had to offer
 	var curse_rooms := 0  ## rooms left on the curse
 	var curse_live := false  ## off in the room where the idol was touched
 	var objective := &""  ## this room's goal: "", bells, salvage or crossing
 	var goals := []  ## per depth: {room, kind, idol}, drawn up by Objective
 	var last_feature := &""
 
-	func kind() -> StringName:  ## fight, rest or boss
+	func kind() -> StringName:  ## fight, rest, boss or lobby
+		if depth == BASE:
+			return &"lobby"
 		if boss_kind() != &"":
 			return &"boss"
-		return &"rest" if room == (0 if depth == CITY else 4) else &"fight"
+		return &"rest" if room == (0 if depth == CITY else ROOMS_PER_DEPTH - 2) else &"fight"
 
 	func boss_kind() -> StringName:  ## empty when nobody special lives here
 		return BOSS_ROOMS[depth].get(room, &"")
@@ -103,9 +109,13 @@ class Run:
 	func stacks(id: StringName) -> int:
 		return charms.get(id, 0)
 
-	## 0..17 across the whole run; drives enemy count and toughness.
+	## How far down this is, counted in rooms.
 	func level() -> int:
 		return depth * ROOMS_PER_DEPTH + room
+
+	## Drives enemy count and toughness: 6 more with every depth, however many rooms it has.
+	func strength() -> float:
+		return depth * 6.0 + room * (1.0 if depth == CITY else 6.0 / ROOMS_PER_DEPTH)
 
 
 var save_path := "user://save.json"
@@ -113,7 +123,8 @@ var run: Run
 var settings := {music = 0.7, sfx = 0.8, shake = 1.0, fullscreen = false}
 var meta := {
 	brass = 0, locker = {}, anchors = ["anchor"], anchor = "anchor",
-	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tutorial_done = false, hints = [], stages = 5,
+	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tutorial_done = false, hints = [], stages = 5, rooms = ROOMS_PER_DEPTH,
+	found = [], fresh = [],  ## the book: ids of charms, curses and weaknesses met, and those not looked at yet
 }
 
 
@@ -141,11 +152,30 @@ func new_run() -> Run:
 	return run
 
 
+## A stand-in for the lobby, so the room and the diver have something to read. It never ends, so it is never on record.
+func idle_run() -> void:
+	run = Run.new()
+	run.depth = BASE
+	run.anchor = StringName(meta.anchor)
+
+
+## Writes a charm, curse or weakness in the book, and saves at once: it stays found however the run goes.
+func discover(id: StringName) -> void:
+	if String(id) not in meta.found:
+		meta.found.append(String(id))
+		meta.fresh.append(String(id))
+		save()
+
+
 func add_charm(id: StringName) -> void:
+	discover(id)
 	run.charms[id] = run.stacks(id) + 1
 	if id == &"lung":
 		run.max_hp += 1
 		run.hp = mini(run.hp + 1, run.max_hp)
+	elif id == &"helmet":
+		run.max_hp = maxi(1, run.max_hp - 1)
+		run.hp = mini(run.hp, run.max_hp)
 
 
 ## Puts a won run on record while it may still go on: the win, the time and the brass so far.
@@ -251,7 +281,23 @@ func load_save() -> void:
 	if data is Dictionary:
 		settings.merge(data.get("settings", {}), true)
 		meta.merge(data.get("meta", {}), true)
-		if not data.get("meta", {}).has("stages") and meta.best_level >= 3 * ROOMS_PER_DEPTH:  # saved before the Midnight was found
-			meta.best_level += ROOMS_PER_DEPTH
+		if not data.get("meta", {}).has("rooms"):
+			_lengthen(data.get("meta", {}).has("stages"))
 		for k in ["brass", "runs", "wins", "best_level", "sleeper_wins"]:  # JSON turns ints into floats
 			meta[k] = int(meta[k])
+
+
+## A save from when every depth had six rooms. Its best time was set on a shorter way down, so it is put aside.
+func _lengthen(knows_midnight: bool) -> void:
+	var old := int(meta.best_level)
+	if not knows_midnight and old >= 18:  # saved before the Midnight was found
+		old += 6
+	@warning_ignore("integer_division")
+	var depth := mini(old / 6, CITY)
+	var at := old - depth * 6
+	if depth < CITY:
+		at = [[0, 1, 2, 3, 6, 7], [0, 1, 2, 5, 6, 7], [0, 1, 2, 5, 6, 7], [0, 2, 3, 5, 6, 7]][depth][at]
+	meta.best_level = depth * ROOMS_PER_DEPTH + at
+	if meta.best_time > 0.0:
+		meta.best_time_short = meta.best_time
+		meta.best_time = 0.0

@@ -19,11 +19,21 @@ Spoilers from here on. The first run teaches the basics.
 - **Pits** cost you 1 air if you walk in. Rolling and zipping carry you across.
 - **The whale** meter fills with hits, kills and above all Heaves. The whale stuns the room, clears bullets and never hurts you.
 
+## Your base
+
+**Dive** on the title takes you to your base, and every run ends there again, won or lost. Walk up to something and use it with E, or A on a gamepad.
+
+- **The hatch**, straight ahead, starts a run. You can simply walk through it.
+- **The locker** is where you spend brass: see [The Locker](#the-locker).
+- **The book** shows every charm and curse you've met, and a dark shape for each one you haven't. It fills up as you find them, even on a run you lose.
+
+To get back to the title, pause in the base.
+
 ## A run
 
-Each depth has four fights, a rest stop with a shop, and a boss. In the Reef and the Trench the fourth fight is a boss as well, and it pays a
+Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the first three depths the sixth fight is a boss as well, and it pays a
 rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
-next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm.
+next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm. The third and fifth rooms never pay a charm, only pearls or air.
 
 | Depth | Watch for |
 |---|---|
@@ -41,7 +51,19 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 
 **The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. Hits cost pearls, never air.
 
-**The idol** gives you a rare or epic charm for free, and a curse for your next two fights: a smaller light, half again as many enemies, or no healing.
+**The idol** gives you a rare or epic charm for free, and a curse for your next two fights:
+
+| Curse | What it does |
+|---|---|
+| Murk | You can barely see past your own helmet. |
+| Full Crew | Half again as many enemies. |
+| Thin Air | Nothing gives you air back. |
+| Frenzy | The crew and every shot are 20% faster. Bosses themselves aren't. |
+| Restless Dead | Whatever you kill leaves a red circle that bursts a moment later. Step out of it. |
+| The Eye | Every few seconds a red circle opens under you and something strikes there. Keep moving. |
+| Tithe | Every hit also costs you 5 pearls. |
+| Famine | Nothing you kill drops pearls, not even a boss. |
+| Becalmed | The whale doesn't come, and her meter doesn't fill. |
 
 **The shop** sells air, three charms and a restock, which costs more every time.
 
@@ -69,16 +91,21 @@ leaves 1 more behind when it dies, the ones on the way 2.
 
 | Boss | Where | Your weakness |
 |---|---|---|
+| The Shipworm | sixth room of the Wreck | **Frayed:** your throws reach 20% less |
 | The Bosun | end of the Wreck | **Leaden:** you walk slower |
-| The Morning Star | fourth room of the Reef | **Dazzled:** rolls take longer to come back |
+| The Morning Star | sixth room of the Reef | **Dazzled:** rolls take longer to come back |
 | Mother-of-Pearl | end of the Reef | **Brittle:** the Heave window is shorter |
-| The Countess | fourth room of the Trench | **Bleeding:** her hits heal her, and you can't pick up air |
+| The Countess | sixth room of the Trench | **Bleeding:** her hits heal her, and you can't pick up air |
 | The Undertow | end of the Trench | **Waterlogged:** zips take longer to come back |
-| The Stargazer | second room of the Midnight | **Watched:** shots bend toward you |
-| The Lantern | fourth room of the Midnight | **Drawn:** you drift toward its lights |
+| The Stargazer | third room of the Midnight | **Watched:** shots bend toward you |
+| The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
+- **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
+  the whole worm comes out like a cork and lies there. Later it holds on, and it takes two hauls. When the tail comes up as well, hit that and the head comes to you.
+  From its second phase on, don't leave the anchor lying: it bites the chain and reels you in. Haul, or roll free. Once it has chewed through a mast, stand in the red lane until the
+  worm starts to come up under you, then get out of the way and let the mast land on it. The holes are boarded over with every phase you break.
 - **The Bosun.** From his second phase on he throws lit kegs: hook one and haul it into him. Get him to charge into a wall and he's dazed. When he whistles, guns run out along one side: stand in a lane that isn't lit,
   or hit a gun before it fires and it shoots him instead.
 - **The Morning Star.** A thin line shows where a beam is about to burn. Walk along with the turning ones. Leave the anchor in the floor
@@ -102,11 +129,11 @@ leaves 1 more behind when it dies, the ones on the way 2.
   From its second phase on it shows you three fish. Only one is real, the one whose light swings. Hit a false one and it bites.
   When the light turns into a wide gold circle, get inside and stay there until it fades. Then hit it.
 - **The Undertow.** When the water runs back, plant the anchor in the floor and hold on. Drag the anchor through the ink to wipe it away. Cutting its arms hurts it a little. Hit the eye when it opens. Throw into a whirlpool to cork it, and the eye opens early.
-- **The Undertaker.** His plates stop nearly everything. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
+- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 
-Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: two
+Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
 fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne.
 
 <details>
@@ -142,6 +169,10 @@ Most can be taken more than once, up to the number shown.
 | Cheap Shot | The first hit on a fresh enemy deals 50% more. | common | 2 |
 | Whaler's Horn | The whale meter fills 30% faster. | common | 2 |
 | Walk the Plank | Overboard enemies pay 70% more and fill the whale meter. | common | 1 |
+| Splinters | Throws that hit a wall spray splinters. | common | 3 |
+| Running Start | A hit after a roll deals 35% more and halves its wait. Only the first one, within 1.5 seconds. | common | 2 |
+| Spiked Suit | Getting hit sets off spines, which also clear shots and push the crew back, and keeps you safe 35% longer. | common | 2 |
+| Haggler | The shop charges 15% less. | common | 2 |
 | Barbed Chain | The chain cuts enemies that touch it. | rare | 3 |
 | Skipping Stone | Throws bounce off walls one more time. | rare | 2 |
 | Riptide | Hauling drags enemies along with the anchor. | rare | 1 |
@@ -155,13 +186,21 @@ Most can be taken more than once, up to the number shown.
 | Ballast | Deal 30% more damage, but move 12% slower. | rare | 1 |
 | Tripwire | Tripped enemies stay down longer and take damage. | rare | 2 |
 | Gaff Hook | Things you fling hit 60% harder. | rare | 2 |
+| Polished Iron | Rolling through a shot sends it back. | rare | 1 |
+| Taut Line | The longer the chain, the harder the haul, up to 35%. | rare | 2 |
+| Remora | A fish circles you, bites enemies and eats shots. | rare | 3 |
+| Boiling Wake | Zipping leaves a trail that scalds and stops shots. | rare | 2 |
+| Miser's Purse | 1% more damage for every 3 pearls, up to 40%. | rare | 1 |
 | Twin Flukes | Throws send out two ghost anchors. | epic | 2 |
 | St. Elmo's Fire | Hits arc lightning to 2 nearby enemies. | epic | 3 |
 | Echo | Slams strike a second time. | epic | 2 |
+| Kraken's Arm | A full slam raises a tentacle that hits and stuns. | epic | 2 |
+| Storm Glass | Every 6th hit calls lightning on the toughest enemy. | epic | 2 |
+| Glass Helmet | Deal 50% more damage, but hold 1 less air. | epic | 1 |
 
 ## The Locker
 
-You find brass during a run and keep it when you die. Spend it from the title screen.
+You find brass during a run and keep it when you die. Spend it at the locker in your base.
 
 | Upgrade | What it does | Brass |
 |---|---|---|

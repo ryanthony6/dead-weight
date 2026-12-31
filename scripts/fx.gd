@@ -47,6 +47,7 @@ var _shapes: Array[Mark] = []
 var _decals: Array = []
 var _ghosts: Array[Sprite2D] = []
 var font: Font
+var hurry := 1.0  ## warnings run this much faster while hurried enemies take their turn
 var _ghost_material := ShaderMaterial.new()
 
 
@@ -121,11 +122,11 @@ func disc(pos: Vector2, radius: float, color: Color, time := 0.12) -> void:
 
 ## Both warnings return a handle for cancel().
 func warn_circle(pos: Vector2, radius: float, time: float) -> Mark:
-	return _shape(&"circle", pos, pos, radius, 1.0, Art.RED, time)
+	return _shape(&"circle", pos, pos, radius, 1.0, Art.RED, time / hurry)
 
 
 func warn_line(from: Vector2, to: Vector2, width: float, time: float) -> Mark:
-	return _shape(&"line", from, to, 0.0, width, Art.RED, time)
+	return _shape(&"line", from, to, 0.0, width, Art.RED, time / hurry)
 
 
 ## Takes a warning off the floor early, for an attack that isn't coming any more.

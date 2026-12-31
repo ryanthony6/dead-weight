@@ -4,7 +4,7 @@ Godot 4.8, GDScript, typed where it helps. Nodes are built in code; the only sce
 Coordinates are pixels at 480x270. Tiles are 16 px.
 
 ```
-Main (scripts/main.gd)            run flow: title -> rooms -> rewards -> death or victory
+Main (scripts/main.gd)            run flow: title -> lobby -> rooms -> rewards -> death or victory -> lobby
 ├─ World (scripts/world.gd)       one room in play: actors, waves, camera, hitstop, shake
 │  ├─ Room (scripts/room.gd)      layout, baked floor and wall image, collision, flow field
 │  ├─ actors (y-sorted)           Player, Anchor, Enemy, Prop, Pickup, Door
@@ -19,19 +19,20 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
-| Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd` |
+| Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
 | Enemies and bosses | `scripts/enemies/` |
 | Rooms, traps and goals | `scripts/layouts.gd`, `scripts/layouts_extra.gd`, `scripts/terrain/`, `scripts/objectives/`, checked by `tools/check_layouts.gd` |
 | The Drop, the whale, room atmosphere | `scripts/drop.gd`, `scripts/breach.gd`, `scripts/ambience.gd`, shaders in `scripts/fx/` |
+| The lobby and its furniture | `scripts/lobby.gd`; its pages are `scripts/ui/locker.gd` and `book_page.gd` |
 | Run state, saving, prices of permanent upgrades | `scripts/game.gd` |
 
 ## Input actions
 
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `attack` (left mouse, RT, J),
-`dodge` (right mouse, Space, LT, K), `special` (Q, middle mouse, LB), `interact` (E, A button), `pause` (Esc, Start).
+`dodge` (right mouse, Space, LT, K), `special` (E, middle mouse, LB), `interact` (E, A button; only in the base and the shop, where `special` does nothing), `pause` (Esc, Start).
 Menus use the built-in `ui_*` actions and the mouse.
 
 ## Physics
@@ -42,7 +43,7 @@ with mask 1. All damage is plain distance checks against `radius`; fast things s
 ## One step of the game
 
 `World._physics_process` steps everything by calling `tick(dt)` in a fixed order: diver, anchor, rising enemies,
-enemies, bullets, props, pickups, bombs, doors, shop, effects, waves, camera. Hitstop skips the step, slow motion
+enemies, bullets, gear, the curse, props, pickups, bombs, doors, shop, lobby, effects, waves, camera. Hitstop skips the step, slow motion
 shrinks `dt`. So game objects never use `_process`, and time inside a room is counted from `dt` or `world.later()`.
 
 `Layouts` holds the room interiors as text, `Waves` decides who turns up, `Shop`, `Door`, `Pickup`, `Prop` and `Bomb`
@@ -128,6 +129,9 @@ func strike(enemy, base, how, dir, push, from, heave := false) -> bool   # every
 
 `Anchor.pin(at)` jams the anchor somewhere, even mid-flight. `Anchor.state` is one of `Anchor.HELD, FLYING, STUCK, RETURNING`. `Game.run.streak` is the Heave streak.
 
+`world.gear` (`scripts/gear.gd`) holds everything a charm leaves in the room. Its blows go through `Gear._nick`: `e.hurt` with the kinds `chain`, `burn` or
+`bolt`, never `Player.strike`, so they can't set each other off. Those kinds don't feed the red Countess, open the Lantern or crack the Stargazer.
+
 ## Enemies
 
 `scripts/enemies/enemy.gd` is the base; one file per kind named after it (`crab.gd`, `bosun.gd`).
@@ -191,6 +195,7 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 
 | Boss | Its twist |
 |---|---|
+| `shipworm.gd` | `parts/worm_holes.gd` opens and closes pits (`Room.open_pit`, `close_pit`), `parts/masts.gd`, `shipworm_tail.gd` |
 | `bosun.gd` | `parts/powder_keg.gd`, a loose keg with a fuse, and `parts/hull_guns.gd`, a terrain feature the boss installs |
 | `clam.gd` | `great_pearl.gd`, `parts/noose.gd`, `parts/shock_rings.gd` |
 | `undertow.gd` | `parts/tidal_wave.gd`, `parts/ink_pools.gd` and `parts/whirlpools.gd`, also a feature; its pull is an ordinary `push_at`, so a planted anchor holds |
@@ -203,7 +208,8 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
   `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
-  `Bullets.tick`, `rusted` in `Anchor._return`.
+  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`.
+- **Holes.** `WormHoles` only digs where all twelve tiles round the hole are floor, away from the doors and the start, so the room can't be cut in two. Six are open at most.
 - **Hugging.** `Boss._mind_hugs` throws off whoever stays closer than `hug_reach` for `hug_patience` seconds, after a warning. `can_shrug()` says
   when it is allowed to.
 - **Short swings.** `Anchor.swing` is the weight behind the blow being struck. It grows with the length of chain up to `RUN_UP`, and a haul that
@@ -213,17 +219,32 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 - `Player.burden` counts what clings to the diver; whoever clings adds to it every tick.
 - `advice()` and `peril()` on a boss are only for the test bot: where the opening is, and what the floor warnings don't show.
 
+## The lobby
+
+The lobby is a room like the others, so walking, throwing, doors, lamps and the camera work there as they are. `Game.idle_run()` puts a stand-in run in
+place with `depth = Game.BASE`, one row past the last depth in the tables that go by depth (`Game.THEMES`, `World.DAYLIGHT`, `Ambience.EDGE` and so on),
+and `run.kind()` is `lobby`. Nothing ends or banks that run, so nothing about it is ever on record. `World.start_room` builds `Lobby`, which holds the
+furniture and the prompts; `world.lobby_used` tells Main to open the locker or the book, and the hatch is an ordinary `Door`.
+
+`Main._to_base()` is the only way in: from Dive, the end screen and "Abandon run". `_go_to_room(swap)` changes `Game.run` behind the shut wipe, so
+the old room never runs with the new run.
+
+`Game.discover(id)` writes a charm, curse or weakness in the book (`Game.meta.found`) and saves at once. `Game.meta.fresh` holds those not looked at yet.
+Ids must be unique across the three lists. The book itself is built from `Charms.LIST`, `UiKit.CURSES` and `Game.WEAKNESSES`.
+
 ## UI API
 
 ```gdscript
 class_name UI extends CanvasLayer
-signal start_run
-signal to_title
+signal to_base                                  # Dive, and the way out of the end screen
+signal to_title                                 # from the lobby's pause menu
 signal abandon_run
 var device: StringName                          # &"mouse", &"keys" or &"pad", whatever was touched last
 func show_title() -> void
 func show_hud(on: bool) -> void                 # the HUD polls Game.run, including breach, curse and objective
 func bind(world: World) -> void                 # for the anchor and Heave indicator
+func open_locker() -> void                      # pauses, like the book
+func open_book() -> void
 func pick_charm(options: Array[StringName], luck := 0.0) -> StringName   # coroutine, offers rerolls, pauses the tree
 func offer_idol(charm: StringName, curse: StringName) -> bool            # coroutine, pauses. Applies nothing itself
 func boss_card(index: int, name: String, line: String) -> void           # coroutine, 3 to 5 s, pauses. Call after wipe_in.
@@ -257,7 +278,7 @@ play to the end (`UiShow.can_skip`).
   until it is cleared. The boss card finds its weakness through `Game.BOSSES` and stays up long enough to read it.
 - `Game.meta.sleeper_wins` above 0 puts the eye (`title_eye.png`) on the title screen.
 - In the Locker, an anchor with a negative `cost` (or the id `star`) shows as locked until it is in `Game.meta.anchors`.
-- Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`.
+- Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`, which only grows at the end. So does `Charms.LIST`.
 - The end screen matches `Game.run.killer` against the boss names to show a portrait.
 - Every full-screen page extends `UiScreen`; short self-playing ones extend `UiShow`.
 - The game pauses when the window loses focus, except in runs started with arguments after `--`.
@@ -299,6 +320,7 @@ The other bosses: `whistle` (0.86 s) and `lure_on` (0.95 s, two notes up, the se
 `gun_out` 0.8 s, the gun locks at 0.55 s. `broadside` 1.8 s holds five shots within 0.31 s, so play it once for the whole wall.
 `cloak_shut` 0.63 s, closed at 0.27 s. `cloak_open` 0.5 s. `jaws` 0.6 s, shut at once. `trawl` 2.2 s, full from 0.35 to 1.7 s.
 `pearl_roll` (1.05 s) and `whirlpool` (1.8 s) swell and fade, so repeat them while the thing is there. `spout` 1.1 s and `weakness` 0.9 s start at once.
+`gnaw` (0.8 s) repeats while the Shipworm is under the floor.
 `skill_ready` and `skill_wait` are under 0.1 s and very quiet by design.
 
 Music: title, wreck, reef, trench, boss, shop, drop (26.7 s). `wreck_calm`, `reef_calm` and `trench_calm` are used by `intensity`.
@@ -321,7 +343,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `crate` / `keg` | 18x22 / 16x22 | whole / plain, lit |
 | `chest` | 28x24 | closed, open |
 | `hatch` | 32x32 | closed, half, open. Sits in the north wall |
-| `rewards` | 16x16 | charm, air, pearls, elite, shop, boss, bells, salvage, crossing, surface, deeper |
+| `rewards` | 16x16 | charm, air, pearls, elite, shop, boss, bells, salvage, crossing, surface, deeper, dive |
 | `charms` | 20x20 | in `Charms.LIST` order |
 | `bullets` | 12x12 | shot, spine, pearl, ink, spark, wave, star, glyph. Directional ones point right |
 | `ward` | 40x40 | 2, bubble around a shielded enemy |
@@ -351,12 +373,13 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `strongbox` | 26x22 | chained, open |
 | `target_hatch` | 32x32 | floor hatch, lit |
 | `idol` | 24x30 | whole, spent |
-| `curses` | 12x12 | murk, crew, thin |
+| `curses` | 12x12 | in `UiKit.CURSES` order |
+| `remora` | 16x10 | 2, the tail beats. Faces right |
 | `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city` | 16x24 | 4 kinds, rooted at the bottom edge |
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -381,6 +404,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `barreleye`, `barreleye_eyes`, `barreleye_dome` | 128x96 | Body: 0-3 swim, dart, dazed, dead. Eyes: up, half way, ahead, wide open, dazed, shut. Dome: whole, one crack, two, broken. Drawn in that order at the same spot, dome centre (86, 38), facing right |
 | `isopod` | 96x80 | 0-3 walk, legs raised, reap, half curled, on his back twice, dug in, dead. Faces right |
 | `isopod_ball` | 56x56 | 0-7 a full turn clockwise, empty shell |
+| `shipworm` | 72x92 | head just out, up, leaning, mouth open, being pulled, biting. Leans right. The middle of the hole is (36, 82) |
+| `shipworm_out` | 136x60 | thrashing twice, dead. Head on the right |
+| `shipworm_tail` | 72x72 | waving twice, swinging. Bottom edge in the hole |
+| `mast` | 48x112 | whole, chewed through, stump. Stands on the bottom edge, fades out at the top |
+| `mast_down` | 272x44 | 1, lying flat, its foot on the left |
 | `pillbug` | 16x16 | 0-1 walk, 2-5 rolling |
 | `isopod_plate` | 20x20 | 4, spinning |
 | `grave` | 48x32 | mark, half dug, open, filled. Hole centre (24, 21) |
@@ -392,15 +420,21 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed |
 | `skills` | 16x16 | roll, zip, whale |
+| `tiles_base` | 16x16 | as for the depths |
+| `locker` | 32x38 | shut, open |
+| `book_stand` | 32x32 | 0 at rest, 1-3 a page turning |
+| `base_window` | 36x28 | 4, fish and kelp outside |
+| `stove` | 24x36 | 3, burning |
+| `bunk` | 36x44 | 1 |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`.
-The last three add frames to sheets the others write, so keep them at the end and in this order.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`.
+From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
 
@@ -424,6 +458,8 @@ world.charge(amount)                                      # fills the whale mete
 `Cargo` is what the anchor can hook: `Mine`, `LooseKeg`, `Strongbox`. `Objective` is a room goal (`bells`, `salvage`, `crossing`);
 it calls `world.finish_goal()` when met. `Objective` also draws up which room of each depth has a goal and which has the idol.
 A curse lasts two fights. It counts down one room at a time, and `shop.gd` adds one back at the rest stop.
+`world.hex` (`scripts/hex.gd`) runs the two curses that strike by themselves; its header says where the others are looked up. Under `frenzy` World passes the
+ordinary crew (the kinds in `Waves.COST`) a longer `dt`, and `Fx.hurry` shortens their floor warnings to match.
 
 New features and goals go into `Terrain.FEATURES` with marks in `layouts_extra.gd`. After changing a layout run
 `godot --headless --path . -s tools/check_layouts.gd`; it finds floor nobody can reach.
@@ -441,6 +477,7 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 | `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for a boss |
 | `--menus` | the bot leaves the charm cards to `--press` |
 | `--depth=0..4`, `--room=0..5`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
+| `--lobby`, `--lobby=book`, `--lobby=locker` | start in the lobby, with that page open. `--press` reaches everything there with `interact` |
 | `--build=24` | that many random charms, about what a run has by the end |
 | `--deeper` | the bot takes the hatch down after the Undertow |
 | `--god`, `--seed=`, `--notutorial`, `--keep` | no damage, fixed randomness, skip tips, keep the test save's progress |

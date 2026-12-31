@@ -1217,6 +1217,16 @@ def fx_grave():
     return drive(mix(*parts, (rubble(5, 0.36, 0.5, 0.5), 0.5, 0)), 1.6)
 
 
+def fx_gnaw():
+    # Something under the floor with shell for teeth: slow bites that grate, and crumbs falling.
+    parts = []
+    for i in range(4):
+        n = int(0.17 * SR)
+        rasp = noise(0.17, 260, 1900) * (0.35 + 0.65 * (np.sin(2 * np.pi * (34 + i * 3) * tt(0.17)) > 0)) * bell_env(n, 0.4)
+        parts += [(rasp, 0.9, i * 0.21), (thump(0.12, 120, 60, 0.08), 0.7, i * 0.21 + 0.05)]
+    return drive(mix(*parts, (rubble(7, 0.8, 0.4, 0.4), 0.35, 0.1)), 1.7)
+
+
 # Peak level in dBFS. Things heard constantly sit under things that matter.
 FX = {
     "throw": -8, "heave": -4, "thunk": -7, "land": -9, "haul": -9, "catch": -8, "catch_heave": -5, "zip": -8, "slam": -4,
@@ -1238,7 +1248,7 @@ FX = {
     "eye_turn": -7, "sight": -7, "shaft": -5, "dome_crack": -5, "string_cut": -9, "clank": -6, "curl": -5, "ball_roll": -9,
     "flip": -5, "dig": -9, "shed": -7, "moult": -8,
     "fuse": -10, "noose": -5, "thread_snap": -8, "thunderclap": -5, "wave_rise": -5, "wave_crash": -3, "ink_spread": -9, "flash": -6,
-    "warm_light": -11, "grave": -8,
+    "warm_light": -11, "grave": -8, "gnaw": -8,
 }
 
 

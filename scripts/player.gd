@@ -26,6 +26,7 @@ const STREAK_CAP := 5
 const SLAM_RADIUS := 34.0
 const SLAM_RUN := 70.0  ## a zip this long lands with full force, and sets up a Heave
 const FRAMES := 24
+const BRISK := 1.5  ## seconds after a roll that Running Start waits for a hit
 
 var world: World
 var anchor: Anchor
@@ -47,6 +48,7 @@ var brain: Callable  ## dev bot: called instead of reading the controls
 var _roll_dir := Vector2.ZERO
 var _roll_left := 0.0
 var _roll_wait := 0.0
+var _brisk := 0.0
 var _zip_wait := 0.0
 var _denied := 0.0  ## keeps the "not yet" click from rattling
 var _soft := 0  ## blows this room with too little chain behind them
@@ -169,6 +171,7 @@ func tick(dt: float) -> void:
 	_read_controls()
 	iframes = maxf(0.0, iframes - dt)
 	_roll_wait = maxf(0.0, _roll_wait - dt)
+	_brisk = maxf(0.0, _brisk - dt)
 	_zip_wait = maxf(0.0, _zip_wait - dt)
 	_denied = maxf(0.0, _denied - dt)
 	_pose = maxf(0.0, _pose - dt)
@@ -232,6 +235,12 @@ func _carry() -> Vector2:
 
 
 func _use_special() -> void:
+	if world.shop or world.lobby:  # the same key buys and opens things there
+		want_special = 0.0
+	if want_special > 0.0 and Game.run.curse == &"calm" and Game.run.breach >= 1.0:
+		want_special = 0.0
+		Sfx.play(&"deny")
+		world.fx.text(global_position + Vector2(0, -22), "She can't hear you", Art.LILAC)
 	if want_special > 0.0 and state != FALL and not world.over and Breach.can(Game.run):
 		want_special = 0.0
 		world.call_whale(_special_spot())
@@ -382,6 +391,7 @@ func _roll(dt: float) -> void:
 		state = NORMAL
 		sprite.rotation = 0.0
 		velocity = _roll_dir * top_speed()
+		_brisk = BRISK
 
 
 ## Walking or rolling into a wrong door.
@@ -440,6 +450,7 @@ func _zip(dt: float) -> void:
 			strike(e, 6.0, &"zip", dir.rotated(0.9 * signf(dir.cross(e.global_position - before))), 90.0, before)
 	world.fx.ghost(sprite, Color(Art.FOAM, 0.7), 0.16)
 	if global_position.distance_to(_zip_to) < 1.0:
+		world.gear.wake(_zip_from, _zip_to)
 		if not _zip_folds.is_empty():
 			var f: Rift.Fold = _zip_folds.pop_front()
 			global_position = f.exit
@@ -458,6 +469,8 @@ func _zip(dt: float) -> void:
 		# a hop of a few pixels is not a full slam
 		var power := clampf(_zip_from.distance_to(_zip_to) / SLAM_RUN, 0.25, 1.0)
 		slam(global_position, power)
+		if power >= 0.8:
+			world.gear.raise_arm(global_position)
 		on_catch(power >= 0.8)
 		_zip_wait = zip_gap()
 		for i in Game.run.stacks(&"echo"):
@@ -531,10 +544,12 @@ func _fall(dt: float) -> void:
 func damage_scale() -> float:
 	var run := Game.run
 	var m: float = Game.ANCHORS[run.anchor].damage
-	m *= 1.0 + 0.2 * run.stacks(&"fluke") + 0.3 * run.stacks(&"ballast")
+	m *= 1.0 + 0.2 * run.stacks(&"fluke") + 0.3 * run.stacks(&"ballast") + 0.5 * run.stacks(&"helmet")
 	m *= 1.0 + 0.08 * mini(run.streak, STREAK_CAP) * (1.6 if run.stacks(&"chorus") else 1.0)
 	if run.hp <= 1 and run.stacks(&"last"):
 		m *= 1.5
+	if run.stacks(&"miser"):
+		m *= 1.0 + minf(0.4, run.pearls / 3 * 0.01)
 	return m
 
 
@@ -553,12 +568,20 @@ func strike(e: Enemy, base: float, how: StringName, dir: Vector2, push: float, f
 		push *= 1.3
 	if e.fresh:
 		dmg *= 1.0 + 0.5 * run.stacks(&"cheap")
+	var brisk := _brisk > 0.0 and run.stacks(&"running") > 0 and how != &"chain"
+	if brisk:
+		dmg *= 1.0 + 0.35 * run.stacks(&"running")
 	var hit := Hit.new(how, dmg, dir, push, from, heave)
 	hit.pierce = run.anchor == &"star" and how in [&"throw", &"haul"]
 	if not e.hurt(hit):
 		return false
 	if how == &"chain":
 		return true
+	if brisk:
+		_brisk = 0.0
+		_roll_wait *= 0.5
+		world.fx.ring(e.global_position, 16.0, Art.SKY, 0.22)
+	world.gear.count_hit()
 	if how in [&"throw", &"haul"] and anchor.swing < 0.65:
 		_soft += 1
 		if _soft == 3:
@@ -595,8 +618,9 @@ func take_hit(from: Vector2, source: String) -> bool:
 	if state == DEAD or state == ZIP or state == FALL or iframes > 0.0 or world.over:
 		return false
 	var run := Game.run
-	iframes = HURT_GRACE
+	iframes = HURT_GRACE * (1.0 + 0.35 * run.stacks(&"spikes"))
 	velocity = from.direction_to(global_position) * 160.0
+	world.gear.spike(global_position)
 	if run.shield > 0:
 		run.shield -= 1
 		Sfx.play(&"ward_pop")
@@ -618,6 +642,11 @@ func take_hit(from: Vector2, source: String) -> bool:
 	world.fx.burst(global_position, Art.CORAL, 12, 130.0)
 	world.fx.bubbles(global_position, 8)
 	hurt_taken.emit()
+	if run.curse == &"tithe" and run.pearls > 0:
+		var lost := mini(Hex.TITHE, run.pearls)
+		run.pearls -= lost
+		world.fx.text(global_position + Vector2(0, -22), "-%d pearls" % lost, Art.LILAC, 10, 1.0)
+		world.fx.burst(global_position, Art.CREAM, lost, 110.0, {size = 3.0, life = 0.6})
 	if run.weakness == &"bleeding" and is_instance_valid(world.boss):
 		(world.boss as Boss).feed(global_position)
 	for e in world.enemies_near(global_position, 30.0):  # room to breathe

@@ -32,6 +32,18 @@ const LIST := {
 	&"tripwire": {name = "Tripwire", text = "Tripped enemies stay down longer and take damage.", tier = RARE, max = 2},
 	&"gaff": {name = "Gaff Hook", text = "Things you fling hit 60% harder.", tier = RARE, max = 2},
 	&"pirate": {name = "Walk the Plank", text = "Overboard enemies pay 70% more and fill the whale meter.", tier = COMMON, max = 1},
+	&"splinter": {name = "Splinters", text = "Throws that hit a wall spray splinters.", tier = COMMON, max = 3},
+	&"running": {name = "Running Start", text = "A hit after a roll deals 35% more and halves its wait.", tier = COMMON, max = 2},
+	&"spikes": {name = "Spiked Suit", text = "Getting hit sets off spines and keeps you safe longer.", tier = COMMON, max = 2},
+	&"haggle": {name = "Haggler", text = "The shop charges 15% less.", tier = COMMON, max = 2},
+	&"mirror": {name = "Polished Iron", text = "Rolling through a shot sends it back.", tier = RARE, max = 1},
+	&"taut": {name = "Taut Line", text = "The longer the chain, the harder the haul, up to 35%.", tier = RARE, max = 2},
+	&"remora": {name = "Remora", text = "A fish circles you, bites enemies and eats shots.", tier = RARE, max = 3},
+	&"wake": {name = "Boiling Wake", text = "Zipping leaves a trail that scalds and stops shots.", tier = RARE, max = 2},
+	&"miser": {name = "Miser's Purse", text = "1% more damage for every 3 pearls, up to 40%.", tier = RARE, max = 1},
+	&"kraken": {name = "Kraken's Arm", text = "A full slam raises a tentacle that hits and stuns.", tier = EPIC, max = 2},
+	&"storm": {name = "Storm Glass", text = "Every 6th hit calls lightning on the toughest enemy.", tier = EPIC, max = 2},
+	&"helmet": {name = "Glass Helmet", text = "Deal 50% more damage, but hold 1 less air.", tier = EPIC, max = 1},
 }
 
 const TIER_NAMES := ["Common", "Rare", "Epic"]
