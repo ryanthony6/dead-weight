@@ -54,7 +54,7 @@ you can call a ghost whale up through the floor.
 | ![The Midnight](media/shot-midnight.png) **The Midnight.** Something else brought a light too. | ![The Morning Star](media/shot-boss.png) **The Morning Star.** One of ten bosses. It points at everyone. |
 
 - 9 kinds of enemy and 10 bosses, each with a weakness it lays on you for the fight
-- 28 charms that change the throw, the chain, the haul and the slam
+- 40 charms that change the throw, the chain, the haul and the slam
 - Goals besides fighting: ring the bells, haul the strongbox, cross the drop
 - 4 anchors and permanent upgrades to buy with brass
 - Keyboard and mouse, keyboard only, or gamepad

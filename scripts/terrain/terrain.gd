@@ -287,7 +287,7 @@ func swallow(e: Enemy) -> void:
 		e.hurt(Hit.new(&"wall", e.max_hp * 0.45))
 		return
 	var plank := Game.run.stacks(&"pirate") > 0
-	if not e.no_drop:
+	if not e.no_drop and Game.run.curse != &"famine":
 		e.no_drop = true
 		for p in world.drop(&"pearl", at, int((e.pearls + 1) * (1.7 if plank else 1.0) + randf())):
 			p.rush = true

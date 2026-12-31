@@ -22,7 +22,7 @@ Sfx (autoload)                    sound effects and music
 | Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
-| Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd` |
+| Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
 | Enemies and bosses | `scripts/enemies/` |
 | Rooms, traps and goals | `scripts/layouts.gd`, `scripts/layouts_extra.gd`, `scripts/terrain/`, `scripts/objectives/`, checked by `tools/check_layouts.gd` |
 | The Drop, the whale, room atmosphere | `scripts/drop.gd`, `scripts/breach.gd`, `scripts/ambience.gd`, shaders in `scripts/fx/` |
@@ -43,7 +43,7 @@ with mask 1. All damage is plain distance checks against `radius`; fast things s
 ## One step of the game
 
 `World._physics_process` steps everything by calling `tick(dt)` in a fixed order: diver, anchor, rising enemies,
-enemies, bullets, props, pickups, bombs, doors, shop, lobby, effects, waves, camera. Hitstop skips the step, slow motion
+enemies, bullets, gear, the curse, props, pickups, bombs, doors, shop, lobby, effects, waves, camera. Hitstop skips the step, slow motion
 shrinks `dt`. So game objects never use `_process`, and time inside a room is counted from `dt` or `world.later()`.
 
 `Layouts` holds the room interiors as text, `Waves` decides who turns up, `Shop`, `Door`, `Pickup`, `Prop` and `Bomb`
@@ -128,6 +128,9 @@ func strike(enemy, base, how, dir, push, from, heave := false) -> bool   # every
 ```
 
 `Anchor.pin(at)` jams the anchor somewhere, even mid-flight. `Anchor.state` is one of `Anchor.HELD, FLYING, STUCK, RETURNING`. `Game.run.streak` is the Heave streak.
+
+`world.gear` (`scripts/gear.gd`) holds everything a charm leaves in the room. Its blows go through `Gear._nick`: `e.hurt` with the kinds `chain`, `burn` or
+`bolt`, never `Player.strike`, so they can't set each other off. Those kinds don't feed the red Countess, open the Lantern or crack the Stargazer.
 
 ## Enemies
 
@@ -275,7 +278,7 @@ play to the end (`UiShow.can_skip`).
   until it is cleared. The boss card finds its weakness through `Game.BOSSES` and stays up long enough to read it.
 - `Game.meta.sleeper_wins` above 0 puts the eye (`title_eye.png`) on the title screen.
 - In the Locker, an anchor with a negative `cost` (or the id `star`) shows as locked until it is in `Game.meta.anchors`.
-- Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`.
+- Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`, which only grows at the end. So does `Charms.LIST`.
 - The end screen matches `Game.run.killer` against the boss names to show a portrait.
 - Every full-screen page extends `UiScreen`; short self-playing ones extend `UiShow`.
 - The game pauses when the window loses focus, except in runs started with arguments after `--`.
@@ -370,7 +373,8 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `strongbox` | 26x22 | chained, open |
 | `target_hatch` | 32x32 | floor hatch, lit |
 | `idol` | 24x30 | whole, spent |
-| `curses` | 12x12 | murk, crew, thin |
+| `curses` | 12x12 | in `UiKit.CURSES` order |
+| `remora` | 16x10 | 2, the tail beats. Faces right |
 | `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city` | 16x24 | 4 kinds, rooted at the bottom edge |
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
@@ -454,6 +458,8 @@ world.charge(amount)                                      # fills the whale mete
 `Cargo` is what the anchor can hook: `Mine`, `LooseKeg`, `Strongbox`. `Objective` is a room goal (`bells`, `salvage`, `crossing`);
 it calls `world.finish_goal()` when met. `Objective` also draws up which room of each depth has a goal and which has the idol.
 A curse lasts two fights. It counts down one room at a time, and `shop.gd` adds one back at the rest stop.
+`world.hex` (`scripts/hex.gd`) runs the two curses that strike by themselves; its header says where the others are looked up. Under `frenzy` World passes the
+ordinary crew (the kinds in `Waves.COST`) a longer `dt`, and `Fx.hurry` shortens their floor warnings to match.
 
 New features and goals go into `Terrain.FEATURES` with marks in `layouts_extra.gd`. After changing a layout run
 `godot --headless --path . -s tools/check_layouts.gd`; it finds floor nobody can reach.

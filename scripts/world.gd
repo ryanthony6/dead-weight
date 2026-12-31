@@ -28,6 +28,8 @@ var room: Room
 var enemies: Array[Enemy] = []
 var bullets: Bullets
 var fx: Fx
+var gear: Gear
+var hex: Hex
 var boss: Enemy
 var shop: Shop
 var lobby: Lobby
@@ -151,6 +153,10 @@ func start_room(run: Game.Run) -> void:
 	_actors = Node2D.new()
 	_actors.y_sort_enabled = true
 	_stage.add_child(_actors)
+	gear = Gear.new()
+	gear.setup(self)
+	_stage.add_child(gear)
+	hex = Hex.new(self)
 	bullets = Bullets.new()
 	bullets.world = self
 	_stage.add_child(bullets)
@@ -330,9 +336,13 @@ func _physics_process(dt: float) -> void:
 	_tick_rising(dt)
 	for e: Enemy in enemies.duplicate():
 		if not e.dead:
-			e.tick(dt)
+			fx.hurry = Hex.HURRY if Game.run.curse == &"frenzy" and Waves.COST.has(e.kind) else 1.0  # a boss and its parts keep their own time
+			e.tick(dt * fx.hurry)
+	fx.hurry = 1.0
 	_spread_out()
 	bullets.tick(dt)
+	gear.tick(dt)
+	hex.tick(dt)
 	_tick_list(_props, dt)
 	_tick_list(_pickups, dt)
 	_tick_list(_bombs, dt)
@@ -441,6 +451,7 @@ func _finish() -> void:
 	is_clear = true
 	_slow = 0.35
 	bullets.clear()
+	hex.rest()
 	Game.run.rooms_cleared += 1
 	Game.run.brass += 1
 	for p in _pickups:
@@ -544,13 +555,17 @@ func enemy_died(e: Enemy, hit: Hit) -> void:
 		fx.decal(e.global_position, Color(0.06, 0.09, 0.14, 0.4))
 	charge(0.012)
 	hitstop(0.035)
+	hex.died(e, hit)
+	var fed := run.curse != &"famine"
 	if not e.no_drop:
-		drop(&"pearl", e.global_position, e.pearls)
+		if fed:
+			drop(&"pearl", e.global_position, e.pearls)
 		if e.elite:
 			drop(&"brass", e.global_position, 2)
 	if e.boss:
 		drop(&"brass", e.global_position, 5, 2)
-		drop(&"pearl", e.global_position, 20)
+		if fed:
+			drop(&"pearl", e.global_position, 20)
 		drop(&"air", e.global_position, 2 if run.room < Game.ROOMS_PER_DEPTH - 1 else 1)  # the early ones took the place of a fight that could pay air
 		shake(7.0)
 		_slow = 0.9
@@ -675,7 +690,7 @@ func explode(pos: Vector2, radius: float, damage: float, hurts_player := false, 
 ## Fills the whale meter.
 func charge(amount: float) -> void:
 	var run := Game.run
-	if run.breach >= 1.0 or over:
+	if run.breach >= 1.0 or over or run.curse == &"calm":
 		return
 	if run.weakness == &"dread":
 		amount *= 0.5

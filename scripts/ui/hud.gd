@@ -411,7 +411,7 @@ func _draw_dials(run: Game.Run) -> void:
 		draw_rect(box.grow(1), (UiKit.CORAL if denied > 0.0 else UiKit.GOLD) if next else UiKit.NAVY)
 		draw_rect(box, UiKit.DEEP)
 		var part := clampf(1.0 - wait / gaps[i], 0.0, 1.0) if wait > 0.0 else 1.0
-		var ready := wait <= 0.0 and (i != 2 or run.breach >= 1.0)
+		var ready := wait <= 0.0 and (i != 2 or Breach.can(run))
 		UiKit.draw_icon(self, "skills", i, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
 		var high := roundf(DIAL.y * part)
 		var tint := Color.WHITE if ready else Color(0.66, 0.72, 0.82)

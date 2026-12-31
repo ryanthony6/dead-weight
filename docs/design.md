@@ -96,7 +96,21 @@ for a better pearl multiplier, dodge broken timbers, mines and fish. Being hit c
 ## The idol
 
 Once per depth, a fight room also holds a sunken idol. Touch it for a free rare or epic charm, and carry a curse for the next two fights:
-**Murk** (small light), **Full Crew** (half again as many enemies), **Thin Air** (no healing).
+**Murk** (small light), **Full Crew** (half again as many enemies), **Thin Air** (no healing), **Frenzy** (the crew and all shots 20% faster, bosses keep
+their own time), **Restless Dead** (the dead leave a circle that bursts after 0.9 s), **The Eye** (a circle under the diver every 7 s, 11 in a boss room, 0.95 s of warning),
+**Tithe** (a hit also costs 5 pearls), **Famine** (kills drop no pearls), **Becalmed** (no whale, and her meter stands still).
+
+An idol never offers the same curse twice in a row. Where the next two fights are both bosses it leaves out Full Crew and Restless Dead, which would do next to
+nothing there. The two that strike by themselves can always be walked out of: the Eye waits while something else is about to land near the diver, the circles are
+smaller where there are pits and stay away when there is nowhere to step to, the drowned leave no circle, and nothing lands once the room is won.
+
+## Charms
+
+New charms should change how you play, not just add numbers. No bonus other than damage goes past 70% with every copy stacked, and none raises the
+income of pearls or brass. A few in every tier have to keep the diver alive (air, a shield, stopping shots, stuns), or a bigger pool makes runs harder.
+
+What a charm puts into the room by itself (splinters, spines, remoras, wakes, tentacles, lightning, shots sent back) grows with the diver's damage, but
+causes no hitstop, feeds neither the whale nor the Heave streak, doesn't use up Cheap Shot, and sets off no other charm.
 
 ## Look and feel
 
@@ -300,8 +314,8 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | 25 to 35% | 2 of 12 runs |
-| 1.0, expert | 40 to 50% | 1 of 12 runs |
+| 0.8, good | 25 to 35% | 5 of 24 runs |
+| 1.0, expert | 40 to 50% | 16 of 48 runs |
 
 Before boss stuns were cut to 40% and the charms toned down it was 7 of 24 and 11 of 24. Runs now end all over the first three stages.
 

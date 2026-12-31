@@ -701,7 +701,7 @@ class Bot:
 		if world.shop:
 			for g in world.shop.goods:
 				var wanted: bool = g.id != &"air" or Game.run.hp < Game.run.max_hp
-				if not g.sold and wanted and Game.run.pearls >= g.price:
+				if not g.sold and wanted and Game.run.pearls >= world.shop.cost(g):
 					goal = world.shop.position + g.pos
 					if p.global_position.distance_to(goal) < 12.0:
 						world.shop.buy()

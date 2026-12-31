@@ -30,7 +30,14 @@ func setup(w: World, c: Vector2i) -> void:
 	var options := Charms.roll(Game.run.charms, 12, 1.0).filter(
 		func(id: StringName) -> bool: return Charms.LIST[id].tier != Charms.COMMON)
 	charm = options[0] if not options.is_empty() else &"lung"
-	curse = [&"murk", &"crew", &"thin"].pick_random()
+	var run := Game.run
+	var curses := UiKit.CURSES.keys()
+	curses.erase(run.last_curse)
+	if run.room == 4 and Game.BOSS_ROOMS[run.depth].has(5):  # two bosses next, and hardly anyone else to curse
+		curses.erase(&"crew")
+		curses.erase(&"vengeful")
+	curse = curses.pick_random()
+	run.last_curse = curse
 
 
 func tick(dt: float) -> void:

@@ -88,7 +88,8 @@ class Run:
 	var whale_wait := 0.0  ## seconds until she can be called again
 	var weakness := &""  ## what this room's boss has laid on the diver
 	var beaten: Array[StringName] = []  ## bosses put down this run
-	var curse := &""  ## murk, crew or thin
+	var curse := &""  ## a key of UiKit.CURSES
+	var last_curse := &""  ## the last one an idol had to offer
 	var curse_rooms := 0  ## rooms left on the curse
 	var curse_live := false  ## off in the room where the idol was touched
 	var objective := &""  ## this room's goal: "", bells, salvage or crossing
@@ -172,6 +173,9 @@ func add_charm(id: StringName) -> void:
 	if id == &"lung":
 		run.max_hp += 1
 		run.hp = mini(run.hp + 1, run.max_hp)
+	elif id == &"helmet":
+		run.max_hp = maxi(1, run.max_hp - 1)
+		run.hp = mini(run.hp, run.max_hp)
 
 
 ## Puts a won run on record while it may still go on: the win, the time and the brass so far.

@@ -51,7 +51,19 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 
 **The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. Hits cost pearls, never air.
 
-**The idol** gives you a rare or epic charm for free, and a curse for your next two fights: a smaller light, half again as many enemies, or no healing.
+**The idol** gives you a rare or epic charm for free, and a curse for your next two fights:
+
+| Curse | What it does |
+|---|---|
+| Murk | You can barely see past your own helmet. |
+| Full Crew | Half again as many enemies. |
+| Thin Air | Nothing gives you air back. |
+| Frenzy | The crew and every shot are 20% faster. Bosses themselves aren't. |
+| Restless Dead | Whatever you kill leaves a red circle that bursts a moment later. Step out of it. |
+| The Eye | Every few seconds a red circle opens under you and something strikes there. Keep moving. |
+| Tithe | Every hit also costs you 5 pearls. |
+| Famine | Nothing you kill drops pearls, not even a boss. |
+| Becalmed | The whale doesn't come, and her meter doesn't fill. |
 
 **The shop** sells air, three charms and a restock, which costs more every time.
 
@@ -157,6 +169,10 @@ Most can be taken more than once, up to the number shown.
 | Cheap Shot | The first hit on a fresh enemy deals 50% more. | common | 2 |
 | Whaler's Horn | The whale meter fills 30% faster. | common | 2 |
 | Walk the Plank | Overboard enemies pay 70% more and fill the whale meter. | common | 1 |
+| Splinters | Throws that hit a wall spray splinters. | common | 3 |
+| Running Start | A hit after a roll deals 35% more and halves its wait. Only the first one, within 1.5 seconds. | common | 2 |
+| Spiked Suit | Getting hit sets off spines, which also clear shots and push the crew back, and keeps you safe 35% longer. | common | 2 |
+| Haggler | The shop charges 15% less. | common | 2 |
 | Barbed Chain | The chain cuts enemies that touch it. | rare | 3 |
 | Skipping Stone | Throws bounce off walls one more time. | rare | 2 |
 | Riptide | Hauling drags enemies along with the anchor. | rare | 1 |
@@ -170,9 +186,17 @@ Most can be taken more than once, up to the number shown.
 | Ballast | Deal 30% more damage, but move 12% slower. | rare | 1 |
 | Tripwire | Tripped enemies stay down longer and take damage. | rare | 2 |
 | Gaff Hook | Things you fling hit 60% harder. | rare | 2 |
+| Polished Iron | Rolling through a shot sends it back. | rare | 1 |
+| Taut Line | The longer the chain, the harder the haul, up to 35%. | rare | 2 |
+| Remora | A fish circles you, bites enemies and eats shots. | rare | 3 |
+| Boiling Wake | Zipping leaves a trail that scalds and stops shots. | rare | 2 |
+| Miser's Purse | 1% more damage for every 3 pearls, up to 40%. | rare | 1 |
 | Twin Flukes | Throws send out two ghost anchors. | epic | 2 |
 | St. Elmo's Fire | Hits arc lightning to 2 nearby enemies. | epic | 3 |
 | Echo | Slams strike a second time. | epic | 2 |
+| Kraken's Arm | A full slam raises a tentacle that hits and stuns. | epic | 2 |
+| Storm Glass | Every 6th hit calls lightning on the toughest enemy. | epic | 2 |
+| Glass Helmet | Deal 50% more damage, but hold 1 less air. | epic | 1 |
 
 ## The Locker
 
