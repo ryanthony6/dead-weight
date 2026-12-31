@@ -859,6 +859,9 @@ func _draw_distance() -> void:
 	if _from == 2:
 		_draw_light()
 		return
+	if _from == TO_ATLANTIS:
+		_draw_city()
+		return
 	var k := (_time - 8.0) / 9.0
 	if k <= 0.0 or k >= 1.0:
 		return
@@ -879,6 +882,17 @@ func _draw_light() -> void:
 	_distance.draw_texture_rect_region(Art.tex("lantern"), Rect2(at - Vector2(111, 70), Vector2(128, 96)), Rect2(0, 0, 128, 96), Color(0.4, 0.55, 0.7, fish))
 	for r: float in [34.0, 13.0]:
 		_distance.draw_texture_rect(Art.tex("glow"), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(Art.GOLD, a * 0.55))
+
+
+## Atlantis, far below and coming closer. The hill behind it rises more slowly than the temple in front.
+func _draw_city() -> void:
+	var k := smoothstep(4.0, 25.0, _time)
+	var t := Art.tex("far_city")
+	var low := _view.y + 12.0
+	_distance.draw_texture_rect(Art.tex("light"), Rect2(40, low - 250.0 * k, 400, 300), false, Color(1.0, 0.84, 0.5, 0.75 * k))
+	for i in 2:
+		var at := Vector2(90, low - (150.0 if i == 0 else 165.0) * k).round()
+		_distance.draw_texture_rect_region(t, Rect2(at, Vector2(300, 170)), Rect2(300 * i, 0, 300, 170), Color(1.0, 0.96, 0.84, 0.75 if i == 0 else 1.0))
 
 
 ## The one that sleeps. You sink past its face, twice as wide as the shaft, and it almost wakes.

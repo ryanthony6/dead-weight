@@ -40,6 +40,8 @@ func _draw() -> void:
 	var theme_name: String = Game.THEMES[_depth]
 	var sunk := 520.0 * (1.0 - exp(-2.4 * _t)) + _t * 14.0
 	_draw_shaft(sunk, look[0], 0.32)
+	if _depth == Game.ATLANTIS:
+		_draw_city()
 	_draw_frame("foreground_" + theme_name)
 	for i in 30:  # bubbles going up past us
 		var speed := 60.0 + _dice(i) * 160.0
@@ -58,6 +60,16 @@ func _draw_shaft(sunk: float, tint: Color, strength: float) -> void:
 		draw_texture_rect_region(UiKit.tex("drop_bg"), Rect2(0, y, size.x, SHAFT.y), Rect2(left, 0, size.x, SHAFT.y))
 		y += SHAFT.y
 	draw_rect(Rect2(Vector2.ZERO, size), Color(tint, strength))
+
+
+## Its roofs come up at the bottom edge, gold behind them.
+func _draw_city() -> void:
+	var up := ease(_part(0.2, 1.2), 0.3)
+	var mid := roundf(size.x / 2.0)
+	draw_texture_rect(UiKit.tex("light"), Rect2(mid - 260, size.y - 130.0 * up, 520, 260), false, Color(1.0, 0.84, 0.5, 0.7 * up))
+	for i in 2:
+		var y := roundf(size.y - (96.0 if i == 0 else 112.0) * up)
+		draw_texture_rect_region(UiKit.tex("far_city"), Rect2(mid - 150, y, 300, 170), Rect2(300 * i, 0, 300, 170), Color(1.0, 0.96, 0.84, 0.75 if i == 0 else 1.0))
 
 
 ## Dark growths creep in from the edges as the depth takes shape.

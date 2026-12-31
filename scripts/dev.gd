@@ -689,6 +689,8 @@ class Bot:
 				if _toy(p) or (not target.gone and gap < Anchor.REACH * 1.05 and world.room.sees(p.global_position, target.global_position)):
 					p.want_attack = 0.05
 			Anchor.STUCK:
+				if danger < 1.0 and world.terrain.parts.any(func(f: Feature) -> bool: return f is WeightPlate and f.pressed and f.wanted):
+					return  # it does more good where it is
 				var crowd := world.enemies_near(a.global_position, 30.0).size() if a.cargo == null else 0
 				if p.zip_wait() <= 0.0 and ((crowd >= 2 and randf() < 0.5) or (crowd == 1 and randf() < 0.25)):
 					p.want_dodge = 0.05
@@ -712,10 +714,7 @@ class Bot:
 		for c in world.terrain.cargos:
 			if c is Mine and c.position.distance_to(at) < 32.0:
 				d += 0.9
-		for part in world.terrain.parts:
-			for hot in part.dangers():
-				if hot.distance_to(at) < 30.0:
-					d += 1.6
+		d += _footing(at)
 		if is_instance_valid(world.boss) and world.boss is Sleeper:
 			d += SleeperCoach.peril(world.boss, at)
 		elif is_instance_valid(world.boss) and world.boss is Boss:
@@ -725,6 +724,13 @@ class Bot:
 				d += 1.6
 			elif m.kind == &"line" and Geometry2D.get_closest_point_to_segment(at, m.a, m.b).distance_to(at) < m.width / 2.0 + 8.0:
 				d += 1.6
+		return d
+
+	## The part of it that comes out of the floor.
+	func _footing(at: Vector2) -> float:
+		var d := 0.0
+		for part in world.terrain.parts:
+			d += part.peril(at)
 		return d
 
 	func _steer(p: Player, target: Enemy, gap: float) -> Vector2:
@@ -747,7 +753,9 @@ class Bot:
 				score = s
 				best = dir
 		if not clear and _danger(p.global_position) < 1.0:
-			best = _walk_to(p, target.global_position)
+			var walk := _walk_to(p, target.global_position)
+			if _footing(p.global_position + walk * 14.0) < 1.0:
+				best = walk
 		return best
 
 	func _wander(p: Player) -> void:
@@ -756,6 +764,8 @@ class Bot:
 			p.want_attack = 0.05
 		if not world.is_clear:
 			p.move_input = p.global_position.direction_to(world.room.rect.get_center()) * 0.4
+			if _footing(p.global_position) > 0.0 or _footing(p.global_position + p.move_input * 30.0) > 0.0:
+				p.move_input = _place(p, world.room.rect.get_center(), 1.0)
 			return
 		var goal := Vector2.INF
 		if world.shop:

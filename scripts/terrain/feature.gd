@@ -45,6 +45,15 @@ func dangers() -> Array[Vector2]:
 	return []
 
 
+## How bad it is to stand at `at`, above 1 when a hit is likely. For the dev bot.
+func peril(at: Vector2) -> float:
+	var d := 0.0
+	for hot in dangers():
+		if hot.distance_to(at) < 30.0:
+			d += 1.6
+	return d
+
+
 ## A sprite that stands among the actors, sorted by its feet at `at`.
 func stand(sheet: String, frames: int, at: Vector2, offset := Vector2.ZERO, lit := true) -> Sprite2D:
 	var s := Art.sprite(sheet, frames, false, lit)

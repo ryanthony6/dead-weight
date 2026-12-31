@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
@@ -387,7 +387,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `glow` | 64x64 | soft round light in stepped alpha, white |
 | `light` | 256x256 | same, for Light2D |
 | `lamp` | 16x24 | 2, hangs on wall faces |
-| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_midnight`, `tiles_city` | 16x16 | 8 columns x 3 rows, below |
+| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_midnight`, `tiles_city`, `tiles_atlantis` | 16x16 | 8 columns x 3 rows, below |
 | `logo` | about 300x96 | 1 |
 | `title_bg` | 640x400 | 1, important things inside the middle 480x270 |
 | `panel`, `panel_hot`, `button`, `button_hot` | 24x24 | nine-patch, 8 px margins |
@@ -395,7 +395,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `whale_icon` | 20x14 | empty, full |
 | `cannon` | 24x20 | ready, firing, cooling. Faces right |
 | `cannonball` | 10x10 | 1 |
-| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_midnight`, `pit_city` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
+| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_midnight`, `pit_city`, `pit_atlantis` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
 | `bounce_coral` | 20x20 | rest, squashed, stretched |
 | `geyser` | 24x40 | 0-1 calm, 2-3 bubbling, 4-5 blowing. The vent is centred at y 34 |
 | `current` | 16x16 | 4, flowing right, tiles in both directions |
@@ -407,9 +407,9 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `idol` | 24x30 | whole, spent |
 | `curses` | 12x12 | in `UiKit.CURSES` order |
 | `remora` | 16x10 | 2, the tail beats. Faces right |
-| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city` | 16x24 | 4 kinds, rooted at the bottom edge |
+| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city`, `plants_atlantis` | 16x24 | 4 kinds, rooted at the bottom edge |
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
-| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
+| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
 | `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
@@ -460,12 +460,19 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `base_window` | 36x28 | 4, fish and kelp outside |
 | `stove` | 24x36 | 3, burning |
 | `bunk` | 36x44 | 1 |
+| `plate` | 36x36 | raised, pressed, tired. A weight plate, two tiles by two |
+| `lion` | 28x30 | waiting, breathing, spent: facing right, then down the screen, then up it. Stands on the bottom edge |
+| `spear_floor` | 16x16 | holes, holes with the points showing |
+| `spear_rise` | 18x36 | half way, all the way. The floor tile it comes out of ends 5 px above the bottom edge |
+| `hoplite` | 30x34 | 6, the usual actor order. No arms: `hoplite_shield` (14x26) and `hoplite_spear` (40x9) turn by themselves, both drawn pointing right |
+| `ray` | 48x40 | 6, the usual actor order. Seen from above, nose to the right, turned in game |
+| `far_city` | 300x170 | the hill behind, the city in front. For the drop to Atlantis and its depth card |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`.
 From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
@@ -493,8 +500,28 @@ A curse lasts two fights. It counts down one room at a time, and `shop.gd` adds 
 `world.hex` (`scripts/hex.gd`) runs the two curses that strike by themselves; its header says where the others are looked up. Under `frenzy` World passes the
 ordinary crew (the kinds in `Waves.COST`) a longer `dt`, and `Fx.hurry` shortens their floor warnings to match.
 
+A feature tells the test bot what it needs to know through `targets()` (worth throwing at), `dangers()` (spots to keep 30 px away from) or, for anything
+that isn't round, `peril(pos)`.
+
+**Weight plates.** `WeightPlate` (`scripts/terrain/weight_plate.gd`) is a plate in the floor that sinks while the anchor rests on it. It is a feature of its own and
+does nothing but report, so a boss or any other feature can put some down and decide what they work:
+
+```gdscript
+var plate := WeightPlate.put(world, at)    # its middle, in pixels; it covers 32x32. World.terrain must exist, so not before ready_up()
+plate.pressed -> bool                      # the anchor lies on it. Also as signals: went_down, came_up
+plate.tired = true                         # looks spent and lets throws fly over it, until set to false again
+plate.rested = 0.4                         # 0..1, a ring that shows how far it has recovered while tired
+plate.wanted = true                        # for the test bot: throw here, and leave the anchor lying
+plate.take_out()                           # before the room ends
+```
+
+A throw that passes over a plate in the second half of its flight drops onto it, unless there is still somebody in front of it to hit.
+`plates.gd` is the example: it gives each plate the lions nearest to it and runs them through ready, warming, breathing and spent.
+
 New features and goals go into `Terrain.FEATURES` with marks in `layouts_extra.gd`. After changing a layout run
-`godot --headless --path . -s tools/check_layouts.gd`; it finds floor nobody can reach.
+`godot --headless --path . -s tools/check_layouts.gd`; it finds floor nobody can reach, plates without a lion or without
+room to throw at them, lions without a wall behind them, and spear floors with nowhere to step. A layout list needn't be named after its feature: `pools` holds the
+chasm rooms of Atlantis (`Terrain._draw_plan`).
 
 ## Testing without playing
 
@@ -508,7 +535,7 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 |---|---|
 | `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for a boss |
 | `--menus` | the bot leaves the charm cards to `--press` |
-| `--depth=0..4`, `--room=0..5`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
+| `--depth=0..6`, `--room=0..7`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
 | `--lobby`, `--lobby=book`, `--lobby=locker` | start in the lobby, with that page open. `--press` reaches everything there with `interact` |
 | `--build=24` | that many random charms, about what a run has by the end |
 | `--deeper` | the bot takes the hatch down after the Undertow |

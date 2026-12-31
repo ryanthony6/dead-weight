@@ -49,6 +49,7 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 | **The Reef** | Currents carry everything. Bounce coral makes the anchor faster and stronger. Geysers bubble before they blow |
 | **The Trench** | Hit a crystal for light, which also dazzles lurkers. Hook a mine to throw it. Zip over the chasms |
 | **The Midnight** | Only if you go deeper after the Undertow. Some of the small lights on the floor have teeth: set them off with the anchor, or knock someone in |
+| **Atlantis** | Only if you take the third hatch after the Undertow. Let the anchor rest on a stone plate and the bronze lions it feeds breathe light down their lanes; stay out of it yourself, and haul when it stops, or they won't recover. When a row of holes lights up, step off it. Others won't |
 
 **Goals**
 
@@ -88,6 +89,8 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 | Urchin | Never moves. Stand in the gaps between its spines |
 | Lurker | Only its lure shows. It's tired after a bite |
 | Siren | Shields others until she dies or hits a wall |
+| Hoplite | Nothing thrown gets past the front of his shield. He turns slowly: throw past him and haul through his back, slam, or get him into a lion's light |
+| Ray | Glides along the marked line and leaves sparks behind. Hit it while it glows and it doesn't go |
 
 Elites glow, wear a crown of barnacles and are tougher.
 
@@ -143,7 +146,7 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
-fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne.
+fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis.
 
 <details>
 <summary><b>The Sleeper</b></summary>

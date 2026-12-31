@@ -62,7 +62,7 @@ Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. E
 | The Reef | jellyfish, eel, urchin | Mother-of-Pearl |
 | The Trench | lurker, siren | The Undertow |
 
-Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper).
+Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper). A third hatch leads to **Atlantis** instead, eight rooms as well.
 
 **Charms** and **pearls** last for the run. **Brass** is kept after death and buys small permanent upgrades and other anchors.
 
@@ -82,6 +82,24 @@ Each fight room has one feature from its depth, and two from room 3 on. Each fea
 | Trench | **Sea mines** | Tethered, beep when anything is close, blow after 0.8 s. Hook one to throw it |
 | Trench | **Chasms** | Real pits, wide enough that you need the zip |
 | Midnight | **Snares** | Buried mouths under a small light. They shut 0.55 s after anything steps close, sooner when the anchor touches them, and don't care whom they bite. Every room there has them |
+| Atlantis | **Weight plates** | A stone plate sinks while the anchor rests on it, and the bronze lions it feeds breathe sunlight down their lanes: 0.7 s of warning, then 3.2 s that burn whoever stands there, the diver too. Then the lions are spent, and they need 6.5 s with the plate up. A throw that ends near a plate drops onto it |
+| Atlantis | **Spear floors** | Holes in the floor. A band two tiles wide lights up for 0.9 s, the spears come out, and the next band follows, across the room in one direction. Three bands of four stay down, so there is always one to step to. They only wound in the first 0.12 s, and hit the crew as hard as the diver |
+| Atlantis | **Pools** | Chasms, in rooms of their own: long pools, baths, a moat, two crooked ones. No spears there: the walks between the pools are too narrow for both |
+
+### Atlantis
+
+The third way on from the Undertow, eight rooms as hard as the Midnight and its opposite: a city that still stands, in white and pale blue stone, gold and bronze,
+with the sun falling through a dome. The floor is kept even and in the middle of the scale, so ink outlines, red warnings, white pearls and pale shots all
+show on it. The far sides of the scale are left to the walls (marble faces, dark blue roofs) and the water.
+
+- **What the plates ask.** To work the machine the diver has to give up the anchor. So the lions make up for it: three seconds of light kill most of what stays in
+  a lane. They do nothing for whoever leaves the anchor lying, because they only recover with the plate up.
+- **What the spears ask.** To stand still for a moment and let the others walk into it. Nobody in the crew looks where they step.
+- **The hoplite.** 40 health, weight 2. His shield stops throws, chains and lightning from the front, and he comes on behind it. He turns slowly (1.7 rad/s) and not at all for 1.1 s after a
+  thrust, so throw past him and haul. Slams, zips, blasts and the lions get round the shield. Two to a wave.
+- **The ray.** 26 health. Circles over floor, walls and water, lines up for 0.72 s, then glides 210 px along a marked line and leaves sparks that last 1.2 s. A blow while it
+  lines up takes the charge out of it. Two to a wave.
+- The two of them make up most of every wave; gunners, jellyfish, sirens and eels fill in.
 
 ## Room objectives
 
@@ -120,7 +138,7 @@ causes no hitstop, feeds neither the whale nor the Heave streak, doesn't use up 
 
 ## Look and feel
 
-- **Water light.** Rippling caustics on the reef floor, slanted porthole beams in the wreck, drifting snow and glowing plankton in the trench.
+- **Water light.** Rippling caustics on the reef floor, slanted porthole beams in the wreck, drifting snow and glowing plankton in the trench, sunlight and gold dust in Atlantis.
 - **Living rooms.** Seaweed, kelp and anemones sway and bend when something passes. Small fish scatter when you come near or slam.
 - **Depth.** Blurred-dark foreground shapes slide past at the screen edges, a soft vignette, bubbles from the diver's helmet.
 - **Impact.** Cracks in the floor after slams, spray when something hits a wall, a ripple through the picture on big hits.

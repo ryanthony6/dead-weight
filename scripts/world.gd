@@ -18,7 +18,7 @@ const STOP_REST := 14.0  ## after a small one, this many times its length until 
 const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
-const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.86, 0.86, 0.90)]
+const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.94, 0.93, 0.92)]
 const GLOOM := Color(0.035, 0.035, 0.075)
 const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450"), Color("fdeea0")]
 const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8, 0.7]
@@ -562,7 +562,7 @@ func call_off(e: Enemy) -> bool:
 
 ## Somewhere fair for `kind` to come up. Shooters and swimmers may use spots only the zip reaches.
 func spawn_spot(kind := &"deckhand") -> Vector2:
-	var on_foot := kind in [&"deckhand", &"crab", &"lurker"]
+	var on_foot := kind in [&"deckhand", &"crab", &"lurker", &"hoplite"]
 	var best := room.rect.get_center()
 	for i in 40:
 		var p := Vector2(randf_range(room.rect.position.x + 14, room.rect.end.x - 14),

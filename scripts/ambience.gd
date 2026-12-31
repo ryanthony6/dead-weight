@@ -119,8 +119,13 @@ func setup(w: World) -> void:
 	live = self
 	if depth == 0:
 		_add_beams(stage)
-	elif depth in [1, Game.ATLANTIS]:
+	elif depth == 1:
 		_add_caustics()
+	elif depth == Game.ATLANTIS:  # the sun falls through the dome. Fainter than elsewhere, the floor is pale already
+		_add_caustics().set_shader_parameter("power", 0.09)
+		var sun := _add_beams(stage)
+		sun.set_shader_parameter("tint", Color("fde39a"))
+		sun.set_shader_parameter("power", 0.09)
 	elif depth == Game.CITY:
 		_add_seams()
 		_add_eyes()
@@ -151,12 +156,15 @@ func setup(w: World) -> void:
 	_screen = CanvasLayer.new()
 	add_child(_screen)
 	_screen.layer = 1
-	if depth in [2, Game.MIDNIGHT, Game.CITY]:
+	if depth in [2, Game.MIDNIGHT, Game.CITY, Game.ATLANTIS]:
 		_motes = _full_rect("motes")
 	if depth == Game.CITY:  # here it drifts up, slowly, and it is green
 		_motes.material.set_shader_parameter("fall", -5.0)
 		_motes.material.set_shader_parameter("tint", Color("acd152"))
 		_motes.material.set_shader_parameter("amount", 0.42)
+	elif depth == Game.ATLANTIS:  # gold dust, almost standing still
+		_motes.material.set_shader_parameter("fall", 2.0)
+		_motes.material.set_shader_parameter("tint", Color("fdeea0"))
 	var edge := _full_rect("vignette")
 	edge.material.set_shader_parameter("tint", EDGE[depth])
 	edge.material.set_shader_parameter("amount", EDGE_POWER[depth])
@@ -228,11 +236,12 @@ func _floor_quad(shader: String) -> ColorRect:
 	return r
 
 
-func _add_caustics() -> void:
+func _add_caustics() -> ShaderMaterial:
 	var r := _floor_quad("caustics")
 	r.material.set_shader_parameter("open_floor", _open_floor())
 	r.material.set_shader_parameter("web", _caustic_web())
 	add_child(r)
+	return r.material
 
 
 ## One pixel per tile of the playable area: white where there is floor.
@@ -317,7 +326,7 @@ func _add_eyes() -> void:
 		_eyes.append(e)
 
 
-func _add_beams(stage: Node) -> void:
+func _add_beams(stage: Node) -> ShaderMaterial:
 	var r := world.room.rect
 	var tries := 0
 	while _beams.size() < 4 and tries < 40:
@@ -336,6 +345,7 @@ func _add_beams(stage: Node) -> void:
 	q.material.set_shader_parameter("count", _beams.size())
 	stage.add_child(q)
 	stage.move_child(q, world.player.get_parent().get_index() + 1)
+	return q.material
 
 
 ## Copies the four plants onto a sheet with room to lean either way.
@@ -630,7 +640,7 @@ func _tick_ripple(dt: float) -> void:
 # ------------------------------------------------------------------------ drawing
 ## Portholes the beams come through, on the wall behind everything.
 func _draw() -> void:
-	for b in _beams:
+	for b in _beams if depth == 0 else []:
 		var c := (world.room.rect.position + Vector2(b.x, -SILL)).round()
 		draw_circle(c, 6.0, Color("2f2131"))
 		draw_circle(c, 5.0, Color("a8432e"))

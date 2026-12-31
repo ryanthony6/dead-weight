@@ -2,8 +2,8 @@ class_name Waves
 ## Decides who turns up in a fight.
 
 const COST := {&"deckhand": 1.0, &"puffer": 1.0, &"crab": 2.0, &"gunner": 2.0, &"jelly": 2.0,
-	&"eel": 3.0, &"urchin": 2.0, &"lurker": 3.0, &"siren": 3.0}
-const LIMIT := {&"puffer": 3, &"urchin": 2, &"siren": 1, &"eel": 2, &"gunner": 2, &"lurker": 2}  ## per wave
+	&"eel": 3.0, &"urchin": 2.0, &"lurker": 3.0, &"siren": 3.0, &"hoplite": 3.0, &"ray": 2.0}
+const LIMIT := {&"puffer": 3, &"urchin": 2, &"siren": 1, &"eel": 2, &"gunner": 2, &"lurker": 2, &"hoplite": 2, &"ray": 2}  ## per wave
 
 ## Per depth: kind, how often, and the first room it may appear in.
 const POOL := [
@@ -15,7 +15,7 @@ const POOL := [
 	[[&"lurker", 4.0, 0], [&"eel", 3.0, 0], [&"jelly", 3.0, 0], [&"siren", 2.0, 0], [&"urchin", 1.5, 1], [&"gunner", 1.0, 1]],
 	[],
 	[],
-	[[&"gunner", 3.0, 0], [&"crab", 3.0, 0], [&"siren", 2.5, 0], [&"eel", 2.0, 0], [&"jelly", 2.0, 0], [&"urchin", 1.5, 1]],
+	[[&"hoplite", 3.0, 0], [&"ray", 4.0, 0], [&"gunner", 1.5, 0], [&"jelly", 1.5, 0], [&"siren", 1.5, 1], [&"eel", 1.0, 1]],
 ]
 
 
