@@ -58,12 +58,16 @@ func tick(dt: float) -> void:
 		world.idol_touched.emit(self)
 
 
-func answer(took: bool) -> void:
-	if not took:
-		return
+func spend() -> void:
 	spent = true
 	sprite.frame = 1
 	glow.visible = false
+
+
+func answer(took: bool) -> void:
+	if not took:
+		return
+	spend()
 	var run := Game.run
 	Game.add_charm(charm)
 	Game.discover(curse)

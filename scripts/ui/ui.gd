@@ -1,16 +1,18 @@
 class_name UI
 extends CanvasLayer
-## The HUD and every menu. Main calls the functions here and listens to the three signals.
+## The HUD and every menu. Main calls the functions here and listens to the signals.
 
 signal to_base
 signal to_title
 signal abandon_run
+signal save_run
 
 const WIPE_TIME := 0.38
 const GUARD_MSEC := 500  ## screens that interrupt a fight ignore input this long
 
 ## What the player last touched: &"mouse", &"keys" or &"pad".
 var device := &"mouse"
+var can_save: Callable  ## set by Main: whether the run can be put aside right now
 
 var _world: World
 var _stack: Array[UiScreen] = []
@@ -30,6 +32,7 @@ var _pick := UiCharmPick.new()
 var _pause := UiPause.new()
 var _end := UiEnd.new()
 var _idol := UiIdol.new()
+var _hatch := UiHatch.new()
 var _boss_card := UiBossCard.new()
 var _depth_card := UiDepthCard.new()
 var _sleeper_card := UiSleeperCard.new()
@@ -50,7 +53,7 @@ func _ready() -> void:
 	for c: CanvasItem in [_hud, _reticle, _notices]:
 		c.visible = false
 		add_child(c)
-	for s: UiScreen in [_title, _pick, _idol, _end, _pause, _locker, _book, _settings, _controls]:
+	for s: UiScreen in [_title, _pick, _idol, _hatch, _end, _pause, _locker, _book, _settings, _controls]:
 		s.ui = self
 		add_child(s)
 	for s: UiScreen in [_locker, _book, _settings, _controls, _pause]:
@@ -58,6 +61,7 @@ func _ready() -> void:
 	_title.dive.connect(func() -> void: to_base.emit())
 	_end.home.connect(func() -> void: to_base.emit())
 	_pause.leave.connect(func() -> void: to_title.emit())
+	_pause.keep.connect(func() -> void: save_run.emit())
 	_pause.abandon.connect(func() -> void:
 		_pop(_pause)
 		abandon_run.emit())
@@ -142,6 +146,15 @@ func offer_idol(charm: StringName, curse: StringName) -> bool:
 	var took: bool = await _idol.answered
 	_pop(_idol)
 	return took
+
+
+## At the hatch with a dive put aside. Returns UiHatch.CONTINUE, UiHatch.NEW, or nothing to stay in the lobby.
+func ask_dive(run: Game.Run) -> StringName:
+	_hatch.show_dive(run)
+	_push(_hatch)
+	var what: StringName = await _hatch.answered
+	_pop(_hatch)
+	return what
 
 
 func _play(show: UiShow) -> void:
@@ -231,7 +244,7 @@ func _push(s: UiScreen) -> void:
 	if not _stack.is_empty():
 		_stack[-1].covered(true)
 	_stack.append(s)
-	if s == _pick or s == _end or s == _idol:
+	if s == _pick or s == _end or s == _idol or s == _hatch:
 		_deaf_until = Time.get_ticks_msec() + GUARD_MSEC
 	s.visible = true
 	if not s is UiShow:  # those bring their own way in

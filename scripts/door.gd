@@ -10,6 +10,7 @@ var is_open := false
 var _age := 0.0
 var _opening := 0.0
 var _used := false
+var _shy := false  ## said no to; waits until the diver has stepped away
 var goal: Sprite2D  ## small second icon when the next room has a goal of its own
 var hatch: Sprite2D
 var icon: Sprite2D
@@ -49,6 +50,10 @@ func open() -> void:
 		world.fx.bubbles(position + Vector2(0, -4), 8)
 
 
+func turned_down() -> void:
+	_shy = true
+
+
 func tick(dt: float) -> void:
 	_age += dt
 	if not is_open:
@@ -62,6 +67,9 @@ func tick(dt: float) -> void:
 		goal.visible = icon.visible
 		goal.position = icon.position + Vector2(0, -18)
 	var p := world.player.global_position - position
+	if _shy and p.length() > 30.0:
+		_shy = false
+		_used = false
 	if _opening >= 1.0 and not _used and not world.over and absf(p.x) < 15.0 and p.y < 13.0 \
 			and world.player.state != Player.ZIP:
 		_used = true

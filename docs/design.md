@@ -47,6 +47,10 @@ way into the next run is a walk of a second or two, not a menu. The hatch is in 
 The locker and the **book** stand on either side of it. The book holds every charm, idol curse and boss weakness, blacked out until the diver has had it
 once, with a count per chapter. A find is saved the moment it is made, so a lost run still leaves something behind.
 
+A dive can be put aside from the pause menu and picked up again at the hatch. A won room comes back as it was left. A fight starts over with
+the same room and crew and what the diver had at its door, less the air, shield and whale used up since, so stopping never heals, pays or
+changes what lies ahead. There is one such dive at a time, and it is gone once the run ends.
+
 ## A run
 
 Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air (`World.PLAIN`), so eight rooms hand out about as many charms as six did.

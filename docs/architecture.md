@@ -232,6 +232,18 @@ the old room never runs with the new run.
 `Game.discover(id)` writes a charm, curse or weakness in the book (`Game.meta.found`) and saves at once. `Game.meta.fresh` holds those not looked at yet.
 Ids must be unique across the three lists. The book itself is built from `Charms.LIST`, `UiKit.CURSES` and `Game.WEAKNESSES`.
 
+### A dive put aside
+
+`Main.enter_room` notes in `Game.entry` what a room is built from: the run as it came in (`Run.pack()`), a random seed and the layout before it.
+The same three build the same room again. `Game.put_aside()` writes the entry, the run as it is now and `World.leftovers()` to `save_dive.dat`
+next to the save. `Main._continue_run` goes back: a won room gets its leftovers and the run as it was left, any other starts over and
+`Game.wear()` takes off what was used up. In the drop there is no seed, and it starts again from the top.
+
+- New fields of `Run` are saved without further work, as long as they are plain data.
+- Everything random in `World.start_room` has to come from the global generator, or a room comes back different.
+- Raise `Game.ASIDE` when old dives can't go on any more, for example when rooms or bosses move. They are then ignored.
+- `Main.can_save()` is false between two rooms, while the diver or a boss is dying, and in the base.
+
 ## UI API
 
 ```gdscript
@@ -247,6 +259,7 @@ func open_locker() -> void                      # pauses, like the book
 func open_book() -> void
 func pick_charm(options: Array[StringName], luck := 0.0) -> StringName   # coroutine, offers rerolls, pauses the tree
 func offer_idol(charm: StringName, curse: StringName) -> bool            # coroutine, pauses. Applies nothing itself
+func ask_dive(run: Game.Run) -> StringName       # coroutine, pauses. UiHatch.CONTINUE, UiHatch.NEW or nothing
 func boss_card(index: int, name: String, line: String) -> void           # coroutine, 3 to 5 s, pauses. Call after wipe_in.
                                                 # index is BOSSES[kind].card; 3, 4 and 5 have their own
 func depth_card(depth: int) -> void             # coroutine, 2.7 s, pauses. Call between wipe_out and wipe_in.
@@ -489,4 +502,5 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 | `--rooms=N`, `--nohints` | stop after that many rooms, skip the first-time tips |
 | `--perf` | once a second: frame times, hitstops, shots and draw calls, with a summary at the end. Add `--disable-vsync` before `--` to see the headroom |
 | `--stress=400` | keeps that many shots in the air |
+| `--breaks` | with `--bot`: puts the dive aside twice in every room and once in every drop, reads it back and prints an `ERROR:` for anything that changed |
 | `--quit=seconds` | stop |

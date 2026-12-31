@@ -23,6 +23,8 @@ const PROMPTS := {
 	&"book": "Book: the charms and curses you've met [%s]",
 }
 
+const GO_ON := "Hatch: go on with your last dive, or start a new one [%s]"
+
 var world: World
 var near := &""
 var _said := ""
@@ -91,7 +93,7 @@ func tick(dt: float) -> void:
 	for id: StringName in SPOTS:
 		if here.distance_to(SPOTS[id]) < REACH:
 			near = id
-	var line: String = "" if near == &"" else PROMPTS[near] % ("A" if world.player.device == &"pad" else "E")
+	var line: String = "" if near == &"" else (GO_ON if near == HATCH and not Game.aside.is_empty() else PROMPTS[near]) % ("A" if world.player.device == &"pad" else "E")
 	if line != _said:
 		_said = line
 		world.prompt.emit(line)

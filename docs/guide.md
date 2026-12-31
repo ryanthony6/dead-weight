@@ -29,6 +29,13 @@ Spoilers from here on. The first run teaches the basics.
 
 To get back to the title, pause in the base.
 
+**Stopping for the day.** Pause during a dive and choose **Save and exit**. Closing the window saves it too. Next time, the hatch in the base asks
+whether to continue that dive or start a new game. A room you had already won, or a shop, is just as you left it. A fight starts over,
+with the air and the whale you had left. Starting a new game ends the old dive, and you keep its brass.
+
+Your progress is on your own computer, in `%APPDATA%\Godot\app_userdata\Dead Weight`, and new versions carry on with it. To start from nothing,
+close the game and delete `save.json` and `save_dive.dat` there.
+
 ## A run
 
 Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the first three depths the sixth fight is a boss as well, and it pays a
