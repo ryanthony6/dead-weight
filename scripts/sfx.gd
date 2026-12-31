@@ -20,10 +20,14 @@ const EFFECTS: Array[StringName] = [
 	&"fuse", &"noose", &"thread_snap", &"thunderclap", &"wave_rise", &"wave_crash", &"ink_spread", &"flash", &"warm_light", &"grave", &"gnaw",
 	&"plate_down", &"plate_up", &"sunbeam", &"spears_ready", &"spears_up", &"hoplite_step", &"hoplite_thrust", &"ray_glide", &"ray_zap",
 	&"flop", &"belly_bounce", &"munch", &"sandwich_drop", &"okay", &"transform", &"flex", &"punch", &"pant", &"pop_back", &"wave_bye",
+	&"spear_thrust", &"spear_land", &"bowl_fork", &"bowl_ring", &"king_down", &"king_up", &"bind", &"crown_pass",
+	&"dome_groan", &"dome_fall", &"pillar_rise", &"pillar_crack", &"atlas_slam", &"atlas_flick", &"atlas_slump", &"atlas_rest",
+	&"trident_throw", &"trident_stick", &"trident_haul", &"shark_pass", &"whale_taken", &"whale_freed", &"flood_rise", &"current_turn",
+	&"poseidon_roar", &"poseidon_fall",
 ]
 const STINGS: Array[StringName] = [&"victory", &"defeat"]  ## music that plays once
-const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight", &"atlantis"]  ## music with a calm version to fade to
-const LOOP_FROM := {&"sleeper": 47.12}  ## seconds; the opening plays once. Matches SLEEPER_LOOP in make_audio.py
+const TWO_MIXES: Array[StringName] = [&"wreck", &"reef", &"trench", &"sleeper", &"midnight", &"atlantis", &"poseidon"]  ## music with a calm version to fade to
+const LOOP_FROM := {&"sleeper": 47.12, &"poseidon": 13.92}  ## seconds; the opening plays once. Matches SLEEPER_LOOP and POSEIDON_OPENING in make_audio.py
 const VOICES := 24
 const GAP_MS := 45  ## the same effect can't start twice within this time
 const SILENT := -60.0
@@ -140,7 +144,7 @@ func intensity(high: bool) -> void:
 	_heat_tween.tween_method(_set_heat, _heat, 1.0 if high else 0.0, 0.5 if high else 2.0)
 
 
-## Quiet background for a depth: wreck, reef, trench, midnight, city or atlantis. An empty name stops it.
+## Quiet background for a depth: wreck, reef, trench, midnight, city, atlantis or tide. An empty name stops it.
 func ambience(name: StringName, fade := 2.0) -> void:
 	if name == _ambience.track:
 		return

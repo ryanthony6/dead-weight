@@ -1425,6 +1425,264 @@ def fx_wave_bye():
     return mix(*((chime([f], 0, 0.3, 0.2, 2800), 0.6, at) for f, at in notes), (blip(0.09, 420, 800, 0.07), 0.25, 0.8))
 
 
+def horns(d, freqs, time, attack=0.02, bend=1.0):
+    """A few horns on one chord. bend is where the pitch ends up."""
+    return sum(tone(d, f, f * bend, 0.4, 2400) for f in freqs) * decay(int(d * SR), time, attack) / len(freqs)
+
+
+def fx_spear_thrust():
+    n = int(0.26 * SR)
+    return drive(mix((sweep_noise(0.26, 420, 2400) * bell_env(n, 0.3), 1.0, 0), (thump(0.2, 230, 70, 0.14), 1.0, 0),
+                     (clang(0.35, [880, 1322, 1985], 0.22), 0.45, 0.06)), 1.6)
+
+
+def fx_spear_land():
+    # Point first into the marble; the shaft goes on humming.
+    d = 0.7
+    shaft = (np.sin(2 * np.pi * 147 * tt(d)) + 0.6 * np.sin(2 * np.pi * 441 * tt(d))) * (0.6 + 0.4 * np.sin(2 * np.pi * 19 * tt(d))) * decay(int(d * SR), 0.6)
+    return drive(mix((thump(0.7, 210, 38, 0.42, 4), 1.4, 0), (noise(0.06, 400, 3600) * decay(1920, 0.02), 1.1, 0), (clang(0.5, [659, 1050, 1661], 0.3), 0.55, 0),
+                     (shaft, 0.35, 0.02), (rubble(6, 0.08, 0.5, 0.5), 0.4, 0)), 2.0)
+
+
+def sparks(count, start, end, gain=0.5):
+    """Small dry snaps, all over the place."""
+    parts = []
+    for _ in range(count):
+        f = rng.uniform(900, 2200)
+        parts.append((noise(0.03, 800, 4600) * decay(960, 0.006) + 0.5 * np.sin(2 * np.pi * f * tt(0.03)) * decay(960, 0.012), gain * rng.uniform(0.3, 1.0), rng.uniform(start, end)))
+    return mix(*parts)
+
+
+def arc(d, f0, f1, rate):
+    """Lightning that is held: a buzz that jumps about and stutters."""
+    n = int(d * SR)
+    jump = np.repeat(rng.uniform(0.75, 1.3, int(d * 70) + 1), SR // 70 + 1)[:n]
+    ph = np.cumsum(np.linspace(f0, f1, n) * jump) / SR % 1
+    return bandpass(np.where(ph < 0.3, 1.0, -0.4), 250, 3200) * (0.45 + 0.55 * (np.sin(2 * np.pi * rate * tt(d)) > -0.2))
+
+
+def fx_bowl_fork():
+    # One crack, then the smaller branches after it.
+    parts = [(noise(0.06, 600, 4800) * decay(1920, 0.018), 1.2, 0), (thump(0.3, 260, 55, 0.2, 4), 1.1, 0), (arc(0.45, 420, 190, 47) * decay(14400, 0.35), 0.6, 0)]
+    for at, g in ((0.07, 0.7), (0.13, 0.5), (0.22, 0.35)):
+        parts.append((noise(0.05, 900, 4800) * decay(1600, 0.014), g, at))
+    return drive(mix(*parts, (sparks(9, 0.1, 0.45), 0.5, 0)), 1.8)
+
+
+def fx_bowl_ring():
+    # A warning: it runs round once, tighter and higher, before it closes.
+    d = 1.0
+    t = tt(d)
+    turn = 0.35 + 0.65 * np.sin(np.pi * np.cumsum(np.linspace(5, 15, len(t))) / SR) ** 2
+    ph = 2 * np.pi * np.cumsum(np.interp(t, [0, 0.85, d], [523, 1047, 1047])) / SR
+    env = np.interp(t, [0, 0.012, 0.85, d], [0, 0.85, 1, 0])
+    return drive(mix(((np.sin(ph) + 0.4 * np.sin(1.5 * ph)) * turn * env, 0.45, 0), (arc(d, 260, 520, 38) * env, 0.3, 0), (sparks(22, 0, 0.92), 0.55, 0)), 1.5)
+
+
+def fx_king_down():
+    parts = [(thump(0.5, 190, 42, 0.36, 4), 1.3, 0), (noise(0.16, 150, 1500) * decay(5120, 0.07), 0.8, 0), (horns(0.6, (330, 392), 0.6, 0.01, 0.63), 0.45, 0)]
+    for at, f, g in ((0.3, 1175, 0.5), (0.46, 1245, 0.4), (0.57, 1175, 0.3), (0.65, 1319, 0.22), (0.71, 1245, 0.15)):  # the crown, rolling to a stop
+        parts.append((clang(0.25, [f, f * 1.48, f * 2.1], 0.14), g, at))
+    return drive(mix(*parts), 1.6)
+
+
+def fx_king_up():
+    d = 0.5
+    rise = sum(np.sin(k * glide(d, 165, 330, 0.7)) / k for k in (1, 2, 3)) * bell_env(int(d * SR), 0.7)
+    return drive(mix((rise, 0.4, 0), (thump(0.12, 150, 90, 0.08), 0.8, 0), (fx_catch(), 0.7, 0.36), (horns(0.45, (330, 415.3, 493.9), 0.4), 0.5, 0.38),
+                     (clang(0.4, [1319, 1976], 0.25), 0.3, 0.38)), 1.3)
+
+
+def fx_bind():
+    # Links running round and round, then all of it goes tight at 0.42 s.
+    return drive(mix((rattle(0.42, 16, True, 430), 0.7, 0), (sweep_noise(0.42, 260, 1400) * np.linspace(0.2, 1, int(0.42 * SR)), 0.5, 0), (thump(0.1, 200, 110, 0.07), 0.7, 0),
+                     (fx_thunk(), 1.3, 0.42), (clang(0.5, [294, 466, 740, 1174], 0.3), 0.7, 0.42), (tone(0.35, 92, 124, 0.15, 1500) * decay(11200, 0.3), 0.4, 0.43)), 1.8)
+
+
+def fx_crown_pass():
+    # Gold changing heads: a shimmer that travels, and lands.
+    return mix((chime([659.3, 830.6, 987.8, 1318.5], 0.06, 0.5, 0.35, 3400), 0.5, 0), (sweep_noise(0.35, 700, 2600) * bell_env(int(0.35 * SR), 0.5), 0.3, 0),
+               (clang(0.6, [1319, 1976, 2637], 0.45), 0.35, 0.2), (horns(0.5, (329.6, 493.9), 0.45), 0.3, 0.2))
+
+
+def fx_dome_groan():
+    # Glass over bronze: the metal gives, and the panes sing about it.
+    d = 2.0
+    n = int(d * SR)
+    at = [0, 0.7, 1.1, d]
+    env = np.interp(tt(d), [0, 0.03, 0.7, 1.0, 1.5, d], [0, 0.7, 1, 0.6, 0.9, 0])
+    bronze = groan(d, at, [34, 58, 40, 66], [(196, 1.0), (311, 0.9), (587, 0.6), (932, 0.3)])
+    ph = 2 * np.pi * np.cumsum(np.interp(tt(d), at, [740, 831, 784, 698])) / SR
+    glass = (np.sin(ph) + 0.6 * np.sin(1.507 * ph) + 0.3 * np.sin(2.02 * ph)) * (0.6 + 0.4 * np.sin(2 * np.pi * 9 * tt(d)))
+    return drive(mix((bronze * env, 0.8, 0), (whale(d, at, [82, 73, 78, 62]) * env, 0.6, 0), (glass * env, 0.16, 0), (noise(d, 45, 260) * bell_env(n, 0.4), 0.4, 0)), 1.7)
+
+
+def fx_dome_fall():
+    # A slab turning as it comes, then the floor at 0.3 s.
+    parts = [(np.sin(glide(0.3, 1047, 392, 0.8)) * np.linspace(0.3, 1, 9600), 0.25, 0), (sweep_noise(0.3, 1800, 500) * np.linspace(0.2, 1, 9600), 0.4, 0),
+             (thump(0.6, 210, 38, 0.4, 4), 1.4, 0.3), (noise(0.09, 500, 4600) * decay(2880, 0.03), 1.1, 0.3), (clang(0.7, [784, 1244, 1995, 2793], 0.4), 0.7, 0.3)]
+    for i in range(16):  # pieces
+        f = rng.uniform(1100, 2600)
+        parts.append((clang(0.12, [f, f * 1.47], 0.06), 0.4 * (1 - i / 20), 0.34 + (i / 16) ** 1.5 * 0.55 + rng.random() * 0.02))
+    return drive(mix(*parts), 1.8)
+
+
+def fx_pillar_rise():
+    d = 0.75
+    n = int(d * SR)
+    climb = sum(np.sin(k * glide(d, 73, 147, 0.8)) / k for k in (1, 2, 3, 4)) * bell_env(n, 0.75)
+    return drive(mix((slab(d, 12, 30) * np.interp(tt(d), [0, 0.01, 0.6, d], [0, 0.8, 1, 0]), 0.9, 0), (climb, 0.4, 0), (thump(0.2, 130, 60, 0.15), 0.8, 0),
+                     (thump(0.35, 190, 52, 0.25), 1.3, 0.72), (clang(0.8, [220, 349, 554, 880], 0.6), 0.7, 0.72)), 1.6)
+
+
+def fx_pillar_crack():
+    parts = [(clang(0.5, [196, 311, 523, 831], 0.3), 0.7, 0), (thump(0.3, 230, 55, 0.2), 1.2, 0), (noise(0.05, 500, 4000) * decay(1600, 0.02), 1.1, 0)]
+    for at in (0.09, 0.16, 0.2, 0.27):  # it runs up the bronze
+        parts.append((noise(0.04, 500, 3600) * decay(1280, 0.01) + clang(0.04, [rng.uniform(500, 900), 1500], 0.02), 0.55, at))
+    return drive(mix(*parts, (rubble(10, 0.15, 0.6, 0.6), 0.6, 0)), 1.8)
+
+
+def fx_atlas_slam():
+    return drive(mix((thump(1.3, 165, 24, 1.0, 5), 1.7, 0), (noise(0.9, 40, 700) * decay(28800, 0.45), 1.0, 0), (noise(0.09, 300, 2800) * decay(2880, 0.035), 0.8, 0),
+                     (clang(0.9, [110, 175, 277, 440], 0.6), 0.35, 0.004), (rubble(14, 0.15, 1.1), 0.45, 0), (clang(0.8, [1175, 1760], 0.5), 0.08, 0.12)), 2.5)
+
+
+def fx_atlas_flick():
+    # A finger let go, and a boulder on its way.
+    return drive(mix((thump(0.3, 260, 50, 0.2, 4), 1.3, 0), (noise(0.04, 400, 3000) * decay(1280, 0.014), 1.0, 0), (fx_crate()[:4800], 0.5, 0.01),
+                     (sweep_noise(0.5, 900, 220) * decay(16000, 0.4, 0.02), 0.8, 0.03)), 1.8)
+
+
+def sigh(d, f0, f1, big=1.0):
+    """A long breath out of a very large chest."""
+    n = int(d * SR)
+    air = rng.standard_normal(n)
+    air = bandpass(air, 280, 620) + bandpass(air, 700, 1250) * 0.7
+    throat = growl(d, f0 / big, f1 / big, 0.35)
+    return air / np.abs(air).max() * 0.8 + throat / np.abs(throat).max() * 0.6
+
+
+def fx_atlas_slump():
+    # The load comes off: a groan he has kept in for a thousand years, and at 1.0 s his head on the floor.
+    d = 1.2
+    n = int(d * SR)
+    return drive(mix((sigh(d, 98, 52) * np.interp(tt(d), [0, 0.04, 0.6, d], [0, 1, 0.8, 0]), 0.8, 0), (clang(0.5, [220, 349, 554], 0.35), 0.4, 0),
+                     (thump(1.1, 150, 26, 0.85, 4), 1.6, 1.0), (noise(0.7, 45, 700) * decay(22400, 0.35), 0.9, 1.0), (rubble(9, 1.05, 1.9, 0.6), 0.5, 0)), 1.8)
+
+
+def fx_atlas_rest():
+    # He sits, breathes out, and nothing is asked of him.
+    d = 2.6
+    n = int(d * SR)
+    warm = sum(g * np.sin(2 * np.pi * f * tt(d)) * (1 + 0.1 * np.sin(2 * np.pi * 4 * tt(d) + f)) for f, g in ((116.5, 1.0), (174.6, 0.8), (233.1, 0.8), (293.7, 0.6), (349.2, 0.35)))
+    return mix((thump(0.7, 110, 34, 0.5), 1.0, 0), (noise(0.3, 60, 500) * decay(9600, 0.15), 0.5, 0), (sigh(1.7, 82, 55) * bell_env(int(1.7 * SR), 0.25), 0.4, 0.25),
+               (warm * bell_env(n, 0.5), 0.16, 0.3))
+
+
+def fx_trident_throw():
+    d = 0.5
+    n = int(d * SR)
+    spin = 0.4 + 0.6 * np.sin(np.pi * 13 * tt(d)) ** 2
+    three = sum(np.sin(2 * np.pi * f * tt(d)) for f in (587, 740, 880)) * decay(n, 0.4, 0.004) / 3
+    return drive(mix((sweep_noise(d, 420, 1900) * decay(n, 0.45, 0.03) * spin, 1.1, 0), (thump(0.35, 220, 48, 0.25), 1.3, 0), (three, 0.35, 0), (splash(0.4, 0.2), 0.4, 0)), 1.7)
+
+
+def fx_trident_stick():
+    # Three points at once, and three notes that shiver against each other.
+    d = 1.1
+    n = int(d * SR)
+    tines = sum(np.sin(2 * np.pi * f * tt(d)) for f in (294, 299, 440, 446, 587, 594)) * decay(n, 0.95, 0.002) / 5
+    return drive(mix((thump(0.8, 220, 34, 0.5, 4), 1.5, 0), (noise(0.07, 400, 3800) * decay(2240, 0.022), 1.1, 0), (clang(0.6, [587, 932, 1480, 2217], 0.35), 0.5, 0),
+                     (tines, 0.6, 0.01), (rubble(8, 0.08, 0.6, 0.5), 0.4, 0)), 1.9)
+
+
+def fx_trident_haul():
+    # The chain strains and the stone holds, until at 0.6 s it doesn't.
+    d = 0.6
+    n = int(d * SR)
+    pull = np.linspace(0.45, 1, n)
+    strain = groan(d, [0, d], [48, 150], [(392, 1.0), (740, 0.9), (1320, 0.5)])
+    return drive(mix((strain * pull, 0.7, 0), (tone(d, 98, 175, 0.18, 1500) * pull, 0.35, 0), (thump(0.1, 200, 110, 0.07), 0.8, 0), (rattle(0.55, 8, True, 380), 0.25, 0),
+                     (thump(0.45, 260, 46, 0.3, 4), 1.4, d), (noise(0.06, 400, 3600) * decay(1920, 0.02), 1.0, d), (clang(0.7, [587, 932, 1480], 0.45), 0.7, d),
+                     (sweep_noise(0.35, 500, 1900) * bell_env(11200, 0.3), 0.6, d), (rubble(7, d, d + 0.45, 0.5), 0.4, 0)), 1.8)
+
+
+def fx_shark_pass():
+    d = 0.9
+    n = int(d * SR)
+    tail = 0.45 + 0.55 * np.sin(np.pi * 6.5 * tt(d)) ** 2
+    return drive(mix((sweep_noise(d, 900, 260) * bell_env(n, 0.22) * tail, 1.0, 0), (noise(d, 45, 260) * bell_env(n, 0.25), 0.9, 0), (np.sin(glide(d, 98, 58)) * bell_env(n, 0.22), 0.6, 0),
+                     (droplets(8, 0.4, 0.85, 300, 700), 0.2, 0)), 1.6)
+
+
+def fx_whale_taken():
+    # Her call starts as it always does. Then something takes hold of it, and the end is not hers.
+    d = 2.7
+    n = int(d * SR)
+    hold = np.interp(tt(d), [0, 0.8, 1.3, 2.3, d], [0, 0, 1, 1, 0])
+    shake = 1 - 0.8 * hold * (np.sin(2 * np.pi * 11 * tt(d)) > 0)
+    low = whale(d, [0, 0.45, 0.95, 1.4, d], [92, 147, 139, 78, 65]) * bell_env(n, 0.35) ** 0.7 * shake
+    high = whale(d, [0, 0.6, 1.0, 1.5, d], [349, 247, 233, 139, 98], (1, 0.35, 0.12)) * bell_env(n, 0.4) * shake
+    his = choir(d, (65.4, 98.0, 103.8, 155.6), 0.94) * hold
+    return drive(far(mix((low, 1.0, 0), (high, 0.36, 0), (his, 0.6, 0), (rattle(0.9, 12, True, 260), 0.12, 0.8), (thump(0.8, 130, 32, 0.6), 0.9, 1.25)), [(0.31, 0.25), (0.62, 0.14), (0.95, 0.08)]), 1.6)
+
+
+def fx_whale_freed():
+    # The same call, let go: it breaks out upwards and settles on a clean fifth.
+    d = 2.8
+    n = int(d * SR)
+    low = whale(d, [0, 0.3, 0.8, 1.5, d], [82, 98, 147, 196, 131]) * bell_env(n, 0.4) ** 0.7
+    high = whale(2.1, [0, 0.5, 1.0, 2.1], [262, 392, 523, 392], (1, 0.35, 0.12)) * bell_env(int(2.1 * SR), 0.4)
+    glow = sum(np.sin(2 * np.pi * f * tt(1.9)) for f in (261.6, 392.0, 523.3, 659.3)) * bell_env(int(1.9 * SR), 0.4) / 4
+    return drive(far(mix((low, 1.0, 0), (high, 0.5, 0.5), (glow, 0.4, 0.9), (clang(0.4, [466, 740, 1174], 0.2), 0.4, 0.02), (rattle(0.35, 7, False, 420), 0.25, 0.03),
+                         (droplets(12, 0.6, 2.2, 400, 1100), 0.15, 0)), [(0.31, 0.42), (0.62, 0.27), (0.95, 0.17)]), 1.4)
+
+
+def fx_flood_rise():
+    # Three pushes, each higher up the walls than the last.
+    d = 3.0
+    n = int(d * SR)
+    x = tt(d) / d
+    env = np.interp(x, [0, 0.01, 0.85, 1], [0, 0.45, 1, 0])
+    push = 0.55 + 0.45 * np.abs(np.sin(np.pi * 3 * x)) ** 0.7
+    moan = whale(d, [0, 1.0, 2.0, 2.7, d], [65, 98, 131, 196, 208], (1, 0.7, 0.5, 0.3)) * env
+    return drive(mix((sweep_noise(d, 260, 1700) * env * push, 1.0, 0), (noise(d, 40, 300) * env * push, 1.0, 0), (moan, 0.6, 0), (thump(0.8, 120, 32, 0.6), 0.9, 0),
+                     (droplets(34, 0.2, 2.8, 260, 900), 0.22, 0)), 1.8)
+
+
+def fx_current_turn():
+    # A warning: the water stops, thinks, and goes the other way.
+    d = 1.3
+    t = tt(d)
+    n = len(t)
+    there = np.interp(t, [0, 0.02, 0.3, 0.55, 0.6, 1.0, d], [0, 0.9, 0.7, 0.15, 0.15, 1, 0])
+    ph = 2 * np.pi * np.cumsum(np.interp(t, [0, 0.55, 1.0, d], [392, 196, 523, 523])) / SR
+    src = np.concatenate([sweep_noise(0.55, 1500, 350), sweep_noise(d - 0.55, 350, 1700)])
+    return drive(mix((np.pad(src, (0, n))[:n] * there, 1.0, 0), (noise(d, 50, 280) * there, 0.7, 0), ((np.sin(ph) + 0.4 * np.sin(2 * ph)) * there, 0.35, 0)), 1.5)
+
+
+def fx_poseidon_roar():
+    # A voice used to being heard over storms, with the horns of the hall answering it.
+    d = 2.6
+    n = int(d * SR)
+    env = np.interp(tt(d), [0, 0.08, 0.5, 1.7, d], [0, 0.95, 1, 0.8, 0])
+    return drive(mix(((growl(d, 118, 62, 0.8) + growl(d, 59, 39, 0.7)) * env, 1.0, 0), (choir(d, (130.8, 196.0, 261.6, 311.1), 0.89) * env, 0.6, 0),
+                     (horns(2.0, (130.8, 196.0, 261.6), 2.2, 0.08), 0.6, 0.25), (sweep_noise(d, 380, 1600) * env, 0.5, 0), (thump(1.4, 110, 28, 1.1), 1.2, 0)), 2.4)
+
+
+def fx_poseidon_fall():
+    # His own trident at 0 s, the last roar, the hall emptying of water at 2.6 s, and then calm water in C major.
+    d = 2.8
+    n = int(d * SR)
+    env = np.interp(tt(d), [0, 0.06, 1.8, d], [0, 1, 0.7, 0])
+    parts = [(fx_trident_stick(), 1.0, 0), (thump(1.4, 150, 26, 1.1, 4), 0.8, 0), ((growl(d, 124, 34, 1.0) + growl(d, 62, 24, 0.8)) * env, 0.3, 0.12),
+             (choir(d, (130.8, 155.6, 207.7, 311.1), 0.5) * env, 0.3, 0.12), (fx_boss_slam(), 0.6, 1.1), (fx_boss_slam(), 1.8, 2.6), (fx_wave_crash(), 0.9, 2.62),
+             (sweep_noise(3.0, 1500, 180) * decay(int(3.0 * SR), 2.4, 0.05), 0.7, 2.7), (droplets(30, 2.9, 5.4, 300, 1000), 0.22, 0),
+             (choir(2.8, (130.8, 196.0, 261.6, 329.6, 392.0)) * bell_env(int(2.8 * SR), 0.35), 0.6, 3.0), (horns(2.4, (130.8, 261.6, 329.6), 2.4, 0.3), 0.3, 3.2),
+             (chime([523.3, 659.3, 784.0, 1046.5], 0.16, 1.2, 1.0, 2600), 0.25, 3.7)]
+    return drive(mix(*parts), 1.7)
+
+
 # Peak level in dBFS. Things heard constantly sit under things that matter.
 FX = {
     "throw": -8, "heave": -4, "thunk": -7, "land": -9, "haul": -9, "catch": -8, "catch_heave": -5, "zip": -8, "slam": -4,
@@ -1450,6 +1708,10 @@ FX = {
     "plate_down": -8, "plate_up": -10, "sunbeam": -12, "spears_ready": -9, "spears_up": -6, "hoplite_step": -17, "hoplite_thrust": -8,
     "ray_glide": -15, "ray_zap": -8, "flop": -3, "belly_bounce": -7, "munch": -9, "sandwich_drop": -11, "okay": -9, "transform": -3,
     "flex": -5, "punch": -5, "pant": -11, "pop_back": -7, "wave_bye": -10,
+    "spear_thrust": -7, "spear_land": -4, "bowl_fork": -5, "bowl_ring": -8, "king_down": -5, "king_up": -7, "bind": -4, "crown_pass": -8,
+    "dome_groan": -6, "dome_fall": -4, "pillar_rise": -6, "pillar_crack": -5, "atlas_slam": -2.5, "atlas_flick": -5, "atlas_slump": -3, "atlas_rest": -6,
+    "trident_throw": -5, "trident_stick": -3, "trident_haul": -4, "shark_pass": -7, "whale_taken": -3, "whale_freed": -3, "flood_rise": -4,
+    "current_turn": -7, "poseidon_roar": -2, "poseidon_fall": -1.5,
 }
 
 
@@ -1565,6 +1827,10 @@ def play_note(voice, m, dur, gate=0.9):
         return env * (0.45 * osc("sine", f, len(env), 0.003) + (osc("horn", f, len(env), 0.003) * 0.4 + osc("horn", f * 1.005, len(env), 0.003, 4.6, phase=0.4) * 0.3) * edge)
     if voice == "tuba":
         return go(adsr(held, 0.018, 0.22, 0.6, 0.06), ("tuba", 1, 0.9, 0, 0), ("sine", 1, 0.3, 0, 0))
+    if voice == "spark":  # a thin pulse with the current cutting in and out
+        env = adsr(held, 0.002, 0.3, 0.45, 0.05)
+        cut = 0.68 + 0.32 * np.sign(np.sin(2 * np.pi * 29 * np.arange(len(env)) / SR))
+        return env * (0.7 * osc("pulse", f, len(env), 0.004) + 0.35 * osc("pulse", f * 2.004, len(env), phase=0.3)) * np.convolve(cut, np.ones(40) / 40, "same")
     if voice in ("choir", "memory"):
         # choir: detuned voices singing "ah", none of them together. memory: a tune played on something that is winding down.
         env = adsr(held, 0.3, 1.2, 0.85, 0.7) if voice == "choir" else adsr(held, 0.02, 1.4, 0.35, 0.6)
@@ -2485,6 +2751,181 @@ def m_merman_strong():
     return s.finish(3, 0.28)
 
 
+def m_kings():
+    """A duel in E major. The spear is brass, the lightning is a stuttering pulse. They cut into each other, finish each other's phrases, and then sing together."""
+    s = Song(0.09, 16, 40)
+    ca = ["E", "E", "D", "A", "C#m", "C#m", "B", "B"]
+    spear = ("E5:3 B5:1 B5:4 A5:2 G#5:2 F#5:2 G#5:2 | B5:4 G#5:4 r:8 | r:16 | r:12 E5:2 G#5:2 | "
+             "C#6:3 G#5:1 E5:4 F#5:2 G#5:2 C#6:4 | B5:4 G#5:4 r:8 | r:16 | r:8 B5:2 A5:2 G#5:2 F#5:2")
+    bowl = ("r:16 | r:8 E6:1 B5:1 G#5:1 E5:1 B5:4 | D6:3 A5:1 A5:4 F#5:2 A5:2 D6:2 E6:2 | C#6:4 A5:4 E5:1 A5:1 C#6:1 E6:1 r:4 | "
+            "r:16 | r:8 G#5:1 C#6:1 E6:1 C#6:1 G#5:4 | B5:3 F#5:1 D#5:4 F#5:2 B5:2 C#6:2 D#6:2 | F#6:4 D#6:4 r:8")
+    cb = ["A", "B", "G#m", "C#m", "A", "B", "E", "E"]
+    both = ("E5:4 A5:4 C#6:6 B5:2 | D#6:6 B5:2 F#5:8 | D#5:4 G#5:4 B5:6 A5:2 | G#5:8 E5:8 | "
+            "E5:4 A5:4 C#6:6 E6:2 | D#6:6 C#6:2 B5:8 | G#5:4 B5:4 E6:8 | E6:8 r:8")
+    cc = ["E", "E", "D", "D", "C#m", "C#m", "B", "B"]
+    first, second = [], []  # the clash: the same blow, struck half a bar apart
+    for r, t, f, o in (("E5", "G#5", "B5", "E6"), ("D5", "F#5", "A5", "D6"), ("C#5", "E5", "G#5", "C#6"), ("B4", "D#5", "F#5", "B5")):
+        first.append(f"{r}:2 {r}:2 {t}:2 {f}:2 {o}:4 {f}:4 | {t}:2 {f}:2 {o}:2 {f}:2 {t}:8")
+        second.append(f"r:8 {r}:2 {r}:2 {t}:2 {f}:2 | {o}:4 {f}:4 {t}:2 {f}:2 {o}:2 {f}:2")
+    charge = [(at + k, step, 1) for at, step in ((0, "r"), (4, "r"), (8, "r"), (12, "f")) for k in (0, 2, 3)]
+    beat = {"k": "X..x..x.X..x..x.", "s": "....X.......X...", "h": "x.xxx.xxx.xxx.xx"}
+    hard = {"k": "X..x..x.X.xx..x.", "s": "....X..-....X.-x", "h": "x.xxx.xxx.xxx.xx", "z": "x.......x......."}
+    fill = {"k": "X...X...X...X...", "s": "....x.xxx.xxXXXX", "t": "xxx.x....x......"}
+    for bar in (0, 8):
+        s.tune(spear, bar, "brass", 0.34, 0, 0.25)
+        s.tune(spear, bar, "lead", 0.13, 0, 0.2)
+        s.tune(bowl, bar, "spark", 0.27, 0, 0.25)
+        if bar:
+            s.tune(spear, bar, "brass", 0.24, 0, 0.15, harmony=ca)
+            s.tune(bowl, bar, "spark", 0.14, 0, 0.15, harmony=ca)
+        s.comp(ca, bar, [0, 6, 12], 1.6, 0.06)
+        s.bass(ca, bar, charge, 0.66, "growl", 28)
+        s.drums(bar, 8, hard if bar else beat, 0.58, fill)
+    for bar in (16, 32):
+        s.tune(both, bar, "brass", 0.32, 0, 0.25)
+        s.tune(both, bar, "spark", 0.2, 0, 0.2, harmony=cb)
+        if bar == 32:
+            s.tune(both, bar, "lead", 0.13, 0, 0.25)
+            s.tune(both, bar, "bell", 0.12, 1, 0.4)
+        s.arp(cb, bar, [0, 2, 3, 5, 4, 3, 2, 3, 0, 2, 3, 5, 4, 3, 2, 1], 1, 0.09, "harpsi", 64, 0.2)
+        s.comp(cb, bar, [0], 16, 0.07, "pad", 56)
+        s.bass(cb, bar, charge, 0.66, "growl", 28)
+        s.drums(bar, 8, hard, 0.6, fill)
+    s.tune(" | ".join(first), 24, "brass", 0.4, 0, 0.1)
+    s.tune(" | ".join(second), 24, "spark", 0.28, 0, 0.1)
+    s.bass(cc, 24, [(k * 2, "r", 1.5) for k in range(8)], 0.52, "growl", 28)
+    s.drums(24, 4, {"K": "X...x...X...x...", "a": "x.......x......."}, 0.5)
+    s.drums(28, 4, {"K": "X...x...X...x...", "s": "--x---x---x---xx", "a": "x.......x......."}, 0.54, fill)
+    return s.finish(3, 0.26)
+
+
+def m_atlas():
+    """A working song for one man. The load comes down on the first beat of every bar and he lifts it again on the third. From the ninth bar the whole city helps him carry the tune."""
+    s = Song(0.25, 12, 22)
+    ca = ["Bbm", "Gb", "Db", "Ab", "Bbm", "Gb", "Ebm", "F"]
+    a = ("Bb3:6 F4:4 Eb4:2 | Db4:9 Bb3:3 | F4:6 Ab4:4 Gb4:2 | Eb4:9 r:3 | "
+         "Bb3:6 F4:4 Ab4:2 | Bb4:6 Gb4:3 Db4:3 | Eb4:6 Gb4:3 Bb4:3 | A4:9 r:3")
+    cc = ["Db", "Ab", "Gb", "Db", "Ebm", "F"]
+    c = "Ab4:6 Db5:6 | C5:9 Eb5:3 | Db5:6 Bb4:6 | Ab4:9 F4:3 | Gb4:6 Bb4:3 Eb5:3 | C5:6 A4:6"
+    lift = [(0, "r", 5), (6, "r", 2.5), (9, "f", 2.5)]
+    haul = [(0, "r", 2), (2, "r", 1), (3, "r", 2), (5, "r", 1), (6, "r", 2), (8, "f", 1), (9, "o", 2), (11, "f", 1)]
+    s.tune(a, 0, "brass", 0.27, 0, 0.4)
+    s.tune(a, 0, "tuba", 0.22, -1, 0.2)
+    s.comp(ca, 0, [0], 12, 0.09, "choir", 46, 0.3)
+    s.bass(ca, 0, lift, 0.6, "tuba", 29)
+    s.drums(0, 8, {"G": "X...........", "K": "......x..-..", "a": ".........x.."}, 0.5, {"G": "X...........", "K": "......x..x..", "t": "......x.xxxx"})
+    s.tune(a, 8, "brass", 0.32, 1, 0.35)
+    s.tune(a, 8, "choir", 0.3, 0, 0.3)
+    s.tune(a, 8, "brass", 0.19, 1, 0.2, harmony=ca)
+    s.comp(ca, 8, [0, 6], 6, 0.14, "choir", 50, 0.3)
+    s.bass(ca, 8, haul, 0.78, "growl", 29)
+    s.drums(8, 8, {"G": "X...........", "K": "...x..x..x.x", "s": "......X....-", "a": "x..........."}, 0.68, {"G": "X.....X.....", "s": "......xxxxxX", "t": "..xxxx......"})
+    s.tune(c, 16, "brass", 0.38, 0, 0.35)
+    s.tune(c, 16, "lead", 0.13, 0, 0.35)
+    s.tune(c, 16, "brass", 0.24, 0, 0.2, harmony=cc)
+    s.tune(c, 16, "bell", 0.15, 1, 0.6)
+    s.comp(cc, 16, [0, 6], 6, 0.17, "choir", 50, 0.3)
+    s.arp(cc, 16, [0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0], 1, 0.1, "harp", 61, 0.4)
+    s.bass(cc, 16, haul, 0.82, "growl", 29)
+    s.drums(16, 6, {"G": "X.....x.....", "K": "...x.x...x.x", "s": "......X....x", "a": "x..........."}, 0.72, {"G": "X...........", "K": "......x....."})
+    for bar in (3, 7, 11, 15, 21):  # bronze and glass, giving a little
+        d = 2.2
+        s.add(groan(d, [0, 1.0, d], [30, 46, 26], [(233, 1.0), (415, 0.7), (830, 0.35)]) * bell_env(int(d * SR), 0.45), bar * 12 + 2, 0.12, 0.5)
+    x = np.arange(s.n) / s.n
+    drone = sum(g * np.sin(2 * np.pi * round(f * s.n / SR) * x) for f, g in ((58.27, 0.5), (58.6, 0.35), (116.5, 0.25), (174.6, 0.08)))
+    return s.finish(3, 0.42, 7000) + drone * 0.12 * np.interp(x * 22, [0, 8, 16, 21, 22], [1, 0.8, 0.5, 0.8, 1])
+
+
+POSEIDON_UNIT, POSEIDON_OPENING, POSEIDON_BARS = 0.145, 8, 48  # seconds, then bars of 12. The opening plays once
+
+
+def m_poseidon(calm=False):
+    """Everything the Sleeper's music is not: awake, in tune and very sure of itself. Four beats of three to the bar, so it rolls like a swell, and a real wave breaks every second bar."""
+    cp = ["Cm", "Ab", "Eb", "Bb", "Cm", "Ab", "Fm", "G"]
+    p = ("C5:6 G5:5 F5:1 | Eb5:6 C5:3 Eb5:3 | G5:6 Bb5:5 Ab5:1 | F5:9 r:3 | "
+         "C5:6 G5:5 Bb5:1 | C6:6 Ab5:3 Eb5:3 | F5:3 Ab5:3 C6:3 Ab5:3 | B5:6 G5:3 D5:3")
+    ce = ["Cm", "Ab", "Eb", "Bb", "Ab", "Bb", "C", "C"]
+    e = ("C5:6 G5:5 F5:1 | Eb5:6 C5:3 Eb5:3 | G5:6 Bb5:5 Ab5:1 | F5:6 Bb5:6 | "
+         "C6:6 Ab5:3 C6:3 | D6:6 Bb5:3 D6:3 | E6:9 D6:1 C6:1 G5:1 | C6:9 r:3")
+    cw = ["Cm", "Bb", "Ab", "G", "Cm", "Bb", "Ab", "G"]
+    w = ("C5:1 D5:1 Eb5:1 G5:3 Eb5:1 D5:1 C5:1 G4:3 | Bb4:1 C5:1 D5:1 F5:3 D5:1 C5:1 Bb4:1 F4:3 | Ab4:1 C5:1 Eb5:1 Ab5:3 G5:1 F5:1 Eb5:1 C5:3 | B4:1 D5:1 G5:1 B5:3 G5:3 D5:3 | "
+         "C5:1 Eb5:1 G5:1 C6:3 G5:1 F5:1 Eb5:1 C5:3 | D5:1 F5:1 Bb5:1 D6:3 C6:1 Bb5:1 F5:1 D5:3 | Eb5:1 Ab5:1 C6:1 Eb6:3 D6:1 C6:1 Ab5:1 Eb5:3 | D5:1 G5:1 B5:1 D6:3 B5:3 G5:3")
+    cs = ["Cm", "Cm", "Ab", "Ab", "Fm", "Fm", "G", "G"]
+    st = ("C4:4 C4:4 Eb4:4 | G4:4 F4:4 Eb4:4 | C4:4 C4:4 Eb4:4 | Ab4:4 G4:4 Eb4:4 | F4:4 F4:4 Ab4:4 | C5:4 Bb4:4 Ab4:4 | G4:4 G4:4 B4:4 | D5:4 F5:4 G5:4")
+    cq = ["Eb", "Bb", "Fm", "Cm", "Ab", "Eb", "Bb", "G"]
+    q = ("G5:9 F5:3 | D5:6 F5:6 | Ab5:9 G5:3 | Eb5:6 G5:6 | C6:9 Bb5:3 | G5:6 Bb5:6 | F5:6 Bb5:6 | B5:6 D6:6")
+    s = Song(POSEIDON_UNIT, 12, POSEIDON_BARS)
+    first = Song(POSEIDON_UNIT, 12, POSEIDON_OPENING, 1.0)
+    roll = [0, 1, 2, 3, 4, 5, 5, 4, 3, 2, 1, 0]
+    call = "r:12 | r:6 G4:3 C5:3 | G5:12 | r:6 Eb5:3 G5:3 | C6:12 | r:12 | Ab5:6 F5:6 | G5:12"
+    co = ["Cm", "Cm", "Cm", "Ab", "Ab", "Fm", "Fm", "G"]
+    form = ((0, cp, p), (8, ce, e), (16, cw, w), (24, cs, st), (32, cq, q), (40, ce, e))
+    if calm:  # the same tide, seen from the shore
+        for bar, ch, tune in form:
+            low = bar == 24
+            s.tune(tune, bar, "glass" if bar in (0, 16, 40) else "brass", 0.24 if bar in (0, 16, 40) else 0.2, 0 if low or bar in (0, 16, 40) else -1, 0.6)
+            s.comp(ch, bar, [0], 12, 0.08, "choir", 48, 0.3)
+            s.arp(ch, bar, [0, None, 2, None, 4, None, 5, None, 3, None, 1, None], 1, 0.08, "harp", 60, 0.5)
+            s.bass(ch, bar, [(0, "r", 9)], 0.42, "bass", 29)
+            s.drums(bar, 8, {"K": "x-.........."}, 0.24)
+        first.comp(co, 0, [0], 12, 0.08, "choir", 48, 0.3)
+        first.tune(call, 0, "glass", 0.2, 0, 0.6)
+        first.bass(co, 0, [(0, "r", 9)], 0.4, "bass", 29)
+        first.drums(0, 8, {"K": "x-.........."}, 0.24)
+    else:
+        charge = [(0, "r", 1), (2, "r", 1), (3, "r", 1), (5, "r", 1), (6, "r", 1), (8, "r", 1), (9, "f", 1), (11, "o", 1)]
+        beat = {"K": "X.....X..x..", "s": "...X.....X..", "h": "x.xx.xx.xx.x", "t": "..........xx"}
+        big = {"G": "X...........", "k": "X.x...X.xx..", "s": "...X.....X.x", "h": "x.xx.xx.xx.x", "a": "x..........."}
+        fill = {"G": "X...........", "K": "X..X..X..X..", "s": "......xxxxXX", "t": "..xxxx......"}
+        for bar, ch, tune in form:
+            if bar == 24:
+                s.tune(tune, bar, "brass", 0.46, 0, 0.2)
+                s.tune(tune, bar, "growl", 0.4, -1, 0.0)
+                s.tune(tune, bar, "lead", 0.12, 1, 0.25)
+                s.comp(ch, bar, [0, 4, 8], 2, 0.1, "choir", 50, 0.2)  # three across the four
+                s.bass(ch, bar, [(0, "r", 2), (2, "r", 1), (4, "r", 2), (6, "r", 1), (8, "r", 2), (10, "o", 1)], 0.54, "growl", 29)
+                s.drums(bar, 8, {"G": "X...........", "K": "X...X...X...", "s": "..-...-...xx", "a": "x...x...x..."}, 0.5, fill)
+                continue
+            hymn = bar == 32
+            s.tune(tune, bar, "brass", 0.31, 0, 0.3)
+            s.tune(tune, bar, "choir" if hymn else "lead", 0.26 if hymn else 0.13, 0, 0.3)
+            if bar != 0:
+                s.tune(tune, bar, "brass", 0.24, 0, 0.2, harmony=ch)
+            if bar == 40:
+                s.tune(tune, bar, "reed", 0.16, 1, 0.25)
+            s.comp(ch, bar, [0, 6] if bar != 16 else [0], 6 if bar != 16 else 12, 0.15, "choir", 50, 0.3)
+            if bar != 16:
+                s.arp(ch, bar, roll, 1, 0.12, "harp", 60, 0.3)
+            s.bass(ch, bar, charge, 0.7, "growl", 29)
+            s.drums(bar, 8, beat if bar in (0, 16) else big, 0.52, fill)
+        first.tune(call, 0, "brass", 0.42, 0, 0.5)
+        first.tune(call, 0, "brass", 0.26, -1, 0.3)
+        first.comp(co, 0, [0], 12, 0.12, "choir", 48, 0.3)
+        first.bass(co, 0, [(0, "r", 5), (6, "r", 5)], 0.5, "growl", 29)
+        first.drums(0, 4, {"G": "X...........", "t": ".........xxx"}, 0.44)
+        first.drums(4, 4, {"G": "X.....x.....", "t": "...xxx...xxx", "s": "......--xxxx"}, 0.48, fill)
+
+    def sea(n):
+        """One wave every two bars: it draws back, gathers and breaks on the beat."""
+        x = np.arange(n) / (POSEIDON_UNIT * 24 * SR) % 1
+        gather, broken = np.clip((x - 0.45) / 0.55, 0, 1) ** 2.2, np.exp(-x * 5) * np.minimum(1, x * 60)
+        d = n / SR
+        return noise(d, 220, 1100)[:n] * gather * 0.3 + (noise(d, 300, 2600)[:n] * 0.34 + noise(d, 50, 300)[:n] * 0.4) * broken
+
+    level, echo, hi = (0.9, 0.5, 6000) if calm else (1.3, 0.36, 8500)
+    a = int(round(POSEIDON_OPENING * 12 * POSEIDON_UNIT * SR))
+    loop = s.finish(3, echo, hi) + sea(s.n) * level
+    opening = first.finish(3, echo, hi)[:a] + sea(a) * level
+    fade = np.linspace(0, 1, 1600)
+    opening[-1600:] = opening[-1600:] * (1 - fade) + loop[-1600:] * fade  # the last 50 ms turn into what comes before the loop point
+    opening[:3200] *= np.linspace(0, 1, 3200)
+    return np.concatenate([opening, loop])
+
+
+def m_poseidon_calm():
+    return m_poseidon(True)
+
+
 # ------------------------------------------------------------------ background loops
 def slow(n, cycles, phase=0.0, low=0.3):
     """A swell that repeats a whole number of times in the loop, so the seam can't be heard."""
@@ -2586,7 +3027,21 @@ def a_atlantis():
             + noise(28, 60, 240) * 0.14 * slow(s.n, 3, 0.2))
 
 
-AMBIENCE = {"wreck": -32, "reef": -35, "trench": -32, "city": -32, "midnight": -33, "atlantis": -34}
+def a_tide():
+    s = Song(1.0, 1, 30)
+    x = np.arange(s.n) / s.n
+    for _ in range(150):  # water running down gold: every drop rings a little
+        f = rng.uniform(700, 1500)
+        s.add(blip(0.05, f, f * 1.35, 0.03) + clang(0.05, [f * 1.5, f * 2.38], 0.03) * 0.25, rng.uniform(0, 30), rng.uniform(0.015, 0.07), 0.7)
+    for at in (6.0, 19.5):  # the hall answers with one very low note
+        s.add(clang(3.0, [65.4, 98.6, 156, 247], 2.4) * decay(3 * SR, 2.6, 0.3), at, 0.16, 0.8)
+    surf = (0.5 - 0.5 * np.cos(2 * np.pi * (x * 4 - 0.12 * np.sin(2 * np.pi * x * 4)))) ** 1.6  # four waves, quicker in than out
+    drone = sum(g * np.sin(2 * np.pi * round(f * 30) * x) for f, g in ((65.4, 0.5), (65.9, 0.4), (98, 0.25), (130.8, 0.1)))
+    return (s.finish(0.47, 0.6, 5500) + noise(30, 45, 260) * 0.5 * (0.2 + 0.8 * surf) + noise(30, 220, 1000) * 0.2 * (0.12 + 0.88 * surf)
+            + noise(30, 900, 2600) * 0.035 * slow(s.n, 3, 0.3, 0.4) + drone * 0.08 * slow(s.n, 2, 0.2, 0.5))
+
+
+AMBIENCE = {"wreck": -32, "reef": -35, "trench": -32, "city": -32, "midnight": -33, "atlantis": -34, "tide": -32}
 
 
 # Loudness target in LUFS. Combat music leaves room for the anchor to be heard.
@@ -2594,7 +3049,8 @@ MUSIC = {"title": -21, "wreck": -21, "reef": -21, "trench": -21, "boss": -20, "s
          "wreck_calm": -25, "reef_calm": -25, "trench_calm": -25, "drop": -22, "sleeper": -18.5, "sleeper_calm": -24,
          "countess": -20, "lantern": -21, "starfish": -20, "midnight": -21, "midnight_calm": -25,
          "isopod": -20, "barreleye": -20.5,
-         "atlantis": -21, "atlantis_calm": -25, "merman": -20.5, "merman_strong": -20}
+         "atlantis": -21, "atlantis_calm": -25, "merman": -20.5, "merman_strong": -20,
+         "kings": -20, "atlas": -20, "poseidon": -18.5, "poseidon_calm": -24}
 BASS_LEVEL, DRUM_LEVEL = 0.66, 1.45
 
 

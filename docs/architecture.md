@@ -302,8 +302,8 @@ play to the end (`UiShow.can_skip`).
 Sfx.play(name: StringName, pitch_var := 0.06, volume_db := 0.0, pitch := 1.0)
 Sfx.music(name: StringName, fade := 0.8)        # loops; same name again does nothing. Stings play once
 Sfx.stop_music(fade := 0.8)
-Sfx.intensity(high: bool)                       # wreck, reef, trench, midnight, atlantis, sleeper: fight mix (0.5 s) or calm mix (2 s), in step
-Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, midnight, city, atlantis; empty name stops it. On the SFX bus
+Sfx.intensity(high: bool)                       # wreck, reef, trench, midnight, atlantis, sleeper, poseidon: fight mix (0.5 s) or calm mix (2 s), in step
+Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, midnight, city, atlantis, tide; empty name stops it. On the SFX bus
 Sfx.muffle(on: bool)                            # low-pass on the music while paused or at 1 air
 ```
 
@@ -321,7 +321,10 @@ eye_turn, sight, shaft, dome_crack, string_cut, clank, curl, ball_roll (every 0.
 fuse (2.6 s, as long as it burns), noose, thread_snap, thunderclap, wave_rise (1.4 s), wave_crash, ink_spread, flash, warm_light, grave,
 jaws, trawl, latch, whirlpool, cork, spout, weakness, skill_ready, skill_wait,
 plate_down (0.4 s), plate_up (0.4 s), sunbeam (every 0.8 s, `pitch_var` 0), spears_ready, spears_up, hoplite_step, hoplite_thrust, ray_glide, ray_zap,
-flop, belly_bounce, munch, sandwich_drop, okay, transform (3.5 s), flex, punch, pant, pop_back, wave_bye.
+flop, belly_bounce, munch, sandwich_drop, okay, transform (3.5 s), flex, punch, pant, pop_back, wave_bye,
+spear_thrust, spear_land, bowl_fork, bowl_ring (1 s), king_down, king_up, bind, crown_pass, dome_groan (2 s), dome_fall, pillar_rise, pillar_crack,
+atlas_slam, atlas_flick, atlas_slump, atlas_rest, trident_throw, trident_stick, trident_haul, shark_pass, whale_taken, whale_freed, flood_rise (3 s),
+current_turn (1.3 s), poseidon_roar, poseidon_fall.
 
 Lengths that matter for timing: `creak` 1.15 s, fits the deck warning. `deck_roll` 2.4 s, fits the lean. `breach` surges for 0.3 s,
 then the whale is out, and it falls back at 1.05 s, so start it 0.3 s before the damage. `whale_call` 3.6 s. `overboard` splashes at 0.31 s.
@@ -341,16 +344,23 @@ The other bosses: `whistle` (0.86 s) and `lure_on` (0.95 s, two notes up, the se
 Atlantis: `plate_down` lands at 0.24 s, `plate_up` locks at 0.27 s. `spears_ready` (0.54 s) is a warning, six ticks that close up; play it with `pitch_var` 0.
 `transform` rises for 2.6 s, holds its breath and hits at 2.7 s (`TRANSFORM_HIT` in `make_audio.py`); play it with `pitch_var` 0 and the music stopped.
 `flex` is the same hit, small. `wave_bye` (1 s) is the first notes of the man's own tune.
+`bowl_ring` is a warning that tightens until 0.85 s. `bind` goes tight at 0.42 s. `king_up` stands at 0.36 s. `dome_fall` hits the floor at 0.3 s, `pillar_rise` locks at 0.72 s,
+`atlas_slump` (2.1 s) puts his head on the floor at 1 s. `trident_haul` strains for 0.6 s and then gives way. `current_turn` is a warning: the water stops at 0.55 s
+and is running the other way by 1 s. `whale_taken` (3.5 s; it is taken at about 1 s) and `whale_freed` (3.6 s) are as long as `whale_call`. `poseidon_roar` 2.6 s. `poseidon_fall` 5.7 s, the hall coming down
+at 2.6 s and calm water after it. Play `bowl_ring`, `current_turn` and the two whale calls with `pitch_var` 0.
 
 Music: title, wreck, reef, trench, boss, shop, drop (26.7 s). `wreck_calm`, `reef_calm` and `trench_calm` are used by `intensity`.
 `sleeper` (97.3 s) and `sleeper_calm` play their slow opening once, then loop from 47.12 s, inside the frantic part. Start the fight with
 `intensity(false)` and call `intensity(true)` when the eyes open. `countess` (49.7 s) is a waltz whose
 every fourth bar is a beat short. `lantern` (54 s) is almost silent for 12 s, full from 30 to 48 s, with little above 900 Hz, which leaves room for
 `lure_on` and `jaws`. Neither has a calm mix. `starfish` (56 s) has five beats to the bar. `midnight` and `midnight_calm` (64 s) are two mixes in step.
-`barreleye` (57.6 s) turns urgent at 38 s, `isopod` (52.8 s) is a funeral march that gallops from 19 s. Stings: victory, defeat. Ambience: wreck, reef, trench, midnight, city, atlantis.
+`barreleye` (57.6 s) turns urgent at 38 s, `isopod` (52.8 s) is a funeral march that gallops from 19 s. Stings: victory, defeat. Ambience: wreck, reef, trench, midnight, city, atlantis, tide.
 `atlantis` and `atlantis_calm` (72 s) are two mixes in step, in D major with a walking bass. `merman` (61.8 s) opens with two pompous bars, which come back
 each time it loops. `merman_strong` (63 s) is the same tune in the minor, faster and straight instead of swung. Its first beat is a big hit meant to follow a silence,
 so start it with `Sfx.music(&"merman_strong", 0.0)`: the usual fade would swallow it.
+`kings` (57.6 s) is a duel of brass and a stuttering pulse, which sing together from 23 and from 46 s. `atlas` (66 s) is slow and swells from 24 s.
+`poseidon` and `poseidon_calm` (97.4 s) are two mixes in step. Their opening plays once, then they loop from 13.92 s. Start with `intensity(false)` and call
+`intensity(true)` when he rises. All endings share `victory`.
 
 ## Sprite sheets
 
