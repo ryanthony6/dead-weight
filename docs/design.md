@@ -210,7 +210,8 @@ A barreleye fish as big as a rowing boat: dark scales, a clear dome for a forehe
 
 ### The Undertaker
 
-A giant isopod as big as a cart, with funeral bits caught on his plates. Phases at 64% and 30%.
+A giant isopod as big as a cart, with funeral bits caught on his plates. Phases at 64% and 30%. Whatever gets through his plates is cut by another 40, 40 and
+20% in the three phases, the whale included.
 
 - **Roll.** He curls up, his path is painted on the floor, and he bounces 2, 3 or 4 times. A tight chain across the path, with the anchor resting in the
   floor, tips him over for about 1.2 s. A chain lying along the path does nothing.

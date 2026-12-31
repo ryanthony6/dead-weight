@@ -159,7 +159,7 @@ func tick(dt: float) -> void:
 			_burn_tick = 0.5
 			world.fx.burst(global_position, Art.ORANGE, 4, 40.0, {rise = 80.0})
 			hurt(Hit.new(&"burn", 3.0 * Game.run.stacks(&"powder")))
-			if dead:
+			if hp <= 0.0:  # a boss takes a while to be dead
 				return
 	if stun <= 0.0:
 		think(dt)

@@ -112,7 +112,7 @@ leaves 1 more behind when it dies, the ones on the way 2.
   From its second phase on it shows you three fish. Only one is real, the one whose light swings. Hit a false one and it bites.
   When the light turns into a wide gold circle, get inside and stay there until it fades. Then hit it.
 - **The Undertow.** When the water runs back, plant the anchor in the floor and hold on. Drag the anchor through the ink to wipe it away. Cutting its arms hurts it a little. Hit the eye when it opens. Throw into a whirlpool to cork it, and the eye opens early.
-- **The Undertaker.** His plates stop nearly everything. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
+- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 
