@@ -237,7 +237,7 @@ Ids must be unique across the three lists. The book itself is built from `Charms
 `Main.enter_room` notes in `Game.entry` what a room is built from: the run as it came in (`Run.pack()`), a random seed and the layout before it.
 The same three build the same room again. `Game.put_aside()` writes the entry, the run as it is now and `World.leftovers()` to `save_dive.dat`
 next to the save. `Main._continue_run` goes back: a won room gets its leftovers and the run as it was left, any other starts over and
-`Game.wear()` takes off what was used up. In the drop there is no seed, and it starts again from the top.
+`Game.wear()` takes off what was used up. In the drop there is no seed, and it starts again from the top. Air lost in it stays lost.
 
 - New fields of `Run` are saved without further work, as long as they are plain data.
 - Everything random in `World.start_room` has to come from the global generator, or a room comes back different.
@@ -469,7 +469,7 @@ world.charge(amount)                                      # fills the whale mete
 ```
 
 `Cargo` is what the anchor can hook: `Mine`, `LooseKeg`, `Strongbox`. `Objective` is a room goal (`bells`, `salvage`, `crossing`);
-it calls `world.finish_goal()` when met. `Objective` also draws up which room of each depth has a goal and which has the idol.
+it calls `world.finish_goal()` when met. After that only `idle()` runs, for what still moves. `Objective` also draws up which room of each depth has a goal and which has the idol.
 A curse lasts two fights. It counts down one room at a time, and `shop.gd` adds one back at the rest stop.
 `world.hex` (`scripts/hex.gd`) runs the two curses that strike by themselves; its header says where the others are looked up. Under `frenzy` World passes the
 ordinary crew (the kinds in `Waves.COST`) a longer `dt`, and `Fx.hurry` shortens their floor warnings to match.

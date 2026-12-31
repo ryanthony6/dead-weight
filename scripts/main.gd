@@ -57,9 +57,11 @@ func can_save() -> bool:
 	var run := Game.run
 	if run == null or Game.entry.is_empty() or Game.entry.run.depth != run.depth or Game.entry.run.room != run.room:
 		return false
+	if run.hp <= 0:
+		return false
 	if not Game.entry.has("seed"):  # on the way down
 		return true
-	return world.player != null and world.player.state != Player.DEAD and not world.over and run.hp > 0 \
+	return world.player != null and world.player.state != Player.DEAD and not world.over \
 		and not (is_instance_valid(world.boss) and (world.boss as Boss).dying >= 0.0)
 
 
@@ -118,7 +120,7 @@ func _go_to_room(swap := Callable(), back := {}) -> void:
 			Game.wear(back.now)
 		Game.entry = {run = Game.run.pack()}
 		await _sink_to(Game.run.depth)
-		if id != _run_id:
+		if id != _run_id or Game.run.hp <= 0:
 			return
 	if Game.run.room == 0 and Game.run.depth != Game.BASE and fresh:
 		await ui.depth_card(Game.run.depth)
@@ -149,6 +151,9 @@ func _sink_to(depth: int) -> void:
 	ui.wipe_in()
 	await drop.play(depth - 1)
 	if id != _run_id:
+		return
+	if Game.run.hp <= 0:  # they never got there; the shaft stays up behind the end page
+		_on_died()
 		return
 	await ui.wipe_out()
 	drop.queue_free()

@@ -196,7 +196,7 @@ func start_room(run: Game.Run, left := {}) -> void:
 	match kind:
 		&"fight":
 			_waves = Waves.plan(run)
-			if run.objective != &"" and left.is_empty():
+			if run.objective != &"" and (left.is_empty() or run.objective == &"bells"):  # the bells stay and still ring
 				goal = Objective.make(run.objective)
 				goal.world = self
 				_stage.add_child(goal)
@@ -254,6 +254,7 @@ func _put_back(left: Dictionary) -> void:
 	var run := Game.run
 	is_clear = true
 	_waves = []
+	goal_changed.emit("", -1.0)
 	player.global_position = room.nearest_fit(left.at, 6.0)
 	player.anchor.global_position = player.global_position
 	drop(&"air", player.global_position, left.air)
@@ -459,6 +460,8 @@ func _spread_out() -> void:
 
 
 func _run_waves(dt: float) -> void:
+	if is_clear and goal:
+		goal.idle(dt)
 	if is_clear or over or hold_waves:
 		return
 	if goal:

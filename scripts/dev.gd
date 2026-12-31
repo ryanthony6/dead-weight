@@ -123,6 +123,8 @@ func _process(dt: float) -> void:
 		_clock_frame(dt)
 	if args.has("breaks"):
 		_maybe_break(dt)
+	if args.has("god") and is_instance_valid(main.drop):
+		main.drop.god = true
 	for s: Array in shots.duplicate():
 		if time >= s[0]:
 			shots.erase(s)

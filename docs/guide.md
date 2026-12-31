@@ -57,7 +57,7 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 - **Salvage:** hook the strongbox and haul it onto the lit hatch. Don't linger: each wave is bigger and tougher and pays less, until it pays nothing.
 - **Crossing:** get to the far hatch. Nobody has to die.
 
-**The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. Hits cost pearls, never air.
+**The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. A hit costs 1 air and up to 5 pearls, and running out of air ends the run.
 
 **The idol** gives you a rare or epic charm for free, and a curse for your next two fights:
 

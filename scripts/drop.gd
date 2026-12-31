@@ -9,6 +9,8 @@ signal landed
 
 enum { JUNK, MINE, FISH, PEARL, CRATE }
 
+const NAMES := {JUNK: "the wreckage", MINE: "a mine", FISH: "a school of fish"}  ## for the end page
+
 const WIDE := 480.0
 const LEFT := 128.0  ## how far the diver can go to either side
 const RIGHT := 352.0
@@ -19,7 +21,7 @@ const STEER := 172.0
 const BODY := 6.5  ## smaller than the diver looks
 const BEST := 3.0  ## highest multiplier
 const WORTH := 0.35  ## what one pearl pays at x1; a clean, fast run brings home about two charms' worth
-const LOSS := 5
+const LOSS := 5  ## pearls a hit knocks loose, on top of the air it costs
 const GRACE := 1.0
 const LINKS := 9
 const FATHOM := 13.0  ## pixels
@@ -52,6 +54,7 @@ var steer := 0.0
 var heavy := false
 var gained := 0
 var hits := 0
+var god := false  ## dev
 
 var _from := 0
 var _next_theme := "reef"
@@ -71,7 +74,7 @@ var _chain_wait := 0.0
 var _next := 0.0  ## where the next stretch of shaft starts
 var _last_part := -1
 var _floor := NOT_YET
-var _state := &"sink"  ## sink, slack (the anchor is down), stand
+var _state := &"sink"  ## sink, slack (the anchor is down), stand, dead
 var _rest := 0.0
 var _grace := 0.0
 var _freeze := 0.0
@@ -446,6 +449,7 @@ func _physics_process(dt: float) -> void:
 		&"sink": _sink(dt)
 		&"slack": _settle(dt)
 		&"stand": _stand(dt)
+		&"dead": _perish(dt)
 	_swing(dt)
 	_move_things(dt)
 	_fx.tick(dt)
@@ -585,7 +589,7 @@ func _move_things(dt: float) -> void:
 		if t.pos.y < _scroll - 60.0:
 			_things.remove_at(i)
 			continue
-		if t.pos.y > _scroll + _view.y + 40.0:
+		if t.pos.y > _scroll + _view.y + 40.0 or _state == &"dead":
 			continue
 		var gap := INF
 		match t.kind:
@@ -603,7 +607,7 @@ func _move_things(dt: float) -> void:
 					_blow(t)
 					_things.remove_at(i)
 					if gap < 26.0:
-						_crash(t.pos)
+						_crash(t)
 					else:
 						_bonus(3, t.pos, "Clear!")
 					continue
@@ -634,7 +638,7 @@ func _move_things(dt: float) -> void:
 				_fx.burst(t.pos, Art.WOOD if t.frame != 2 else Art.SILVER, 16, 140.0, {size = 3.0, life = 0.6})
 				Sfx.play(&"crate")
 			_things.remove_at(i)
-			_crash(t.pos)
+			_crash(t)
 		elif not t.passed and t.pos.y < me.y - 10.0:
 			t.passed = true
 			if t.close < 9.0 and t.kind != FISH and _grace <= 0.0:
@@ -692,8 +696,8 @@ func _blow(t: Thing) -> void:
 	_fx.burst(t.pos, Art.ORANGE, 18, 170.0, {life = 0.5, size = 3.0})
 
 
-func _crash(from: Vector2) -> void:
-	if _grace > 0.0:
+func _crash(what: Thing) -> void:
+	if _grace > 0.0 or _state == &"dead":
 		return
 	hits += 1
 	_grace = GRACE
@@ -702,7 +706,7 @@ func _crash(from: Vector2) -> void:
 	_spin = 1.0
 	_mult = 1.0
 	_chain_count = 0
-	_vx = 130.0 * (1.0 if _x >= from.x else -1.0)
+	_vx = 130.0 * (1.0 if _x >= what.pos.x else -1.0)
 	_speed = SLOW * 0.55
 	Sfx.play(&"hurt")
 	var at := Vector2(_x, _deep)
@@ -718,6 +722,50 @@ func _crash(from: Vector2) -> void:
 		p.pos = at
 		p.vel = Vector2.from_angle(randf_range(-2.7, -0.4)) * randf_range(90, 180) + Vector2(0, SLOW * 0.6)
 		_loose.append(p)
+	_hurt(at, what)
+
+
+## The same rules as in a room: a ward takes the blow, and there may be a second wind.
+func _hurt(at: Vector2, what: Thing) -> void:
+	var run := Game.run
+	if run.shield > 0:
+		run.shield -= 1
+		Sfx.play(&"ward_pop")
+		_fx.ring(at, 20.0, Art.MINT, 0.3)
+		return
+	if god:
+		return
+	run.hp -= 1
+	run.streak = 0
+	_fx.text(at + Vector2(-26, 2), "-1 air", Art.RED, 10, 0.9)
+	if run.hp > 0:
+		return
+	if run.revive:
+		run.revive = false
+		run.hp = 2
+		_grace = 2.2
+		_fx.text(at + Vector2(0, -20), "Second wind", Art.MINT, 10, 1.4)
+		return
+	run.killer = NAMES[what.kind]
+	_state = &"dead"
+	_rest = 0.0
+	_spin = 0.0
+	_diver.texture = Art.tex("diver_down")
+	_diver.hframes = 4
+	Sfx.play(&"die")
+
+
+## Limp, and slower and slower.
+func _perish(dt: float) -> void:
+	_rest += dt
+	_speed = move_toward(_speed, 26.0, dt * 90.0)
+	_vx = move_toward(_vx, 0.0, dt * 200.0)
+	_x = clampf(_x + _vx * dt, LEFT, RIGHT)
+	_lean = lerpf(_lean, 0.0, 1.0 - exp(-6.0 * dt))
+	_deep = minf(_deep + _speed * dt, _floor - 10.0)
+	if _rest > 1.8:
+		set_physics_process(false)
+		landed.emit()
 
 
 # ----------------------------------------------------------------------------- looks
@@ -729,6 +777,12 @@ func _animate(dt: float) -> void:
 		_diver.frame = 11 if _rest < 0.35 else int(_rest * 4.0) % 4
 		var squash := maxf(0.0, 0.3 - _rest) * 0.9
 		_diver.scale = Vector2(1.0 + squash, 1.0 - squash)
+	elif _state == &"dead":
+		_diver.frame = mini(3, int(_rest * 5.0))
+		_diver.rotation = 0.0
+		_diver.scale = Vector2.ONE
+		if randf() < dt * 6.0:
+			_fx.bubbles(Vector2(_x, _deep - 6.0), 2)
 	else:
 		_diver.frame = int(_time * (5.0 + 7.0 * _lean)) % 4
 		_diver.rotation = clampf(-_vx * 0.0016, -0.3, 0.3) + _spin * _spin * TAU * 1.0
@@ -738,7 +792,7 @@ func _animate(dt: float) -> void:
 	var m: ShaderMaterial = _diver.material
 	m.set_shader_parameter("flash", maxf(0.0, (_grace - 0.8) * 5.0))
 	m.set_shader_parameter("flash_color", Art.RED)
-	_diver.modulate.a = 0.4 if _grace > 0.0 and _grace < 0.85 and int(_time * 18.0) % 2 else 1.0
+	_diver.modulate.a = 0.4 if _state != &"dead" and _grace > 0.0 and _grace < 0.85 and int(_time * 18.0) % 2 else 1.0
 	for i in _streaks.size():
 		var s := _streaks[i]
 		s.y -= _speed * (0.7 + 0.9 * s.z) * dt

@@ -96,7 +96,8 @@ Two of the six fights in each depth are objective rooms, one early and one late,
 ## Between depths: the Drop
 
 About 25 seconds of sinking down a shaft with the anchor below you. Steer left and right, hold attack to sink faster
-for a better pearl multiplier, dodge broken timbers, mines and fish. Being hit costs pearls, never air.
+for a better pearl multiplier, dodge broken timbers, mines and fish. A hit costs 1 air and 5 pearls, under the same rules as in a room:
+a ward takes it, Second Wind saves you once, and the last air ends the run.
 
 ## The idol
 
