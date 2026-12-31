@@ -29,7 +29,7 @@ grows when a Heave hits somebody, and one that hits nobody ends it.
 | **Overboard** | Knock an enemy into a pit and it is gone. Bonus pearls. Zip and roll cross pits. Walk in yourself and you lose 1 air and climb back out |
 | **Breach** | Hits, kills and above all Heaves fill the whale meter. When full, press special: a ghost whale breaches where you aim, 60 damage in 70 px, stuns the room for 1.2 s, wipes bullets |
 
-`special` is Q, middle mouse, or LB.
+`special` is E, middle mouse, or LB. In the base and the shop E uses things instead, and the whale stays put.
 
 ## Rules
 

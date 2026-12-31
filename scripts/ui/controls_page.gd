@@ -7,8 +7,8 @@ const ROWS := [
 	["Aim", "Mouse, or where you walk", "Right stick"],
 	["Throw, then haul back", "Left click or J", "RT"],
 	["Roll, or zip to the anchor", "Right click, Space or K", "LT"],
-	["Call the whale", "Q or middle click", "LB"],
-	["Use", "E", "A"],
+	["Call the whale", "E or middle click", "LB"],
+	["Use in the base or shop", "E", "A"],
 	["Pause", "Esc", "Start"],
 ]
 const TRICKS := [

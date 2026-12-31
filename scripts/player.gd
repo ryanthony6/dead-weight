@@ -235,6 +235,8 @@ func _carry() -> Vector2:
 
 
 func _use_special() -> void:
+	if world.shop or world.lobby:  # the same key buys and opens things there
+		want_special = 0.0
 	if want_special > 0.0 and Game.run.curse == &"calm" and Game.run.breach >= 1.0:
 		want_special = 0.0
 		Sfx.play(&"deny")

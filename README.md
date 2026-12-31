@@ -41,7 +41,7 @@ you can call a ghost whale up through the floor.
 | Walk, aim | WASD, mouse | Left stick, right stick |
 | Attack | Left click or J | RT |
 | Roll or zip | Right click, Space or K | LT |
-| Whale | Q or middle click | LB |
+| Whale | E or middle click | LB |
 | Buy | E | A |
 | Pause | Esc | Start |
 

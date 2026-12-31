@@ -32,7 +32,7 @@ Sfx (autoload)                    sound effects and music
 ## Input actions
 
 `move_left/right/up/down`, `aim_left/right/up/down` (right stick), `attack` (left mouse, RT, J),
-`dodge` (right mouse, Space, LT, K), `special` (Q, middle mouse, LB), `interact` (E, A button), `pause` (Esc, Start).
+`dodge` (right mouse, Space, LT, K), `special` (E, middle mouse, LB), `interact` (E, A button; only in the base and the shop, where `special` does nothing), `pause` (Esc, Start).
 Menus use the built-in `ui_*` actions and the mouse.
 
 ## Physics

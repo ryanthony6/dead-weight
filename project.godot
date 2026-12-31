@@ -425,7 +425,7 @@ special={
 "meta_pressed": false,
 "pressed": false,
 "keycode": 0,
-"physical_keycode": 81,
+"physical_keycode": 69,
 "key_label": 0,
 "unicode": 0,
 "location": 0,

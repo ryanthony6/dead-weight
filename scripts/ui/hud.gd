@@ -381,7 +381,7 @@ func _draw_whale(run: Game.Run) -> void:
 			Rect2(WHALE.x, 0, fill, WHALE.y), tint)
 	if _pops.has("whale"):
 		_burst(at + big / 2.0, 1.0 - _pops.whale / 0.6, UiKit.FOAM, 14.0)
-	if ready:
+	if ready and run.kind() != &"rest":  # in the shop that key buys
 		var key: String = UiNotices.KEYS[ui.device].special
 		var w := UiKit.text_width(key) + 7.0
 		var cap := Rect2(size.x - w - 7.0, size.y - 53.0, w, 14)
