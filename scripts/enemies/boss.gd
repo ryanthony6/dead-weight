@@ -4,6 +4,7 @@ extends Enemy
 ## a while to die. Game.BOSSES has their names and the weakness each one lays on the diver.
 
 const HUG_TELL := 0.42  ## warning before a boss throws someone off
+const HIDE := 0.9  ## what gets through to a boss in its last phase
 const STUN := 0.4  ## how much of a stun a boss sits out, whoever or whatever dealt it
 
 var cuts := [0.66, 0.33]  ## health fractions that start phase 2 and 3
@@ -13,6 +14,7 @@ var timer := 1.0
 var dying := -1.0  ## seconds since the killing blow
 var death_time := 1.7
 var helpers: Array[Enemy] = []
+var hardens := true  ## takes less in its last phase; off for those with armour of their own
 var gasps := true  ## leaves 1 air behind with every phase that is broken
 
 var hug_reach := 24.0  ## this far past its own size counts as too close; 0 turns it off
@@ -109,6 +111,8 @@ func helpers_alive() -> int:
 
 # --------------------------------------------------------------------- engine
 func hurt(hit: Hit) -> bool:
+	if hardens and phase == 3:
+		hit.damage *= HIDE
 	if dying >= 0.0 or not super(hit):
 		return false
 	_flash = 0.45  # something this big going fully white on every hit is hard on the eyes

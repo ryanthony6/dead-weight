@@ -11,6 +11,7 @@ const HAUL_DAMAGE := 12.0
 const HIT_RADIUS := 8.0
 const RUN_UP := 56.0  ## it needs this much chain to hit with its full weight
 const SHORT := 0.4  ## what is left of a blow with none
+const TAP := 0.1  ## and what is left of its damage: far less, so clicking away at close range gets nowhere
 const YANKED := 0.2  ## and of a haul that starts before the anchor has landed
 const HAUL_START := 165.0
 const HAUL_PULL := 1500.0
@@ -37,6 +38,7 @@ var sprite: Sprite2D
 var cargo: Cargo  ## what the hook has hold of
 var spring := 1.0  ## bouncing off coral makes it hit harder
 var swing := 1.0  ## how much weight is behind the blow being struck, SHORT to 1
+var bite := 1.0  ## and how much of its damage that does, TAP to 1
 var stretch := 0.0  ## 0..1, how far out the anchor lay when the haul began
 var full := false  ## the haul started from rest at the end of a real length of chain; only that sets up a Heave
 var folds: Array[Rift.Fold] = []  ## wrong doors the chain runs through, from the diver outwards
@@ -118,12 +120,18 @@ func _heft() -> float:
 	return lerpf(SHORT, 1.0, clampf(global_position.distance_to(player.global_position) / RUN_UP, 0.0, 1.0))
 
 
+## Damage falls off faster than weight does: half the run-up is a third of the damage.
+func _bite() -> float:
+	return lerpf(TAP, 1.0, pow(inverse_lerp(SHORT, 1.0, _heft()), 2.0))
+
+
 func _grease() -> float:
 	return 1.0 + 0.2 * Game.run.stacks(&"grease")
 
 
 func haul() -> void:
 	swing = _heft() * (YANKED if state == FLYING else 1.0)
+	bite = _bite() * (YANKED if state == FLYING else 1.0)
 	full = swing >= 1.0
 	stretch = 0.0
 	if full:
@@ -301,7 +309,6 @@ func _fly(dt: float) -> void:
 			global_position = next
 	if state == FLYING:
 		_hit_enemies(start, global_position)
-	world.bullets.cut(start, global_position, size() + 2.0)
 	sprite.position = Vector2(0, -4)
 	_turn(dir.angle())
 	if heave or _tick % 2 == 0:
@@ -348,7 +355,8 @@ func _hit_enemies(a: Vector2, b: Vector2) -> void:
 		_hit[e] = true
 		var push := dir.rotated(0.35 * signf(dir.cross(e.global_position - a)))
 		swing = _heft()
-		var landed := player.strike(e, THROW_DAMAGE * spring * swing, &"throw", push, 245.0, a, heave)
+		bite = _bite()
+		var landed := player.strike(e, THROW_DAMAGE * spring * bite, &"throw", push, 245.0, a, heave)
 		if state != FLYING:  # something caught it
 			return
 		if not landed and not e.dead:
@@ -389,7 +397,6 @@ func _return(dt: float) -> void:
 	global_position = before.move_toward(home, _pace * dt)
 	world.smash_props(global_position, size())
 	world.terrain.anchor_hit(self, before, global_position)
-	world.bullets.cut(before, global_position, size() + 2.0)
 	for e in world.touching(before, global_position, size() + 1.0):
 		if _hit.has(e):
 			continue
@@ -397,7 +404,7 @@ func _return(dt: float) -> void:
 		# knock them aside rather than onto the diver
 		var side := signf(dir.cross(e.global_position - before))
 		var push := dir.rotated(side if side != 0.0 else 1.0)
-		if player.strike(e, HAUL_DAMAGE * swing * (1.0 + TAUT * stretch * Game.run.stacks(&"taut")), &"haul", push, 175.0, before) and not e.dead and not e.boss:
+		if player.strike(e, HAUL_DAMAGE * bite * (1.0 + TAUT * stretch * Game.run.stacks(&"taut")), &"haul", push, 175.0, before) and not e.dead and not e.boss:
 			_dragged.append(e)
 	if Game.run.stacks(&"undertow"):
 		for e in _dragged:

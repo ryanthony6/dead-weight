@@ -41,6 +41,7 @@ func ready_up() -> void:
 	boss = true
 	max_hp = 15000.0
 	cuts = [0.65, 0.3]
+	hardens = false
 	radius = 34.0
 	weight = 9000.0
 	touch = false

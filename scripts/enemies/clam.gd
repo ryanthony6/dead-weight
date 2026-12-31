@@ -157,7 +157,7 @@ func _next() -> void:
 			swallowed = 0
 			Sfx.play(&"clam_open")
 		_:
-			shots = {&"fans": 2 + phase, &"rings": 2 + phase, &"spiral": 22 + phase * 5, &"curtain": 6}[plan[0]]
+			shots = {&"fans": 2 + phase, &"rings": 2 + phase, &"spiral": 16 + phase * 4, &"curtain": 6}[plan[0]]
 			aim = to_player().angle()
 			gap = aim
 			enter(&"ajar", [0.45, 0.38, 0.3][phase - 1])
@@ -191,7 +191,7 @@ func _clap() -> void:
 	world.shake(4.0)
 	world.hurt_player_circle(global_position, 38.0, title)
 	shocks.clap(global_position)
-	world.bullets.ring(&"pearl", mouth(), 6 + 2 * phase, 92.0, randf() * TAU, {source = title, life = 4.0})  # the ring runs ahead of these
+	world.bullets.ring(&"pearl", mouth(), 3 + phase, 92.0, randf() * TAU, {source = title, life = 4.0})  # the ring runs ahead of these
 	if claps > 0:
 		_wind_clap([1.5, 1.5, 1.4][phase - 1])  # never sooner than a roll comes back
 	else:
@@ -228,11 +228,12 @@ func _land() -> void:
 	world.fx.ring(goal, 40.0, Art.CREAM, 0.25, 4.0)
 	world.fx.burst(goal, Art.CREAM, 16, 150.0)
 	world.hurt_player_circle(goal, 34.0, title)
-	world.bullets.ring(&"pearl", goal, 6 + phase * 3, 78.0, randf() * TAU, {source = title, life = 4.0})
+	world.bullets.ring(&"pearl", goal, 4 + phase * 2, 78.0, randf() * TAU, {source = title, life = 4.0})
 	enter(&"rest", [0.35, 0.2, 0.1][phase - 1])
 
 
 # -------------------------------------------------------------------- pearls
+## Nothing sweeps these away, so there is always room to stand or walk between two of them.
 func _volley() -> void:
 	sprite.frame = 1
 	if timer > 0.0:
@@ -244,29 +245,29 @@ func _volley() -> void:
 	var o := {source = title, life = 5.0}
 	match state:
 		&"fans":
-			timer = [0.6, 0.5, 0.42][phase - 1]
-			var n := 3 + phase * 2
+			timer = [0.72, 0.62, 0.52][phase - 1]
+			var n: int = [5, 5, 7][phase - 1]
 			var at := to_player().angle()
 			for i in n:
-				_pearl(at + (i - (n - 1) / 2.0) * 0.24, 108.0, o)
+				_pearl(at + (i - (n - 1) / 2.0) * 0.3, 108.0, o)
 			squash(0.1)
 		&"rings":
 			timer = [0.6, 0.5, 0.45][phase - 1]
-			aim += PI / 14.0
-			for i in 14:
-				_pearl(aim + i * TAU / 14.0, 74.0, o)
+			aim += PI / 10.0
+			for i in 10:
+				_pearl(aim + i * TAU / 10.0, 74.0, o)
 			squash(0.1)
 		&"spiral":
-			timer = 0.11
-			aim += 0.21 * spin
+			timer = 0.15
+			aim += 0.29 * spin
 			for i in phase:
 				_pearl(aim + i * TAU / phase, 84.0, o)
 		&"curtain":  # a dense ring with one opening that walks round
 			timer = 0.55
 			gap += 0.45 * spin
-			for i in 24:
-				if absf(angle_difference(gap, aim + i * TAU / 24.0)) > 0.42:
-					_pearl(aim + i * TAU / 24.0, 80.0, o)
+			for i in 16:
+				if absf(angle_difference(gap, aim + i * TAU / 16.0)) > 0.5:
+					_pearl(aim + i * TAU / 16.0, 80.0, o)
 			squash(0.1)
 	Sfx.play(&"ward_pop", 0.08, -9.0, 1.3)
 

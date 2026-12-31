@@ -9,10 +9,11 @@ Spoilers from here on. The first run teaches the basics.
   goes further. Heaves in a row build a streak that adds damage. Pressing too early spoils that one, and so does hauling before the anchor
   has landed or from close by. A Heave that hits nobody ends the streak.
 - **It is heavy.** The anchor you start with flies and comes home slowly. Whale Grease speeds up both, and the Grapnel is lighter from the start.
-- **Give it room.** Up close the anchor hits softly. It does full damage at about half its normal reach, and hauling it back before it has
-  landed is weak too.
+- **Give it room.** Up close the anchor does very little: a sixth of its damage at arm's length, a third at a quarter of its reach. It does full damage at
+  about half its reach, and hauling it back before it has landed is weak too.
 - **Waits.** A roll takes 1 second to come back, a zip 2 seconds after you land, the whale 25 seconds. The dials beside the whale and the arc
   around your aim show them. A short zip lands softly and doesn't set up a Heave.
+- **Shots don't break.** The anchor goes straight through them, so step aside or roll. Only the whale and a few charms stop them.
 - **Walls hurt.** An enemy knocked into a wall takes extra damage. One knocked into a pit is gone, and pays extra pearls.
 - **Zip early.** Press the move button while the anchor is still flying and it stops there, so you can land exactly where you want.
 - **Hold fast.** While the anchor is stuck in the floor, the rolling deck and currents can't move you.
@@ -94,7 +95,7 @@ Elites glow, wear a crown of barnacles and are tougher.
 
 Every boss lays a weakness on you that lasts until it dies. Its name stays under your air. Stand too close for long and a boss throws you off;
 the floor lights up first. A stunned boss is back up in about a second, so be ready to hit. Every phase you break drops 1 air, though never the Countess's. The boss at the end of a stage
-leaves 1 more behind when it dies, the ones on the way 2.
+leaves 1 more behind when it dies, the ones on the way 2. In its last phase every boss also takes less damage.
 
 | Boss | Where | Your weakness |
 |---|---|---|

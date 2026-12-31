@@ -100,7 +100,6 @@ func _fly(g: Gun, dt: float) -> void:
 			g.hit[e] = true
 			e.hurt(Hit.new(&"blast", DAMAGE * land.power(), Vector2(g.dir, 0), 300.0, from))
 			world.hitstop(0.03)
-	world.bullets.cut(from, g.ball, 9.0)
 	if world.room.wall_at(g.ball + Vector2(g.dir * 5.0, 0)):
 		Sfx.play(&"smack", 0.05, 0.0, 0.8)
 		world.shake(2.0)

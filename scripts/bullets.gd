@@ -58,7 +58,7 @@ func clear() -> void:
 	list.clear()
 
 
-## Removes every shot the segment touches. The moving anchor uses this.
+## Removes every shot the segment touches, for charms that stop them. The anchor goes straight through.
 func cut(a: Vector2, b: Vector2, r: float) -> int:
 	var n := 0
 	for i in range(list.size() - 1, -1, -1):
