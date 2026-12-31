@@ -6,7 +6,7 @@ extends Boss
 
 const TIP := 42.0  ## from her middle to the eye of an arm
 const FIFTH := TAU / 5.0
-const ROLL := 320.0
+const ROLL := 380.0
 const RIM := 15.0  ## half the width of what the cartwheel flattens
 const LIFT := 34.0  ## how high her middle is when she stands on edge
 const DAZE := 2.4
@@ -53,7 +53,7 @@ func ready_up() -> void:
 	cuts = [0.6, 0.28]
 	radius = 26.0
 	weight = 900.0
-	speed = 30.0
+	speed = 45.0
 	touch = false
 	pearls = 25
 	death_time = 3.0
@@ -146,7 +146,7 @@ func _rest(seconds: float) -> void:
 	attacking = false
 	goal = INF
 	rate = 0.0
-	enter(&"drift", seconds + [0.5, 0.35, 0.2][phase - 1])
+	enter(&"drift", seconds + [0.3, 0.2, 0.1][phase - 1])
 
 
 func _next() -> void:
@@ -166,12 +166,12 @@ func _next() -> void:
 			enter(&"salvo", 0.25)
 		&"wheel":
 			rolls = mini(phase, 2)
-			_stand_up([0.92, 0.85, 0.78][phase - 1])
+			_stand_up([0.78, 0.72, 0.66][phase - 1])
 		&"shed":
 			if on_her().size() < 4:
 				_next()
 				return
-			enter(&"shed", 0.6)
+			enter(&"shed", 0.5)
 			Sfx.play(&"laser_charge", 0.0, -4.0, 0.6)
 
 
@@ -194,7 +194,7 @@ func tip(i: int) -> Vector2:
 
 func _turn(dt: float) -> void:
 	if goal != INF:
-		spin = rotate_toward(spin, goal, dt * 4.5)
+		spin = rotate_toward(spin, goal, dt * 5.5)
 	elif state == &"drift":
 		spin += dt * 0.35 * sweep
 
@@ -214,7 +214,7 @@ func _crawl(d: Vector2, dt: float) -> void:
 	var far := global_position.distance_to(want)
 	if far < 4.0:
 		return
-	var step := global_position.direction_to(want) * minf(speed + maxf(0.0, far - 40.0), 120.0) * dt
+	var step := global_position.direction_to(want) * minf(speed + maxf(0.0, far - 40.0), 150.0) * dt
 	for s: Vector2 in [step, Vector2(step.x, 0), Vector2(0, step.y)]:
 		if run_length(global_position, s.normalized(), 1.0, 30.0) >= 1.0:
 			global_position += s
@@ -233,7 +233,7 @@ func _start_sweep() -> void:
 	var arms := on_her()
 	arms.sort_custom(func(a: int, b: int) -> bool: return absf(angle_difference(arm_angle(a), want)) < absf(angle_difference(arm_angle(b), want)))
 	goal = spin + angle_difference(arm_angle(arms[0]), want)
-	enter(&"sweep_wind", 1.15)
+	enter(&"sweep_wind", 0.98)
 	world.later(0.25, _light_sweep.bind(arms[0]))
 
 
@@ -267,7 +267,7 @@ func _sweep(dt: float) -> void:
 		if _mine().all(func(b: StarBeams.Beam) -> bool: return b.lit):
 			shots = 0
 	else:
-		rate = move_toward(rate, [0.66, 0.78, 0.88][phase - 1], dt * 1.4)
+		rate = move_toward(rate, [0.78, 0.92, 1.02][phase - 1], dt * 1.7)
 		spin += rate * sweep * dt
 		_glance(dt)
 	for b in _mine():
@@ -293,8 +293,8 @@ func _glance(dt: float) -> void:
 	blink -= dt
 	if blink > 0.0 or timer < 1.0:
 		return
-	blink = [1.35, 1.05, 0.85][phase - 1]
-	_gaze(lead(0.6) if randf() < 0.6 else world.player.global_position, 0.66)
+	blink = [1.15, 0.9, 0.75][phase - 1]
+	_gaze(lead(0.6) if randf() < 0.6 else world.player.global_position, 0.56)
 
 
 func _gaze(at: Vector2, guide: float) -> void:
@@ -316,7 +316,7 @@ func _salvo() -> void:
 			_rest(0.4)
 		return
 	shots -= 1
-	timer = [0.48, 0.62, 0.54][phase - 1]
+	timer = [0.4, 0.52, 0.46][phase - 1]
 	if phase == 1:
 		_shoot(world.player.global_position if shots % 2 else lead(0.65))
 	else:
@@ -336,9 +336,9 @@ func _shoot(at: Vector2) -> void:
 			best = i
 	last_arm = best
 	if least > 1.7:  # no arm on that side: the middle eye does it, rather than shine through herself
-		_gaze(at, [0.72, 0.66, 0.62][phase - 1])
+		_gaze(at, [0.6, 0.55, 0.52][phase - 1])
 		return
-	var b := beams.fire(self, tip(best), tip(best).direction_to(at), [0.72, 0.66, 0.62][phase - 1], 0.26)
+	var b := beams.fire(self, tip(best), tip(best).direction_to(at), [0.6, 0.55, 0.52][phase - 1], 0.26)
 	b.arm = best
 
 
@@ -374,7 +374,7 @@ func _wheel(dt: float) -> void:
 	world.fx.burst(global_position + aim * 24.0, Art.CREAM, 14, 150.0, {dir = -aim, spread = 2.4})
 	Sfx.play(&"boss_slam", 0.05, -3.0)
 	if rolls > 0:
-		_stand_up(0.7)
+		_stand_up(0.6)
 	else:
 		attacking = false
 		enter(&"flop", 0.85)

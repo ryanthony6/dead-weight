@@ -77,7 +77,7 @@ func think(dt: float) -> void:
 				_next()
 		&"under":
 			_gnaw(dt)
-			global_position = global_position.move_toward(lead(0.2), [135.0, 155.0, 170.0][phase - 1] * dt)
+			global_position = global_position.move_toward(lead(0.2), [165.0, 190.0, 210.0][phase - 1] * dt)
 			if timer <= 0.0:
 				_come_up(lead(0.5), _tell())
 		&"rise":
@@ -116,7 +116,7 @@ func think(dt: float) -> void:
 				_submerge()
 		&"chew_go":
 			_gnaw(dt)
-			global_position = global_position.move_toward(goal, 260.0 * dt)
+			global_position = global_position.move_toward(goal, 310.0 * dt)
 			if timer <= 0.0 or global_position.distance_to(goal) < 4.0:
 				masts.gnaw(mast)
 				enter(&"chew", 0.9)
@@ -163,7 +163,7 @@ func _next() -> void:
 				enter(&"chew_go", 2.2)
 				return
 			fans = 3
-	enter(&"under", [0.6, 0.5, 0.4][phase - 1])
+	enter(&"under", [0.5, 0.4, 0.32][phase - 1])
 
 
 ## A fresh round of moves, never the same one twice running, and nothing hard to begin with.
@@ -190,7 +190,7 @@ func _well_dealt() -> bool:
 
 # -------------------------------------------------------------- under the planks
 func _tell() -> float:
-	return [0.95, 0.85, 0.78][phase - 1]
+	return [0.9, 0.81, 0.74][phase - 1]
 
 
 ## Dust and cracks over its back, so it can be followed.
@@ -225,7 +225,7 @@ func _burst() -> void:
 	squash(-0.35)
 	if hops > 0:
 		hops -= 1
-		enter(&"hop", 0.4)
+		enter(&"hop", 0.32)
 		return
 	world.bullets.ring(&"spine", goal, [6, 7, 8][phase - 1], 100.0, randf() * TAU, {source = title, life = 2.8})  # room for a diver between any two
 	gulp = 0.5
@@ -273,7 +273,7 @@ func _mouthful(dt: float) -> void:
 		sprite.frame = SPIT
 	if gulp > 0.0:
 		return
-	gulp = [0.9, 0.75, 0.7][phase - 1]
+	gulp = [0.8, 0.66, 0.62][phase - 1]
 	fans -= 1
 	if fans == 0:  # a look round before it goes
 		timer = [1.5, 1.3, 1.1][phase - 1]
@@ -281,7 +281,7 @@ func _mouthful(dt: float) -> void:
 	var n: int = [5, 7, 7][phase - 1]
 	var aim := at.direction_to(world.player.global_position)
 	for i in n:
-		world.bullets.fire(&"spine", at, aim.rotated((i - (n - 1) / 2.0) * 0.28) * 118.0, {source = title, life = 3.0})
+		world.bullets.fire(&"spine", at, aim.rotated((i - (n - 1) / 2.0) * 0.28) * 122.0, {source = title, life = 3.0})
 	squash(0.16)
 	Sfx.play(&"spine", 0.05, 2.0, 0.8)
 	world.fx.burst(at, Art.WOOD, 8, 110.0, {dir = aim, spread = 0.9})
@@ -362,7 +362,7 @@ func _both_ends() -> void:
 	Sfx.play(&"creak", 0.05, 0.0, 1.4)
 	world.later(0.9, _tail_out.bind(at, phase))
 	global_position = p.lerp(far, 0.6)
-	_come_up(far, 1.3)
+	_come_up(far, 1.1)
 	world._hint(&"boss_tail", "Hit its tail and the head comes to you")
 
 

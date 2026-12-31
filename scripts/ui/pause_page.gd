@@ -5,10 +5,12 @@ extends UiScreen
 
 signal abandon
 signal leave
+signal keep
 
 var _list: VBoxContainer
 var _head: Label
 var _where: Label
+var _keep: Button
 var _abandon: Button
 var _bag: Control
 var _sure := false
@@ -34,6 +36,8 @@ func _ready() -> void:
 	left.add_child(first)
 	left.add_child(UiKit.button("Settings", func() -> void: ui.open_settings(), 124))
 	left.add_child(UiKit.button("Controls", func() -> void: ui.open_controls(), 124))
+	_keep = UiKit.button("Save and exit", func() -> void: keep.emit(), 124)
+	left.add_child(_keep)
 	_abandon = UiKit.button("Abandon run", _on_abandon, 124)
 	_abandon.focus_exited.connect(_unsure)
 	left.add_child(_abandon)
@@ -63,6 +67,7 @@ func opened() -> void:
 		c.queue_free()
 	var run: Game.Run = Game.run
 	_bag.visible = not _at_base()
+	_keep.visible = not _at_base() and ui.can_save.call()
 	if _at_base():
 		_where.text = "Back at base"
 		return

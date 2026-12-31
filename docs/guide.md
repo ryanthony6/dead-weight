@@ -9,10 +9,11 @@ Spoilers from here on. The first run teaches the basics.
   goes further. Heaves in a row build a streak that adds damage. Pressing too early spoils that one, and so does hauling before the anchor
   has landed or from close by. A Heave that hits nobody ends the streak.
 - **It is heavy.** The anchor you start with flies and comes home slowly. Whale Grease speeds up both, and the Grapnel is lighter from the start.
-- **Give it room.** Up close the anchor hits softly. It does full damage at about half its normal reach, and hauling it back before it has
-  landed is weak too.
+- **Give it room.** Up close the anchor does very little: a sixth of its damage at arm's length, a third at a quarter of its reach. It does full damage at
+  about half its reach, and hauling it back before it has landed is weak too.
 - **Waits.** A roll takes 1 second to come back, a zip 2 seconds after you land, the whale 25 seconds. The dials beside the whale and the arc
   around your aim show them. A short zip lands softly and doesn't set up a Heave.
+- **Shots don't break.** The anchor goes straight through them, so step aside or roll. Only the whale and a few charms stop them.
 - **Walls hurt.** An enemy knocked into a wall takes extra damage. One knocked into a pit is gone, and pays extra pearls.
 - **Zip early.** Press the move button while the anchor is still flying and it stops there, so you can land exactly where you want.
 - **Hold fast.** While the anchor is stuck in the floor, the rolling deck and currents can't move you.
@@ -28,6 +29,13 @@ Spoilers from here on. The first run teaches the basics.
 - **The book** shows every charm and curse you've met, and a dark shape for each one you haven't. It fills up as you find them, even on a run you lose.
 
 To get back to the title, pause in the base.
+
+**Stopping for the day.** Pause during a dive and choose **Save and exit**. Closing the window saves it too. Next time, the hatch in the base asks
+whether to continue that dive or start a new game. A room you had already won, or a shop, is just as you left it. A fight starts over,
+with the air and the whale you had left. Starting a new game ends the old dive, and you keep its brass.
+
+Your progress is on your own computer, in `%APPDATA%\Godot\app_userdata\Dead Weight`, and new versions carry on with it. To start from nothing,
+close the game and delete `save.json` and `save_dive.dat` there.
 
 ## A run
 
@@ -49,7 +57,7 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 - **Salvage:** hook the strongbox and haul it onto the lit hatch. Don't linger: each wave is bigger and tougher and pays less, until it pays nothing.
 - **Crossing:** get to the far hatch. Nobody has to die.
 
-**The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. Hits cost pearls, never air.
+**The Drop** is the way down between depths. Hold attack to sink faster for a better pearl multiplier. A hit costs 1 air and up to 5 pearls, and running out of air ends the run.
 
 **The idol** gives you a rare or epic charm for free, and a curse for your next two fights:
 
@@ -87,7 +95,7 @@ Elites glow, wear a crown of barnacles and are tougher.
 
 Every boss lays a weakness on you that lasts until it dies. Its name stays under your air. Stand too close for long and a boss throws you off;
 the floor lights up first. A stunned boss is back up in about a second, so be ready to hit. Every phase you break drops 1 air, though never the Countess's. The boss at the end of a stage
-leaves 1 more behind when it dies, the ones on the way 2.
+leaves 1 more behind when it dies, the ones on the way 2. In its last phase every boss also takes less damage.
 
 | Boss | Where | Your weakness |
 |---|---|---|
@@ -111,7 +119,8 @@ leaves 1 more behind when it dies, the ones on the way 2.
 - **The Morning Star.** A thin line shows where a beam is about to burn. Walk along with the turning ones. Leave the anchor in the floor
   between you and an arm, and the beam goes back into her eye. Kill an arm that has come loose before it crawls home.
 - **The Countess.** Once she closes her cloak, anything thrown at it comes straight back. Throw past her, then haul the anchor in through her
-  glowing back. When she splits in three, only the real one has a shadow. The air she drinks from you, up to 3, drops when she dies.
+  glowing back. When she splits in three, burst the two copies before they fly back and heal her. They look just like her,
+  but watch the shadows: a copy's skips a beat now and then. The air she drinks from you, up to 3, drops when she dies.
   When she holds out her hand, don't throw at it: she takes the chain and reels you in. Roll, or haul, to get away. If the chain already runs past
   her with the anchor in the floor, she grabs it and falls.
   From her second phase on she sometimes glows red: every blow heals her until the ring round her runs out, and so does each of the four drops of
@@ -129,7 +138,7 @@ leaves 1 more behind when it dies, the ones on the way 2.
   From its second phase on it shows you three fish. Only one is real, the one whose light swings. Hit a false one and it bites.
   When the light turns into a wide gold circle, get inside and stay there until it fades. Then hit it.
 - **The Undertow.** When the water runs back, plant the anchor in the floor and hold on. Drag the anchor through the ink to wipe it away. Cutting its arms hurts it a little. Hit the eye when it opens. Throw into a whirlpool to cork it, and the eye opens early.
-- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. When he curls up, leave the anchor in the floor so the chain lies tight across his path: he trips
+- **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. While he is curled up or rolling nothing hurts him. Leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
 

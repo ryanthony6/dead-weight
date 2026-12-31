@@ -117,9 +117,33 @@ class Run:
 	func strength() -> float:
 		return depth * 6.0 + room * (1.0 if depth == CITY else 6.0 / ROOMS_PER_DEPTH)
 
+	## Everything above as plain data, and back again.
+	func pack() -> Dictionary:
+		var out := {}
+		for p in get_property_list():
+			if p.usage & PROPERTY_USAGE_SCRIPT_VARIABLE:
+				var v: Variant = get(p.name)
+				out[p.name] = v.duplicate(true) if v is Array or v is Dictionary else v
+		return out
+
+	func unpack(from: Dictionary) -> void:
+		for k: String in from:
+			var v: Variant = get(k)
+			if v is Array:
+				v.assign(from[k].duplicate(true))
+			elif k in self:
+				set(k, from[k].duplicate(true) if from[k] is Dictionary else from[k])
+
+
+const ASIDE := 1  ## goes up when dives put aside by an older version can't be picked up any more
 
 var save_path := "user://save.json"
 var run: Run
+## The run as it was when this room began, with the seed and the layout before it, so the room can be built again.
+## For the drop between two depths there is only the run.
+var entry := {}
+## A dive that was put aside: its entry, `now` for the run as it was left, and `left` for what a room already won still held.
+var aside := {}
 var settings := {music = 0.7, sfx = 0.8, shake = 1.0, fullscreen = false}
 var meta := {
 	brass = 0, locker = {}, anchors = ["anchor"], anchor = "anchor",
@@ -134,10 +158,12 @@ func _ready() -> void:
 		save_path = "user://dev_save.json"
 	if args.is_empty() or "--keep" in args:
 		load_save()
+		_load_aside()
 	apply_settings()
 
 
 func new_run() -> Run:
+	entry = {}
 	run = Run.new()
 	run.anchor = StringName(meta.anchor)
 	run.max_hp += locker_level(&"tank")
@@ -154,6 +180,7 @@ func new_run() -> Run:
 
 ## A stand-in for the lobby, so the room and the diver have something to read. It never ends, so it is never on record.
 func idle_run() -> void:
+	entry = {}
 	run = Run.new()
 	run.depth = BASE
 	run.anchor = StringName(meta.anchor)
@@ -194,6 +221,7 @@ func bank() -> void:
 
 ## The end of the run, however it ended. Returns true on a new best. Harmless when called twice.
 func end_run(won: bool) -> bool:
+	_forget_aside()
 	if won:
 		bank()
 		return run.record
@@ -206,10 +234,70 @@ func end_run(won: bool) -> bool:
 
 
 func _pocket() -> void:
+	if run.brass != run.banked:
+		_forget_aside()  # or the same brass could be had twice
 	meta.brass += run.brass - run.banked
 	run.banked = run.brass
 	meta.best_level = maxi(meta.best_level, run.level())
 	save()
+
+
+# ------------------------------------------------------------ a dive put aside
+## Puts this run away for another day. `left` is empty when the room starts over.
+func put_aside(left: Dictionary) -> void:
+	if run.won_at > 0.0:
+		bank()
+	aside = entry.duplicate(true)
+	aside.merge({version = ASIDE, now = run.pack(), left = left}, true)
+	var f := FileAccess.open(_aside_path(), FileAccess.WRITE)
+	if f:
+		f.store_var(aside)
+
+
+## The run as its room began. What the diver had used up by the time they left is taken off again with wear().
+func pick_up() -> void:
+	entry = {}
+	run = Run.new()
+	run.unpack(aside.run)
+
+
+## A room that starts over gives nothing back: no air, no whale and no time.
+func wear(now: Dictionary) -> void:
+	run.hp = mini(run.hp, now.hp)
+	run.shield = mini(run.shield, now.shield)
+	run.breach = minf(run.breach, now.breach)
+	run.whale_wait = now.whale_wait
+	run.revive = now.revive
+	run.time = now.time
+
+
+## Ends the dive that was put aside, as if it had been abandoned: its brass is kept.
+func settle_aside() -> void:
+	run = left_run()
+	end_run(run.won_at > 0.0)
+
+
+func left_run() -> Run:
+	var r := Run.new()
+	r.unpack(aside.now)
+	return r
+
+
+func _forget_aside() -> void:
+	aside = {}
+	if FileAccess.file_exists(_aside_path()):
+		DirAccess.remove_absolute(_aside_path())
+
+
+func _load_aside() -> void:
+	if FileAccess.file_exists(_aside_path()):
+		var data: Variant = FileAccess.open(_aside_path(), FileAccess.READ).get_var()
+		if data is Dictionary and data.get("version", 0) == ASIDE:
+			aside = data
+
+
+func _aside_path() -> String:
+	return save_path.trim_suffix(".json") + "_dive.dat"
 
 
 func _notification(what: int) -> void:

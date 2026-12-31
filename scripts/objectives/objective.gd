@@ -56,6 +56,11 @@ func tick(_dt: float) -> void:
 	pass
 
 
+## Instead of tick() once the room is won: whatever still moves.
+func idle(_dt: float) -> void:
+	pass
+
+
 func anchor_hit(_anchor: Anchor, _from: Vector2, _to: Vector2) -> bool:
 	return false
 

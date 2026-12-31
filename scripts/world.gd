@@ -74,7 +74,7 @@ var _dim := 0.0  ## how dark this room is to begin with
 var _helmet: PointLight2D
 var _hints := []  ## first-time tips waiting their turn
 var _hint_left := 0.0
-var _last_layout := ""
+var last_layout := ""
 var _low_beat := 0.0
 var _muffled := false
 
@@ -94,7 +94,8 @@ func leave() -> void:
 	_set_muffle(false)
 
 
-func start_room(run: Game.Run) -> void:
+## `left` is what leftovers() kept of a room that was already won; the diver comes back to that.
+func start_room(run: Game.Run, left := {}) -> void:
 	leave()
 	enemies.clear()
 	_rising.clear()
@@ -135,11 +136,11 @@ func start_room(run: Game.Run) -> void:
 	_wear_off_curse()
 	var kind := run.kind()
 	var paths := next_rewards(run)
-	var plan := Lobby.plan() if kind == &"lobby" else Terrain.plan(run, kind, _last_layout)
+	var plan := Lobby.plan() if kind == &"lobby" else Terrain.plan(run, kind, last_layout)
 	room = Room.new()
 	_stage.add_child(room)
 	room.build(plan, run.depth, paths.size())
-	_last_layout = room.layout
+	last_layout = room.layout
 	terrain = Terrain.new()
 	terrain.world = self
 	_stage.add_child(terrain)
@@ -195,7 +196,7 @@ func start_room(run: Game.Run) -> void:
 	match kind:
 		&"fight":
 			_waves = Waves.plan(run)
-			if run.objective != &"":
+			if run.objective != &"" and (left.is_empty() or run.objective == &"bells"):  # the bells stay and still ring
 				goal = Objective.make(run.objective)
 				goal.world = self
 				_stage.add_child(goal)
@@ -216,12 +217,14 @@ func start_room(run: Game.Run) -> void:
 			_actors.add_child(lobby)
 			is_clear = true
 			open_doors()
-		&"boss":
+		&"boss" when left.is_empty():
 			_waves = []
 			var at := Vector2(room.rect.get_center().x, room.rect.position.y + room.rect.size.y * 0.36)
 			boss = spawn(run.boss_kind(), at, {boss = true})
 			run.weakness = Game.BOSSES[run.boss_kind()].weakness
 			Game.discover(run.weakness)
+	if not left.is_empty():
+		_put_back(left)
 	_look = Vector2.ZERO
 	_place_camera(1.0)
 	ambience = Ambience.new()
@@ -229,6 +232,44 @@ func start_room(run: Game.Run) -> void:
 	if run.depth + run.room > 0 or Game.meta.tutorial_done:
 		_hints = terrain.hints()
 		_hint_left = 1.2
+
+
+## What a room that is won still holds, for a dive that is put aside. Empty while it is being fought over.
+func leftovers() -> Dictionary:
+	if not is_clear:
+		return {}
+	var left := {at = player.global_position, air = 0, idol = terrain.idol != null and terrain.idol.spent,
+		owed = not shop and Game.run.boss_kind() != &"undertow" and not doors[0].is_open}
+	for p in _pickups:
+		match p.kind:  # what was on its way to the diver has arrived
+			&"pearl": Game.run.pearls += p.worth
+			&"brass": Game.run.brass += p.worth
+			&"air": left.air += 1
+	if shop:
+		left.goods = shop.goods.map(func(g: Shop.Good) -> Array: return [g.id, g.price, g.sold])
+	return left
+
+
+func _put_back(left: Dictionary) -> void:
+	var run := Game.run
+	is_clear = true
+	_waves = []
+	goal_changed.emit("", -1.0)
+	player.global_position = room.nearest_fit(left.at, 6.0)
+	player.anchor.global_position = player.global_position
+	drop(&"air", player.global_position, left.air)
+	if terrain.idol and left.idol:
+		terrain.idol.spend()
+	if shop:
+		for i in shop.goods.size():
+			var g := shop.goods[i]
+			g.id = left.goods[i][0]
+			g.price = left.goods[i][1]
+			g.sold = left.goods[i][2]
+	elif left.owed:
+		later(0.6, pay_reward.bind(&"boss" if run.kind() == &"boss" else run.reward, player.global_position))
+	else:
+		later(0.6, open_doors)
 
 
 ## What the doors out of this room lead to.
@@ -419,6 +460,8 @@ func _spread_out() -> void:
 
 
 func _run_waves(dt: float) -> void:
+	if is_clear and goal:
+		goal.idle(dt)
 	if is_clear or over or hold_waves:
 		return
 	if goal:
@@ -595,8 +638,10 @@ func _wear_off_curse() -> void:
 
 # --------------------------------------------------------------- room rewards
 ## Pays out what the door promised. Doors open once a chest is dealt with.
-func pay_reward(reward: StringName) -> void:
-	var mid := room.nearest_fit(goal.pay_spot() if goal else room.rect.get_center(), 14.0)
+func pay_reward(reward: StringName, at := Vector2.INF) -> void:
+	if at == Vector2.INF:
+		at = goal.pay_spot() if goal else room.rect.get_center()
+	var mid := room.nearest_fit(at, 14.0)
 	match reward:
 		&"pearls":
 			for p in drop(&"pearl", mid, 26):

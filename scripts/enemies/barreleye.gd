@@ -58,7 +58,7 @@ var sheen: PointLight2D
 func ready_up() -> void:
 	title = "the Stargazer"
 	boss = true
-	max_hp = 3800.0
+	max_hp = 5000.0
 	cuts = [0.62, 0.3]
 	radius = 27.0
 	weight = 2000.0

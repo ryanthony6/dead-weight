@@ -22,6 +22,8 @@ func _ready() -> void:
 	ui.to_base.connect(_to_base)
 	ui.to_title.connect(_to_title)
 	ui.abandon_run.connect(_abandon)
+	ui.save_run.connect(_save_and_exit)
+	ui.can_save = can_save
 	world.cleared.connect(_on_cleared)
 	world.door_entered.connect(_on_door)
 	world.player_died.connect(_on_died)
@@ -50,6 +52,35 @@ func _to_title() -> void:
 	ui.show_title()
 
 
+## Whether the dive can be put aside right now: not on the way from one room to the next, and not when somebody is going down.
+func can_save() -> bool:
+	var run := Game.run
+	if run == null or Game.entry.is_empty() or Game.entry.run.depth != run.depth or Game.entry.run.room != run.room:
+		return false
+	if run.hp <= 0:
+		return false
+	if not Game.entry.has("seed"):  # on the way down
+		return true
+	return world.player != null and world.player.state != Player.DEAD and not world.over \
+		and not (is_instance_valid(world.boss) and (world.boss as Boss).dying >= 0.0)
+
+
+func _save() -> void:
+	Game.put_aside(world.leftovers() if Game.entry.has("seed") else {})
+
+
+func _save_and_exit() -> void:
+	_save()
+	_to_title()
+	Game.idle_run()
+
+
+## Closing the window keeps the dive too.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and can_save():
+		_save()
+
+
 ## Every run starts in the lobby and leads back to it.
 func _to_base() -> void:
 	_run_id += 1
@@ -61,11 +92,21 @@ func _to_base() -> void:
 
 func _start_run() -> void:
 	_run_id += 1
-	await _go_to_room(Game.new_run)
+	await _go_to_room(func() -> void:
+		if not Game.aside.is_empty():
+			Game.settle_aside()
+		Game.new_run())
+
+
+## Back into the dive that was put aside.
+func _continue_run() -> void:
+	_run_id += 1
+	await _go_to_room(Game.pick_up, Game.aside)
 
 
 ## Wipes to the room Game.run points at. `swap` puts another run there once the old room is out of sight.
-func _go_to_room(swap := Callable()) -> void:
+## `back` is the dive being picked up again, if it is one.
+func _go_to_room(swap := Callable(), back := {}) -> void:
 	var id := _run_id
 	_busy = true
 	await ui.wipe_out()
@@ -73,17 +114,21 @@ func _go_to_room(swap := Callable()) -> void:
 		return
 	if swap.is_valid():
 		swap.call()
-	if Game.run.room == 0 and Game.run.depth > 0 and Game.run.depth != Game.BASE:
+	var fresh := not back.has("seed")  # not a room they had already reached
+	if Game.run.room == 0 and Game.run.depth > 0 and Game.run.depth != Game.BASE and fresh:
+		if not back.is_empty():
+			Game.wear(back.now)
+		Game.entry = {run = Game.run.pack()}
 		await _sink_to(Game.run.depth)
-		if id != _run_id:
+		if id != _run_id or Game.run.hp <= 0:
 			return
-	if Game.run.room == 0 and Game.run.depth != Game.BASE:
+	if Game.run.room == 0 and Game.run.depth != Game.BASE and fresh:
 		await ui.depth_card(Game.run.depth)
 		if id != _run_id:
 			return
-	enter_room()
+	enter_room({} if fresh else back)
 	await ui.wipe_in()
-	if id == _run_id and Game.run.kind() == &"boss":
+	if id == _run_id and world.boss:
 		if Game.run.depth != Game.CITY:
 			Sfx.play(&"roar")
 		var who: Dictionary = Game.BOSSES[Game.run.boss_kind()]
@@ -107,22 +152,34 @@ func _sink_to(depth: int) -> void:
 	await drop.play(depth - 1)
 	if id != _run_id:
 		return
+	if Game.run.hp <= 0:  # they never got there; the shaft stays up behind the end page
+		_on_died()
+		return
 	await ui.wipe_out()
 	drop.queue_free()
 
 
-func enter_room() -> void:
+func enter_room(back := {}) -> void:
 	var run := Game.run
 	ui.tip("")
 	ui.boss_bar(null)
-	world.start_room(run)
+	var left: Dictionary = back.get("left", {})
+	if run.depth != Game.BASE:
+		Game.entry = {run = run.pack(), seed = back.get("seed", randi()), layout = back.get("layout", world.last_layout)}
+		world.last_layout = Game.entry.layout
+		seed(Game.entry.seed)
+	world.start_room(run, left)
+	if not left.is_empty():
+		run.unpack(back.now)
+	elif not back.is_empty():
+		Game.wear(back.now)
 	ui.bind(world)
 	ui.show_hud(true)
 	room_entered.emit()
 	var theme := StringName(Game.THEMES[run.depth])
 	Sfx.ambience(theme if run.depth != Game.BASE else &"wreck")
-	Sfx.intensity(run.depth != Game.CITY)  # the Sleeper turns it up itself, when it wakes
-	if run.kind() == &"boss":
+	Sfx.intensity(run.depth != Game.CITY and left.is_empty())  # the Sleeper turns it up itself, when it wakes
+	if world.boss:
 		Sfx.music(BOSS_MUSIC.get(run.boss_kind(), &"boss"))
 		ui.boss_bar(world.boss)
 	elif run.kind() in [&"rest", &"lobby"]:
@@ -204,11 +261,24 @@ func _on_lobby_used(what: StringName) -> void:
 		ui.open_book()
 
 
+## Down the hatch: into a new dive, or the choice between that and the one that was put aside.
+func _at_hatch() -> void:
+	var what := UiHatch.NEW
+	if not Game.aside.is_empty():
+		what = await ui.ask_dive(Game.left_run())
+	if what == UiHatch.CONTINUE:
+		_continue_run()
+	elif what == UiHatch.NEW:
+		_start_run()
+	else:
+		world.doors[0].turned_down()
+
+
 func _on_door(reward: StringName) -> void:
 	if _busy:
 		return
 	if reward == Lobby.HATCH:
-		_start_run()
+		_at_hatch()
 		return
 	var run := Game.run
 	if reward == &"surface":

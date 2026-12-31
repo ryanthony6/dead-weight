@@ -581,8 +581,10 @@ func strike(e: Enemy, base: float, how: StringName, dir: Vector2, push: float, f
 		_brisk = 0.0
 		_roll_wait *= 0.5
 		world.fx.ring(e.global_position, 16.0, Art.SKY, 0.22)
-	world.gear.count_hit()
-	if how in [&"throw", &"haul"] and anchor.swing < 0.65:
+	var soft := how in [&"throw", &"haul"] and anchor.swing < 0.65
+	if not soft:  # a tap brings no lightning
+		world.gear.count_hit()
+	else:
 		_soft += 1
 		if _soft == 3:
 			world._hint(&"swing", "Too close to swing. Give the anchor room, and let it land")
@@ -591,7 +593,7 @@ func strike(e: Enemy, base: float, how: StringName, dir: Vector2, push: float, f
 			Sfx.play(&"freeze", 0.1, -8.0)
 		e.chill = 1.4 + 0.8 * run.stacks(&"cold")
 	if run.stacks(&"elmo"):
-		_arc(e, 5.0 * run.stacks(&"elmo") * damage_scale() * (anchor.swing if how in [&"throw", &"haul"] else 1.0))
+		_arc(e, 5.0 * run.stacks(&"elmo") * damage_scale() * (anchor.bite if how in [&"throw", &"haul"] else 1.0))
 	var heavy := heave or how == &"slam"
 	world.charge(0.025 if heave else 0.006)
 	Sfx.play(&"hit_heavy" if heavy else &"hit")

@@ -26,6 +26,8 @@ var _stops_worst := 0
 var _busy_seconds := 0  ## with five stops or more
 var _seconds := 0
 var _held := false
+var _rests := {}  ## --breaks: room -> seconds left until it is broken off [while fighting, once won]
+var _broken := 0
 
 
 static func wanted() -> bool:
@@ -119,6 +121,10 @@ func _process(dt: float) -> void:
 		_stress(int(args.stress))
 	if args.has("perf"):
 		_clock_frame(dt)
+	if args.has("breaks"):
+		_maybe_break(dt)
+	if args.has("god") and is_instance_valid(main.drop):
+		main.drop.god = true
 	for s: Array in shots.duplicate():
 		if time >= s[0]:
 			shots.erase(s)
@@ -216,6 +222,60 @@ func _on_room() -> void:
 	main.world.player.god = args.has("god")
 	if bot:
 		bot.enter()
+
+
+## --breaks: puts the dive aside twice in every room, once in the fight and once after it, and once in every drop. Each
+## time it is read back from the disk and gone on with, and has to be what it was.
+func _maybe_break(dt: float) -> void:
+	if not main.can_save() or get_tree().paused:
+		return
+	var run := Game.run
+	var built := Game.entry.has("seed")
+	var at := "%d.%d%s" % [run.depth, run.room, "" if built else " drop"]
+	if at not in _rests:
+		_rests[at] = [randf_range(0.2, 12.0), randf_range(0.0, 2.8)]
+	var i := int(built and main.world.is_clear)
+	if _rests[at][i] == INF:
+		return
+	_rests[at][i] -= dt
+	if _rests[at][i] > 0.0:
+		return
+	_rests[at][i] = INF
+	var was := _picture(i == 1) if built else {}
+	main._save_and_exit()
+	var now: Dictionary = Game.aside.now
+	Game.aside = {}
+	Game._load_aside()
+	if Game.aside.is_empty():
+		printerr("ERROR: break at %s: nothing came back" % at)
+		_quit(1)
+		return
+	await main._to_base()
+	if built:
+		main.room_entered.connect(_compare.bind(at, was, now, i == 1), CONNECT_ONE_SHOT)
+	_broken += 1
+	print("break %d at %s, %s" % [_broken, at, "won" if i == 1 else "in the fight" if built else "on the way down"])
+	main._continue_run()
+
+
+func _picture(won: bool) -> Dictionary:
+	var w: World = main.world
+	var out := {layout = w.room.layout, doors = w.doors.map(func(d: Door) -> StringName: return d.reward), features = w.terrain.names,
+		props = w.room.prop_cells.size() if not won else 0, idol = w.terrain.idol.position if w.terrain.idol else null}
+	if w.shop:
+		out.goods = w.shop.goods.map(func(g: Shop.Good) -> Array: return [g.id, g.price, g.sold])
+	return out
+
+
+func _compare(at: String, was: Dictionary, now: Dictionary, won: bool) -> void:
+	var is_now := _picture(won)
+	var run := Game.run.pack()
+	for k: String in was:
+		if was[k] != is_now[k]:
+			printerr("ERROR: break at %s: %s was %s, is %s" % [at, k, was[k], is_now[k]])
+	for k: String in now if won else ["hp", "charms", "anchor", "depth", "room", "reward", "curse", "curse_rooms", "objective", "time", "goals"]:
+		if now[k] != run[k]:
+			printerr("ERROR: break at %s: run.%s was %s, is %s" % [at, k, now[k], run[k]])
 
 
 func _shoot(path: String) -> void:

@@ -99,14 +99,9 @@ func _wake() -> void:
 
 
 func tick(dt: float) -> void:
-	_age += dt
 	if not awake and _fight(dt):
 		_wake()
-	for b in bells:
-		b.swing = maxf(0.0, b.swing - dt * 0.7)
-		b.sprite.frame = 0 if b.swing <= 0.0 else (1 if sin(b.swing * 24.0) > 0.0 else 2)
-		b.glow.modulate.a = move_toward(b.glow.modulate.a, 0.6 if b.rung else (0.25 + 0.1 * sin(_age * 3.0) if awake else 0.0), dt * 4.0)
-		b.sprite.self_modulate = Color.WHITE if awake else Color(0.5, 0.52, 0.62)
+	_sway(dt)
 	if left > 0.0:
 		left -= dt
 		if left <= 0.0:
@@ -114,6 +109,20 @@ func tick(dt: float) -> void:
 			world.fx.text(world.player.global_position + Vector2(0, -22), "Too slow", Art.CORAL)
 			_call_wave(GROW[peal] * LATE)
 	_tell()
+
+
+## The last peal swings out after the room is won, and they still answer the anchor.
+func idle(dt: float) -> void:
+	_sway(dt)
+
+
+func _sway(dt: float) -> void:
+	_age += dt
+	for b in bells:
+		b.swing = maxf(0.0, b.swing - dt * 0.7)
+		b.sprite.frame = 0 if b.swing <= 0.0 else (1 if sin(b.swing * 24.0) > 0.0 else 2)
+		b.glow.modulate.a = move_toward(b.glow.modulate.a, 0.6 if b.rung else (0.25 + 0.1 * sin(_age * 3.0) if awake and not world.is_clear else 0.0), dt * 4.0)
+		b.sprite.self_modulate = Color.WHITE if awake or world.is_clear else Color(0.5, 0.52, 0.62)
 	queue_redraw()
 
 

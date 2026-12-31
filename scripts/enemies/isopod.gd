@@ -1,7 +1,7 @@
 class_name Undertaker
 extends Boss
 ## The last boss of the Midnight: a giant isopod in plates that stop nearly everything. He curls up and
-## rolls, and a tight chain across his way puts him on his back, belly up. So does one of his own graves.
+## rolls, and nothing hurts him then, but a tight chain across his way puts him on his back, belly up. So does one of his own graves.
 ## He chains the diver to a headstone; if he rolls into that himself, his plates crack.
 
 const PLATES := 0.42  ## what gets through them
@@ -61,6 +61,7 @@ func ready_up() -> void:
 	boss = true
 	max_hp = 4300.0
 	cuts = [0.64, 0.3]
+	hardens = false
 	radius = 25.0
 	weight = 900.0
 	speed = 36.0
@@ -695,8 +696,18 @@ func open_wide() -> bool:
 	return state == &"back"
 
 
+## Curled up there is nothing to get at, not even for the whale.
+func shut() -> bool:
+	return state in [&"curl", &"roll"]
+
+
 func hurt(hit: Hit) -> bool:
 	if dying >= 0.0 or gone:
+		return false
+	if shut():
+		if hit.kind not in [&"burn", &"chain", &"bolt"]:
+			world.fx.burst(hit.from.lerp(global_position, 0.75) + Vector2(0, -8), Art.SILVER, 8, 130.0)
+			Sfx.play(&"clank", 0.08, 4.0)
 		return false
 	var soft := phase == 3 or not plates.list.is_empty()
 	if open_wide():
@@ -804,6 +815,8 @@ func _paint() -> void:
 	var from: ShaderMaterial = sprite.material
 	for k: String in ["flash", "tint"]:
 		(ball.material as ShaderMaterial).set_shader_parameter(k, from.get_shader_parameter(k))
+	for s: Sprite2D in [sprite, ball]:
+		(s.material as ShaderMaterial).set_shader_parameter("rim", Art.SILVER if shut() and dying < 0.0 else Color(0, 0, 0, 0))
 	var pale := Color(1.16, 1.13, 1.2) if phase == 3 and dying < 0.0 and (_split or state != &"moult") else Color.WHITE
 	sprite.modulate = pale
 	ball.modulate = pale

@@ -5,7 +5,7 @@ extends Enemy
 
 const REACH := 62.0
 const WEDGE := 1.0  ## half the angle it sweeps
-const TELL := 0.85
+const TELL := 0.78
 
 var worm: Shipworm
 var sweeps := 2
@@ -61,7 +61,7 @@ func think(dt: float) -> void:
 func _sweep() -> void:
 	winding = false
 	sweeps -= 1
-	left = 0.75
+	left = 0.68
 	swing = 0.3
 	squash(-0.15)
 	world.shake(2.5)

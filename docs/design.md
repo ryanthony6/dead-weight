@@ -34,6 +34,7 @@ grows when a Heave hits somebody, and one that hits nobody ends it.
 ## Rules
 
 - Every enemy attack is telegraphed, and one hit costs one air.
+- Iron doesn't break shots, not even a cannonball. The whale and charms like Remora, Boiling Wake, Spiked Suit and Polished Iron do.
 - Actions respond on the frame you press. Nothing takes control away for more than 0.2 s.
 - Every new mechanic gives the anchor another job, and every enemy tests it differently.
 - 480x270 base, scaled to fill the window, one shared palette.
@@ -46,6 +47,10 @@ way into the next run is a walk of a second or two, not a menu. The hatch is in 
 
 The locker and the **book** stand on either side of it. The book holds every charm, idol curse and boss weakness, blacked out until the diver has had it
 once, with a count per chapter. A find is saved the moment it is made, so a lost run still leaves something behind.
+
+A dive can be put aside from the pause menu and picked up again at the hatch. A won room comes back as it was left. A fight starts over with
+the same room and crew and what the diver had at its door, less the air, shield and whale used up since, so stopping never heals, pays or
+changes what lies ahead. There is one such dive at a time, and it is gone once the run ends.
 
 ## A run
 
@@ -91,7 +96,8 @@ Two of the six fights in each depth are objective rooms, one early and one late,
 ## Between depths: the Drop
 
 About 25 seconds of sinking down a shaft with the anchor below you. Steer left and right, hold attack to sink faster
-for a better pearl multiplier, dodge broken timbers, mines and fish. Being hit costs pearls, never air.
+for a better pearl multiplier, dodge broken timbers, mines and fish. A hit costs 1 air and 5 pearls, under the same rules as in a room:
+a ward takes it, Second Wind saves you once, and the last air ends the run.
 
 ## The idol
 
@@ -131,7 +137,8 @@ The roll, the zip and the whale make the diver untouchable or clear a room, so n
 | Zip | 2.0 s from landing | 12% sooner per Cork Boots. Throwing and hauling have no wait |
 | Whale | 25 s, and a full meter | The meter keeps filling meanwhile |
 
-**Weight behind it.** The anchor needs a run-up. On less than 56 px of chain it hits softer, down to 40%, and a haul that starts before the anchor
+**Weight behind it.** The anchor needs a run-up. On less than 56 px of chain its weight goes down to 40% (`swing`, which decides
+what it can move or crack) and its damage much faster, to 10% (`bite`): 16% at 15 px, 36% at 30. A tap doesn't count toward Storm Glass either. A haul that starts before the anchor
 has landed has 20% of its force and calls off any ghost anchors. Staying at the end of the chain and letting it land beats hammering at arm's length.
 
 **Slow at first.** The Bower Anchor flies at 360 px/s and comes home at up to 510. Speed is something a run earns: each Whale Grease adds 20% to
@@ -155,7 +162,7 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Undertow** | Trench, room 8 | **Whirlpools.** It opens up to three on the floor that drag everything in. Plant the anchor in one to cork it; the water bursts back up at the eye | **Waterlogged.** The zip takes 60% longer to come back |
 | **The Stargazer** (new, barreleye fish) | The Midnight, room 3 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
 | **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
-| **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
 The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
@@ -196,7 +203,10 @@ blue eyes, tattered lace, a ruff. About 60 to 80 s. Phases at 60% and 25%.
 
 - **Glide.** Swoops across the room with the cloak trailing; the hem cuts. A line warns first.
 - **Candlelight.** Her eight arm tips glow, come off and circle as blue lights, then dart at you one after another.
-- **Ink of light.** She squirts a glowing cloud and two copies of her come out of it. Only the real one has a shadow. Hitting a copy bursts it into sparks.
+- **Ink of light.** She squirts a glowing cloud and three of her come out of it. They circle the diver, glide in turns and change places, and look, move and
+  sound the same. A copy takes 60 damage before it bursts into sparks, with numbers like hers. Only its shadow gives it away: it skips a beat every 1.9 s.
+  After 9 s (8 in the last phase) the copies that are left glow red and fly back to her, and each one gives her 3% of her health, never past a phase
+  she has lost. So does her partner in the last waltz.
 - **The Cloak**, as above. It is announced: she draws the arms up over her head first.
 - **The invitation.** She holds out a hand: 0.6 s of warning, then 1.2 s. A throw that reaches it is caught, and she reels the diver in for a bite. A roll slips the
   chain, a haul wrenches it loose at the price of the Heave streak. A chain already running past her, anchor in the floor, pulls her over.
@@ -258,7 +268,7 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 3800, Lantern 4000, Undertaker 4300, Sleeper 15000. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -314,26 +324,26 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | about 15% | 2 of 7 runs |
-| 1.0, expert | about 25% | 1 of 7 runs |
+| 0.8, good | about 15% | 0 of 7 runs |
+| 1.0, expert | about 25% | 0 of 7 runs |
 
-In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%. Runs end all over the first three stages.
+In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. The figures above are from after that, so runs are now harder than the target. Runs end all over the first three stages.
 
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
 | Boss | Time | Hits taken | In 1.0.0 | Hammering both buttons |
 |---|---|---|---|---|
-| The Shipworm | 99 s | 1.4 | | loses every time |
+| The Shipworm | about 100 s | 2 to 4 | | loses every time |
 | The Bosun | 87 s | 1.0 | 34 s, 0.4 | loses every time |
-| The Morning Star | 97 s | 1.0 | | loses every time |
-| Mother-of-Pearl | 134 s | 6.5 | 56 s, 0.3 | loses every time |
-| The Countess | 157 s | 5.0 | | loses every time |
+| The Morning Star | 139 s | 3.3 | | loses every time |
+| Mother-of-Pearl | about 170 s | 9 | 56 s, 0.3 | loses every time |
+| The Countess | about 150 s | 5 | | loses every time |
 | The Undertow | 145 s | 7.5 | 66 s, 2.3 | loses every time |
-| The Stargazer | 122 s | 9.5 | | loses every time |
-| The Lantern | 196 s | 7.0 | | loses every time |
-| The Undertaker | 176 s | 6.5 | | loses every time |
+| The Stargazer | 86 s | 5 | | loses every time |
+| The Lantern | 185 s | 6 | | loses every time |
+| The Undertaker | 222 s | 9 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
 
-- Clicking attack every 0.12 s (`--spam=left`) builds no streak. With the bot's own dodging it still wins some single fights, always slower.
+- Clicking attack every 0.12 s (`--spam=left`) builds no streak, and at arm's length does 9 damage a second, against 38 for full throws and hauls (it was 20). With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.
 - A winning run should end with under about 100 pearls left. Last measured: 40 on average, with 84 brass and 19 charms.

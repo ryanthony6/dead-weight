@@ -17,6 +17,9 @@ const ASK := 0.6  ## seconds before the hand is out
 const REACH := 20.0  ## how near the chain has to run for her to take it
 const TAUT := 0.6  ## seconds she only holds the chain, before she reels it in
 const REEL := 250.0
+const MASQUE := [0.0, 9.0, 8.0]  ## seconds she dances among her copies, per phase
+const CUE := 1.45  ## between two glides of that dance, whoever takes them
+const HOME := 0.03  ## of her health, for every copy that gets back to her
 const TORN_TIMES := 2.3  ## damage while she lies there with her cloak torn
 
 var plan: Array[StringName] = []
@@ -29,6 +32,10 @@ var spin := 1.0
 var lights: Array[float] = []  ## angles of the candles still circling
 var flare := 0.0  ## how far out they are
 var copies: Array = []
+var masque := 0.0  ## seconds of it left
+var cue := 0.0  ## until the next of the three glides
+var seat := 0  ## her place in the ring, 0..2
+var ring := 0.0  ## and which way that is turned
 var turns := 0  ## glides left in the waltz
 var middle := Vector2.ZERO  ## of the dance
 var thirst := 0.0  ## seconds of it left
@@ -73,6 +80,7 @@ func tempo() -> float:
 func think(dt: float) -> void:
 	timer -= dt
 	_thirst(dt)
+	_masquerade(dt)
 	velocity = Vector2.ZERO
 	var d := to_player()
 	match state:
@@ -127,17 +135,16 @@ func think(dt: float) -> void:
 			if timer <= 0.0:
 				_split()
 		&"fan":  # out of the cloud, one of three
-			global_position = global_position.lerp(aim, 1.0 - exp(-9.0 * dt))
+			global_position = global_position.lerp(place(seat), 1.0 - exp(-9.0 * dt))
 			sprite.frame = int(age * 6.0) % 4
 			face(d)
 			if timer <= 0.0:
 				gone = false
-				enter(&"among", 0.3 + 0.8 / tempo() * (randi() % 3))
+				enter(&"among", 0.0)
 		&"among":
-			sprite.frame = int(age * 6.0) % 4
-			face(d)
-			if timer <= 0.0:
-				_aim_glide(0.68)
+			sway(self, seat, dt)
+			if masque <= 0.0:
+				_rest(0.5)
 		&"cloak_wind":
 			sprite.frame = 4
 			face(d)
@@ -417,6 +424,8 @@ func _glide(dt: float) -> void:
 	if turns > 0:
 		orbit = (global_position - middle).angle()
 		enter(&"waltz", 0.55)
+	elif masque > 0.0:
+		enter(&"among", 0.0)
 	elif glides > 0:
 		_aim_glide(0.62)
 	else:
@@ -452,23 +461,83 @@ func _copy() -> Node:
 	return c
 
 
-## Three of her come out of the cloud. Only one throws a shadow.
+## Three of her come out of the cloud and dance round the diver, taking turns to glide and changing places.
+## They look and sound the same. Only the shadow of a copy skips a beat now and then.
 func _split() -> void:
+	if thirst > 0.0:  # the red would give her away
+		_sober()
+	lights.clear()
 	gone = true
 	world.fx.disc(global_position + Vector2(0, -20), 46.0, Art.SKY, 0.35)
 	world.fx.burst(global_position + Vector2(0, -20), Art.SKY, 34, 190.0, {size = 4.0, life = 0.8})
 	world.fx.burst(global_position + Vector2(0, -20), Art.MINT, 14, 120.0, {size = 3.0, life = 0.9})
 	world.shake(2.5)
-	var p := world.player.global_position
-	var start := randf() * TAU
-	var spots: Array[Vector2] = []
-	for i in 3:
-		spots.append(_inside(p + Vector2.from_angle(start + i * TAU / 3.0) * Vector2(118.0, 100.0)))
-	spots.shuffle()
-	aim = spots[0]
+	middle = world.player.global_position
+	ring = randf() * TAU
+	var seats := [0, 1, 2]
+	seats.shuffle()
+	seat = seats[0]
+	masque = MASQUE[phase - 1]
+	cue = 1.0
 	enter(&"fan", 0.55)
 	for i in 2:
-		_copy().fan_out(self, spots[i + 1], 0.85 + 0.8 / tempo() * (i + (0 if randf() < 0.5 else 1)))
+		_copy().fan_out(self, seats[i + 1])
+	world._hint(&"boss_copies", "Burst her copies before they go back to her, or she drinks them")
+
+
+func place(i: int) -> Vector2:
+	return _inside(middle + Vector2.from_angle(ring + i * TAU / 3.0) * Vector2(116.0, 96.0))
+
+
+## How all three of them move while they wait for their turn.
+func sway(who: Enemy, i: int, dt: float) -> void:
+	who.global_position = who.global_position.move_toward(place(i), 210.0 * dt)
+	who.sprite.frame = int(age * 6.0 + i * 1.7) % 4
+	who.sprite.offset.y = FLOAT.y + sin(age * 3.0 + i * 2.1) * 2.0
+	who.face(who.to_player())
+
+
+## Picks who glides next, and has them change places behind the diver's back. When the time is up, whoever is left goes home to her.
+func _masquerade(dt: float) -> void:
+	if masque <= 0.0:
+		return
+	masque -= dt
+	ring += 0.5 * dt
+	middle = middle.lerp(world.player.global_position, 1.0 - exp(-1.6 * dt))
+	copies = copies.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not c.dead)
+	if copies.is_empty():
+		masque = 0.0
+		return
+	if masque <= 0.0:
+		for c: Variant in copies:
+			c.go_home()
+		return
+	cue -= dt
+	if cue > 0.0 or masque < 0.9:
+		return
+	cue = CUE / tempo()
+	var idle := copies.filter(func(c: Variant) -> bool: return c.waiting())
+	if state == &"among":
+		idle.append(self)
+	if idle.is_empty():
+		return
+	var one: Variant = idle.pick_random()
+	var other: Variant = idle.pick_random()
+	if other != one:
+		var was: int = one.seat
+		one.seat = other.seat
+		other.seat = was
+	if one == self:
+		glides = 1
+		_aim_glide(0.68)
+	else:
+		one.take_turn(0.68)
+
+
+## A copy is back, and with it what it was made of.
+func take_back(from: Vector2) -> void:
+	_drink(max_hp * HOME, from)
+	world.fx.text(global_position + Vector2(0, -66), "Whole again", Art.CORAL, 10, 1.1)
 
 
 # --------------------------------------------------------------------- cloak
@@ -565,7 +634,8 @@ func _waltz(dt: float) -> void:
 		turns -= 1
 		if turns <= 0 or _partner() == null:
 			turns = 0
-			_send_off()
+			if _partner():
+				_partner().call(&"go_home")
 			_rest(0.6)
 		elif turns % 2:
 			_partner().call(&"cut_in")
@@ -595,6 +665,7 @@ func _break_off() -> void:
 	_let_go()
 	lights.clear()
 	turns = 0
+	masque = 0.0
 	gone = false
 	_send_off()
 	sprite.rotation = 0.0
@@ -616,6 +687,10 @@ func on_phase(_n: int) -> void:
 
 func feed(from: Vector2) -> void:
 	drunk = mini(drunk + 1, 3)
+	if masque > 0.0:  # without showing which of the three it went to
+		hp = minf(max_hp, hp + max_hp * 0.02)
+		world.fx.text(from + Vector2(0, -34), "She drinks", Art.CORAL)
+		return
 	super(from)
 
 
@@ -625,7 +700,7 @@ func on_death() -> void:
 
 
 func can_shrug() -> bool:
-	return state not in [&"start", &"cloak", &"glide", &"fan", &"hand_wind", &"hand", &"reel", &"torn"]
+	return masque <= 0.0 and state not in [&"start", &"cloak", &"glide", &"fan", &"hand_wind", &"hand", &"reel", &"torn"]
 
 
 func die(hit: Hit) -> void:
@@ -748,6 +823,14 @@ func advice(p: Player) -> Dictionary:
 		return _hunt_drops(here, iron)
 	if (thirst > 0.25 and state != &"torn") or state == &"blood_wind":  # hold back
 		return {wait = true, plant = true, stand = global_position + global_position.direction_to(here) * 110.0}
+	if masque > 0.0 and not gone:  # it can't tell them apart either: a fresh guess every so often
+		var all := copies.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not c.dead and not c.gone)
+		all.append(self)
+		var one: Enemy = all[int(age / 1.6) * 7 % all.size()]
+		return {at = one.global_position, stand = one.global_position + one.global_position.direction_to(here) * 88.0, must = true}
+	for c: Variant in copies:
+		if is_instance_valid(c) and not c.dead and c.state == c.BACK:
+			return {at = c.global_position, stand = c.global_position + c.global_position.direction_to(here) * 88.0, must = true}
 	if state != &"cloak":
 		return {wait = gone}
 	if iron.state == Anchor.STUCK and iron.global_position.distance_to(here) > 40.0:
