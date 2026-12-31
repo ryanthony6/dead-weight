@@ -2,10 +2,10 @@ class_name Shop
 extends Node2D
 ## The octopus at the rest stop. A breath of air, three charms and a fresh look at the shelves, paid in pearls.
 
-const PRICE := [40, 60, 85]  ## by tier
+const PRICE := [68, 102, 145]  ## by tier
 const DEEPER := 0.6  ## charms cost this much more with every depth
-const AIR_PRICE := 15
-const RESTOCK_PRICE := 15  ## and as much again each time
+const AIR_PRICE := 25
+const RESTOCK_PRICE := 25  ## and as much again each time
 const LINES := ["Mind the damp.", "No refunds. No surface.", "Everything's slightly wet.", "You look heavy."]
 
 
@@ -107,7 +107,7 @@ func buy() -> bool:
 	run.pearls -= cost(near)
 	if near.id == &"air":
 		run.hp += 1
-		near.price += 10  # refills get dearer
+		near.price += 17  # refills get dearer
 		world.prompt.emit(_describe(near))
 		Sfx.play(&"air")
 	elif near.id == &"restock":

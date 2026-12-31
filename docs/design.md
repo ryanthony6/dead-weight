@@ -314,10 +314,10 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | 25 to 35% | 5 of 24 runs |
-| 1.0, expert | 40 to 50% | 16 of 48 runs |
+| 0.8, good | 25 to 35% | 6 of 24 runs |
+| 1.0, expert | 40 to 50% | 7 of 24 runs |
 
-Before boss stuns were cut to 40% and the charms toned down it was 7 of 24 and 11 of 24. Runs now end all over the first three stages.
+In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. More rooms mean more charms, so shop prices went up by 70% to hold runs back a little. Runs end all over the first three stages.
 
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
@@ -331,9 +331,9 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Undertow | 145 s | 7.5 | 66 s, 2.3 | loses every time |
 | The Stargazer | 122 s | 9.5 | | loses every time |
 | The Lantern | 196 s | 7.0 | | loses every time |
-| The Undertaker | 194 s | 9.5 | | loses every time |
+| The Undertaker | 176 s | 6.5 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak. With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.
-- A winning run should end with under about 100 pearls left. Last measured: 47 on average, and 65 to 83 brass.
+- A winning run should end with under about 100 pearls left. Last measured: 42 on average, with 87 brass and 24 charms.
