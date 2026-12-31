@@ -222,8 +222,8 @@ blue eyes, tattered lace, a ruff. About 60 to 80 s. Phases at 60% and 25%.
 - **Glide.** Swoops across the room with the cloak trailing; the hem cuts. A line warns first.
 - **Candlelight.** Her eight arm tips glow, come off and circle as blue lights, then dart at you one after another.
 - **Ink of light.** She squirts a glowing cloud and three of her come out of it. They circle the diver, glide in turns and change places, and look, move and
-  sound the same. A copy takes 60 damage before it bursts into sparks, with numbers like hers. Only its shadow gives it away: it skips a beat every 1.9 s.
-  After 9 s (8 in the last phase) the copies that are left glow red and fly back to her, and each one gives her 3% of her health, never past a phase
+  sound the same. A copy takes 45 damage before it bursts into sparks, with numbers like hers. Only its shadow gives it away: it skips a beat every 1.9 s.
+  After 6.5 s (5.5 in the last phase) the copies that are left glow red and fly back to her, and each one gives her 2% of her health, four times in a phase at most, never past a phase
   she has lost. So does her partner in the last waltz.
 - **The Cloak**, as above. It is announced: she draws the arms up over her head first.
 - **The invitation.** She holds out a hand: 0.6 s of warning, then 1.2 s. A throw that reaches it is caught, and she reels the diver in for a bite. A roll slips the
