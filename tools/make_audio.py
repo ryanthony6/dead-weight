@@ -1227,6 +1227,204 @@ def fx_gnaw():
     return drive(mix(*parts, (rubble(7, 0.8, 0.4, 0.4), 0.35, 0.1)), 1.7)
 
 
+def slab(d, f0, f1):
+    """Stone dragged against stone: grit that turns over faster or slower as it moves."""
+    n = int(d * SR)
+    turn = 0.4 + 0.6 * np.sin(np.pi * np.cumsum(np.linspace(f0, f1, n)) / SR) ** 2
+    return noise(d, 90, 480) * turn + noise(d, 380, 1500) * turn ** 2 * 0.45
+
+
+def fx_plate_down():
+    d = 0.3
+    return drive(mix((slab(d, 34, 16) * np.interp(tt(d), [0, 0.01, 0.2, d], [0, 1, 0.8, 0.2]), 0.8, 0), (thump(0.12, 170, 80, 0.08), 0.7, 0),
+                     (thump(0.18, 130, 40, 0.14), 1.4, 0.24), (noise(0.1, 120, 900) * decay(3200, 0.04), 0.7, 0.24)), 1.6)
+
+
+def fx_plate_up():
+    d = 0.3
+    return drive(mix((slab(d, 16, 38) * np.interp(tt(d), [0, 0.01, 0.25, d], [0, 0.8, 1, 0.2]), 0.8, 0), (thump(0.1, 120, 90, 0.07), 0.6, 0),
+                     (thump(0.12, 260, 120, 0.08), 1.0, 0.27), (clang(0.1, [349, 562, 880], 0.05), 0.4, 0.27)), 1.5)
+
+
+def fx_sunbeam():
+    # Played again every 0.8 s while the beam is there, like ball_roll. Every tone fits 0.8 s a whole number of times, so the copies join up.
+    d = 0.9
+    t = tt(d)
+    warm = sum(g * np.sin(2 * np.pi * f * t + i) for i, (f, g) in enumerate(((175, 0.9), (176.25, 0.2), (350, 0.7), (440, 0.5), (523.75, 0.45), (700, 0.25), (1047.5, 0.14))))
+    shimmer = 0.8 + 0.2 * np.sin(2 * np.pi * 7.5 * t)
+    env = np.sin(np.clip(np.minimum(t, d - t) / 0.1, 0, 1) * np.pi / 2) ** 1.5
+    return (warm * shimmer * 0.4 + noise(d, 700, 2400) * 0.12 * shimmer ** 2) * env
+
+
+def fx_spears_ready():
+    # A warning: points knocking against the underside of the floor, closer and closer together.
+    parts = [(thump(0.1, 200, 110, 0.07), 0.6, 0)]
+    for i, at in enumerate((0, 0.13, 0.24, 0.33, 0.40, 0.46)):
+        f = 880 * 1.06 ** i
+        parts.append((clang(0.07, [f, f * 1.51, f * 2.37], 0.045) + noise(0.07, 900, 3800) * decay(2240, 0.006) * 0.6, 0.6 + i * 0.07, at))
+    return drive(mix(*parts, (noise(0.5, 80, 340) * bell_env(16000, 0.8), 0.3, 0)), 1.4)
+
+
+def fx_spears_up():
+    d = 0.3
+    blade = sum(np.sin(2 * np.pi * f * tt(d) + f) for f in (1245, 1262, 1868, 2490)) * decay(int(d * SR), 0.22, 0.002) / 4
+    return drive(mix((sweep_noise(0.16, 700, 3200) * decay(int(0.16 * SR), 0.12, 0.003), 0.9, 0), (blade, 0.6, 0.02), (thump(0.2, 230, 62, 0.14), 1.2, 0),
+                     (clang(0.2, [311, 497, 784], 0.12), 0.5, 0.01)), 1.8)
+
+
+def fx_hoplite_step():
+    # Bronze on marble, with a scale or two shaking after it. Heard constantly, so it is short and dull.
+    return mix((thump(0.1, 170, 85, 0.07), 1.0, 0), (noise(0.03, 250, 1500) * decay(960, 0.012), 0.6, 0), (clang(0.07, [587, 941], 0.035), 0.22, 0.012),
+               (clang(0.05, [784, 1243], 0.025), 0.14, 0.05))
+
+
+def fx_hoplite_thrust():
+    n = int(0.2 * SR)
+    return drive(mix((sweep_noise(0.2, 500, 2100) * bell_env(n, 0.35), 0.9, 0), (thump(0.14, 210, 85, 0.1), 0.9, 0),
+                     (clang(0.18, [659, 1050, 1661], 0.1), 0.45, 0.07)), 1.5)
+
+
+def fx_ray_glide():
+    d = 0.7
+    n = int(d * SR)
+    wing = 0.6 + 0.4 * np.sin(2 * np.pi * 3 * tt(d))
+    return mix((sweep_noise(d, 620, 260) * bell_env(n, 0.2) * wing, 0.8, 0), (np.sin(glide(d, 294, 220)) * bell_env(n, 0.2), 0.25, 0))
+
+
+def fx_ray_zap():
+    # Cleaner than zap: one bright snap, then a buzz that slides away.
+    d = 0.32
+    ph = glide(d, 1319, 330, 2.2)
+    buzz = bandpass(np.sign(np.sin(ph)) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 55 * tt(d)))), 250, 3200)
+    return drive(mix((buzz * decay(int(d * SR), 0.22), 0.6, 0), (noise(0.03, 900, 4600) * decay(960, 0.012), 0.9, 0), (thump(0.12, 260, 90, 0.08), 0.7, 0)), 1.6)
+
+
+def rubber(d, f, bounce, rate):
+    """A big belly set swinging: a low note that wobbles less and less."""
+    t = tt(d)
+    ph = 2 * np.pi * np.cumsum(f * (1 + bounce * np.exp(-t * 5 / d) * np.sin(2 * np.pi * rate * t))) / SR
+    return np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)
+
+
+def fx_flop():
+    # The slap of skin comes first, then all the rest of him.
+    d = 0.9
+    slap = noise(0.07, 450, 3000) * decay(2240, 0.025) + noise(0.07, 200, 1100) * decay(2240, 0.045)
+    return drive(mix((slap, 1.1, 0), (thump(d, 160, 28, 0.6, 4), 1.5, 0), (noise(0.6, 45, 700) * decay(19200, 0.3), 1.0, 0),
+                     (rubber(0.6, 92, 0.3, 11) * decay(19200, 0.5, 0.03), 0.4, 0.07), (splash(0.7, 0.4), 0.5, 0.04), (droplets(9, 0.35, 0.8, 300, 800), 0.25, 0)), 2.0)
+
+
+def fx_belly_bounce():
+    d = 0.42
+    return drive(mix((rubber(d, 150, 0.42, 15) * decay(int(d * SR), 0.36, 0.002), 0.7, 0), (thump(0.14, 190, 70, 0.1), 1.0, 0),
+                     (noise(0.04, 300, 1900) * decay(1280, 0.014), 0.6, 0), (blip(0.12, 210, 430, 0.1), 0.35, 0.16)), 1.4)
+
+
+def fx_munch():
+    # Three bites, crust first, and a swallow.
+    parts = []
+    for i, at in enumerate((0, 0.17, 0.33)):
+        n = int(0.11 * SR)
+        chew = noise(0.11, 350, 2700) * (0.25 + 0.75 * (rng.random(12).repeat(n // 12 + 1)[:n] > 0.45)) * decay(n, 0.09, 0.002)
+        parts += [(chew, 0.9 - i * 0.15, at), (thump(0.09, 230, 105, 0.06), 0.8, at), (blip(0.06, 330, 240, 0.05), 0.35, at + 0.06)]
+    return drive(mix(*parts, (blip(0.13, 300, 130, 0.11), 0.8, 0.5)), 1.5)
+
+
+def fx_sandwich_drop():
+    # A soft pat, then two small notes going the wrong way.
+    d = 0.5
+    t = tt(d)
+    f = np.interp(t, [0, 0.16, 0.2, 0.32, d], [440, 440, 349.2, 349.2, 311]) * (1 + 0.012 * np.sin(2 * np.pi * 7 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    sad = (np.sin(ph) + 0.4 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)) * np.interp(t, [0, 0.02, 0.14, 0.18, 0.21, d], [0, 1, 0.7, 0.35, 0.9, 0])
+    return mix((thump(0.1, 190, 85, 0.07), 1.0, 0), (noise(0.07, 200, 1300) * decay(2240, 0.03), 0.6, 0), (sad, 0.38, 0.1))
+
+
+def voice(times, freqs, formants, breath=0.1):
+    """A throat without words. formants: (Hz, gain)."""
+    d = times[-1]
+    n = int(d * SR)
+    ph = np.cumsum(np.interp(tt(d), times, freqs) * (1 + 0.012 * bandpass(rng.standard_normal(n), 0, 30) * 20)) / SR % 1
+    src = np.exp(-6 * ph) - 0.166 + noise(d, 300, 3000) * breath
+    out = sum(bandpass(src, f * 0.82, f * 1.2, 2) * g for f, g in formants)
+    return out / np.abs(out).max()
+
+
+def fx_okay():
+    # One dry grunt, lips shut at the end. He has seen worse.
+    d = 0.27
+    hm = voice([0, 0.07, d], [118, 132, 88], [(300, 1.0), (560, 0.9), (1050, 0.45), (2200, 0.15)], 0.06)
+    return drive(hm * np.interp(tt(d), [0, 0.012, 0.09, 0.17, d], [0, 1, 0.85, 0.4, 0]), 1.4)
+
+
+TRANSFORM_HIT = 2.7  # seconds
+
+
+def fx_transform():
+    # Light climbing through an F major chord for 2.7 s, a held breath, and he is gold.
+    up = TRANSFORM_HIT - 0.08
+    n = int(up * SR)
+    x = tt(up) / up
+    rise = np.zeros(n)
+    for k, f in enumerate((87.3, 130.8, 174.6, 261.6, 349.2, 440.0, 523.3)):  # each note joins later and all of them end an octave up
+        ph = 2 * np.pi * np.cumsum(f * 2 ** (x ** 2.5)) / SR
+        rise += (np.sin(ph) + 0.35 * np.sin(2.004 * ph)) * np.clip((x + 0.1 - k * 0.09) / 0.2, 0, 1) / (1 + 0.15 * k)
+    rise *= (0.8 + 0.2 * np.sin(2 * np.pi * np.cumsum(np.linspace(4, 17, n)) / SR)) * (0.55 + 0.45 * x ** 1.5) * np.minimum(1, np.arange(n)[::-1] / 1200)
+    parts = [(rise, 0.13, 0), (sweep_noise(up, 300, 3200) * x ** 2 * np.minimum(1, np.arange(n)[::-1] / 1200), 0.2, 0), (thump(0.4, 110, 45, 0.3), 0.35, 0)]
+    for i in range(16):  # sparks, closer and closer together
+        f = (698.5, 880.0, 1046.5, 1396.9)[i % 4]
+        parts.append((clang(0.3, [f, f * 2.01], 0.2), 0.05 + 0.008 * i, up * (i / 16) ** 0.6))
+    ring = sum(tone(0.8, f, None, 0.4, 2800) for f in (174.6, 261.6, 349.2, 440.0, 523.3)) * decay(int(0.8 * SR), 0.8, 0.004)
+    parts += [(thump(0.8, 190, 32, 0.6, 4), 1.4, TRANSFORM_HIT), (noise(0.5, 200, 3400) * decay(16000, 0.2), 0.8, TRANSFORM_HIT), (ring, 0.22, TRANSFORM_HIT),
+              (clang(0.8, [698.5, 1046.5, 1396.9, 2093], 0.8), 0.6, TRANSFORM_HIT)]
+    return drive(mix(*parts), 1.5)
+
+
+def fx_flex():
+    # The last hit of transform, small: brass, a struck gong and the air leaving.
+    d = 0.7
+    n = int(d * SR)
+    horns = sum(tone(d, f, None, 0.4, 2600) for f in (174.6, 261.6, 349.2, 440.0)) * decay(n, 0.5, 0.008)
+    return drive(mix((horns, 0.26, 0), (clang(d, [698.5, 1046.5, 1568, 2093], 0.5), 0.6, 0), (thump(0.4, 210, 46, 0.28), 1.1, 0),
+                     (sweep_noise(0.4, 1800, 500) * decay(12800, 0.25, 0.004), 0.5, 0)), 1.6)
+
+
+def fx_punch():
+    # A fist of bronze: tighter and deeper than smack.
+    return drive(mix((thump(0.28, 240, 44, 0.18, 4), 1.4, 0), (noise(0.05, 350, 2800) * decay(1600, 0.02), 1.0, 0), (noise(0.18, 80, 800) * decay(5760, 0.08), 0.8, 0),
+                     (clang(0.2, [220, 353, 587], 0.11), 0.4, 0.003)), 2.3)
+
+
+def fx_pant():
+    # In, and out. He should have warmed up.
+    ah = ((640, 1.0), (1100, 0.8), (2300, 0.4))
+    out = []
+    for d, peaks, peak in ((0.33, ((900, 0.8), (1700, 1.0), (2900, 0.5)), 0.6), (0.42, ah, 0.2)):
+        src = rng.standard_normal(int(d * SR))
+        x = sum(bandpass(src, f * 0.8, f * 1.25) * g for f, g in peaks)
+        out.append(x / np.abs(x).max() * bell_env(len(x), peak) ** 0.7)
+    groan_ = voice([0, 0.1, 0.42], [128, 118, 86], ah, 0.2) * bell_env(int(0.42 * SR), 0.2)
+    return mix((out[0], 0.6, 0), (out[1], 0.8, 0.37), (groan_, 0.4, 0.37))
+
+
+def fx_pop_back():
+    # Pop, and then the air goes out of him.
+    d = 0.6
+    t = tt(d)
+    flap = 0.4 + 0.6 * np.exp(-3 * (np.cumsum(np.linspace(46, 17, len(t))) / SR % 1))
+    f = 330 * (92 / 330) ** (t / d) * (1 + 0.07 * np.sin(2 * np.pi * 9 * t))
+    ph = np.cumsum(f) / SR % 1
+    raspberry = bandpass(np.where(ph < 0.3, 1.0, -0.4), 90, 1700) * flap * np.interp(t, [0, 0.02, 0.35, d], [0, 1, 0.8, 0])
+    return drive(mix((blip(0.09, 260, 880, 0.07), 1.0, 0), (noise(0.03, 500, 3400) * decay(960, 0.01), 0.9, 0), (thump(0.1, 260, 110, 0.07), 0.8, 0),
+                     (raspberry, 0.5, 0.07), (noise(d, 500, 2000) * decay(len(t), 0.5, 0.02), 0.2, 0.07)), 1.4)
+
+
+def fx_wave_bye():
+    # The first notes of his own tune, on something small.
+    notes = ((523.3, 0), (523.3, 0.15), (698.5, 0.23), (784.0, 0.38), (880.0, 0.46), (698.5, 0.61), (1046.5, 0.69))
+    return mix(*((chime([f], 0, 0.3, 0.2, 2800), 0.6, at) for f, at in notes), (blip(0.09, 420, 800, 0.07), 0.25, 0.8))
+
+
 # Peak level in dBFS. Things heard constantly sit under things that matter.
 FX = {
     "throw": -8, "heave": -4, "thunk": -7, "land": -9, "haul": -9, "catch": -8, "catch_heave": -5, "zip": -8, "slam": -4,
@@ -1249,6 +1447,9 @@ FX = {
     "flip": -5, "dig": -9, "shed": -7, "moult": -8,
     "fuse": -10, "noose": -5, "thread_snap": -8, "thunderclap": -5, "wave_rise": -5, "wave_crash": -3, "ink_spread": -9, "flash": -6,
     "warm_light": -11, "grave": -8, "gnaw": -8,
+    "plate_down": -8, "plate_up": -10, "sunbeam": -12, "spears_ready": -9, "spears_up": -6, "hoplite_step": -17, "hoplite_thrust": -8,
+    "ray_glide": -15, "ray_zap": -8, "flop": -3, "belly_bounce": -7, "munch": -9, "sandwich_drop": -11, "okay": -9, "transform": -3,
+    "flex": -5, "punch": -5, "pant": -11, "pop_back": -7, "wave_bye": -10,
 }
 
 
@@ -1299,6 +1500,8 @@ def table(voice, f):
         "tri": (lambda k: (k % 2) * (-1) ** ((k - 1) // 2) / k ** 2 + (0.07 / k if k < 12 else 0), 2400),
         "reed": (lambda k: (1.0, 0.75, 0.62, 0.3, 0.34, 0.14, 0.16, 0.08, 0.06, 0.04)[k - 1] if k <= 10 else 0, 4200),
         "sine": (lambda k: float(k == 1), 9000),
+        "horn": (lambda k: (0.8, 1.0, 0.85, 0.6, 0.45, 0.3, 0.2, 0.12, 0.07, 0.04)[k - 1] if k <= 10 else 0, 3600),
+        "tuba": (lambda k: (1.0, 0.85, 0.5, 0.3, 0.16, 0.08, 0.04)[k - 1] if k <= 7 else 0, 900),
     }[voice]
     count = max(1, int(ceiling / f))
     key = (voice, min(count, 60))
@@ -1354,6 +1557,14 @@ def play_note(voice, m, dur, gate=0.9):
                   ("sine", 3.01, 0.07, 0, 0))
     if voice == "harpsi":  # plucked, thin and a little cruel
         return go(adsr(held, 0.002, 0.45, 0.06, 0.1), ("pulse", 1, 0.7, 0, 0), ("pulse", 2.003, 0.3, 0, 0.3))
+    if voice == "harp":  # a plucked string that is left to ring
+        return go(adsr(held, 0.002, 0.8, 0.1, 0.45), ("tri", 1, 0.8, 0, 0), ("sine", 2.001, 0.3, 0, 0), ("sine", 3.003, 0.1, 0, 0.2))
+    if voice == "brass":  # soft horns: the edge of the note arrives a little after the note
+        env = adsr(held, 0.03, 0.5, 0.8, 0.12)
+        edge = np.clip(np.arange(len(env)) / SR / 0.09, 0, 1)
+        return env * (0.45 * osc("sine", f, len(env), 0.003) + (osc("horn", f, len(env), 0.003) * 0.4 + osc("horn", f * 1.005, len(env), 0.003, 4.6, phase=0.4) * 0.3) * edge)
+    if voice == "tuba":
+        return go(adsr(held, 0.018, 0.22, 0.6, 0.06), ("tuba", 1, 0.9, 0, 0), ("sine", 1, 0.3, 0, 0))
     if voice in ("choir", "memory"):
         # choir: detuned voices singing "ah", none of them together. memory: a tune played on something that is winding down.
         env = adsr(held, 0.3, 1.2, 0.85, 0.7) if voice == "choir" else adsr(held, 0.02, 1.4, 0.35, 0.6)
@@ -1384,6 +1595,8 @@ def drum(kind):
         return thump(0.24, 190, 88, 0.17, 2)
     if kind == "w":
         return (np.sin(2 * np.pi * 640 * tt(0.06)) + 0.5 * np.sin(2 * np.pi * 985 * tt(0.06))) * decay(1920, 0.035) * 0.6
+    if kind == "z":  # finger cymbals
+        return clang(0.5, [2093, 3151, 4710], 0.35) * 0.3
     if kind == "a":  # anchor chain dropped on iron
         return clang(0.4, [174, 283, 467, 721], 0.28) * 0.6 + noise(0.4, 300, 2200) * decay(12800, 0.05) * 0.4
     if kind == "G":  # something enormous landing
@@ -2112,6 +2325,166 @@ def m_barreleye():
     return s.finish(4, 0.45)
 
 
+def m_atlantis(calm=False):
+    """A city that still stands, on a bright morning. D major with a raised fourth, horns for the tune, harps for the water, and a bass that walks."""
+    s = Song(0.25, 8, 36)
+    ca = ["D", "E", "G", "D", "Bm", "E", "A", "D"]
+    a1 = ("D5:3 E5:1 F#5:2 A5:2 | G#5:3 F#5:1 E5:4 | B5:3 A5:1 G5:2 D5:2 | F#5:6 r:2 | "
+          "D6:3 C#6:1 B5:2 F#5:2 | G#5:3 A5:1 B5:4 | C#6:2 B5:1 A5:1 E5:2 G5:2 | F#5:3 E5:1 D5:2 A4:2")
+    a2 = ("D5:3 E5:1 F#5:2 A5:2 | G#5:3 F#5:1 E5:4 | B5:3 A5:1 G5:2 D5:2 | F#5:6 r:2 | "
+          "D6:3 C#6:1 B5:2 F#5:2 | G#5:3 A5:1 B5:4 | C#6:2 B5:1 A5:1 E5:2 C#6:2 | D6:6 r:2")
+    cb = ["G", "D", "A", "Bm", "G", "D", "E", "A"]
+    b = ("D6:4 B5:2 D6:2 | A5:6 F#5:2 | E5:2 A5:2 C#6:3 B5:1 | B5:4 F#5:4 | "
+         "B5:3 A5:1 G5:2 B5:2 | A5:4 D5:2 F#5:2 | G#5:3 B5:1 E6:4 | C#6:2 B5:2 A5:4")
+    cc = ["D", "C", "G", "A"]
+    c = "A5:4 D6:4 | G5:4 E6:4 | D6:4 B5:4 | C#6:4 E6:4"
+    walk = [(0, "r", 2), (2, "t", 2), (4, "f", 2), (6, "t", 2)]
+    stride = [(0, "r", 1.5), (2, "t", 1), (3, "f", 1), (4, "o", 1.5), (6, "f", 1), (7, "t", 1)]
+    peal = [5, None, 3, None, 4, None, 2, None]
+    water = [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1]
+    form = ((0, ca, a1), (8, ca, a2), (16, cb, b), (24, ca, a2))
+    if calm:
+        for bar, ch, tune in form:
+            s.tune(tune, bar, "harp" if bar in (0, 16) else "bell", 0.34 if bar in (0, 16) else 0.22, 0, 0.6)
+            s.arp(ch, bar, [0, None, 2, None, 3, None, 4, None], 1, 0.15, "harp", 57, 0.6)
+            s.comp(ch, bar, [0], 8, 0.05, "pad", 57)
+            s.bass(ch, bar, [(0, "r", 3), (4, "f", 3)], 0.36)
+            s.drums(bar, 8, {"K": "x.......", "z": "....-..."}, 0.22)
+        s.tune(c, 32, "bell", 0.26, 0, 0.8)
+        s.arp(cc, 32, water, 0.5, 0.11, "harp", 57, 0.6)
+        s.comp(cc, 32, [0], 8, 0.06, "pad", 57)
+        s.bass(cc, 32, [(0, "r", 6)], 0.36)
+        s.drums(32, 4, {"z": "x..."}, 0.2)
+        return s.finish(3, 0.5, 7500)
+    beat = {"k": "X...x.x.", "s": "..x...X.", "h": "x-x-x-xx", "z": "x...-..."}
+    fill = {"k": "X...x...", "s": "..x.xxXX", "t": "..x..xx."}
+    for bar, ch, tune in form:
+        full = bar >= 16
+        s.tune(tune, bar, "brass", 0.33, 0, 0.3)
+        s.tune(tune, bar, "lead", 0.1 if bar else 0.06, 0, 0.3)
+        if bar:
+            s.tune(tune, bar, "brass", 0.2, 0, 0.2, harmony=ch)
+        if full:
+            s.tune(tune, bar, "bell", 0.12, 1 if bar == 24 else 0, 0.5)
+        s.arp(ch, bar, water, 0.5, 0.15, "harp", 62, 0.4)
+        s.arp(ch, bar, peal, 1, 0.09, "bell", 74, 0.5)
+        s.comp(ch, bar, [0, 4], 3, 0.07, "pad", 57)
+        s.bass(ch, bar, stride if full else walk, 0.58, "bass", 31)
+        s.drums(bar, 8, beat if bar else {"k": "X...x...", "s": "..-...x.", "h": "x-x-x-x-", "z": "x...-..."}, 0.72, fill)
+    s.tune(c, 32, "bell", 0.36, 0, 0.7)
+    s.tune(c, 32, "brass", 0.24, -1, 0.3)
+    s.arp(cc, 32, water, 0.5, 0.17, "harp", 57, 0.5)
+    s.comp(cc, 32, [0], 8, 0.08, "pad", 57)
+    s.bass(cc, 32, walk, 0.58, "bass", 31)
+    s.drums(32, 4, {"K": "X...x...", "z": "x.x.x.x."}, 0.7, {"K": "X...X...", "s": "x.xxxxXX", "z": "x...x..."})
+    return s.finish(3, 0.36, 9500)
+
+
+def m_atlantis_calm():
+    return m_atlantis(True)
+
+
+def m_merman():
+    """Announced like an emperor, and then he turns out to be this. A shuffle for tuba and band, with a few steps he doesn't quite make."""
+    s = Song(60 / 132 / 3, 12, 34)
+    ca = ["F", "F", "Bb", "F", "F", "Dm", "G7", "C7"]
+    a1 = ("C5:2 C5:1 F5:2 G5:1 A5:3 F5:3 | C6:2 A5:1 F5:2 A5:1 C5:3 r:3 | D5:2 D5:1 Bb5:2 A5:1 G5:3 F5:3 | A5:3 F5:2 G5:1 A5:3 r:3 | "
+          "C5:2 C5:1 F5:2 G5:1 A5:3 F5:3 | D6:2 C6:1 A5:2 F5:1 D5:3 r:3 | B4:2 D5:1 G5:2 A5:1 B5:3 G5:3 | Bb5:2 G5:1 E5:2 D5:1 C5:3 r:3")
+    ce = ["F", "F", "Bb", "F", "F", "Bb", "C7", "F"]
+    a2 = ("C5:2 C5:1 F5:2 G5:1 A5:3 F5:3 | C6:2 A5:1 F5:2 A5:1 C5:3 r:3 | D5:2 D5:1 Bb5:2 A5:1 G5:3 F5:3 | A5:3 F5:2 G5:1 A5:3 r:3 | "
+          "C5:2 C5:1 F5:2 G5:1 A5:3 F5:3 | D6:2 C6:1 Bb5:2 A5:1 G5:3 r:3 | E5:2 G5:1 Bb5:2 A5:1 G5:3 E5:3 | F5:3 r:3 F5:3 r:3")
+    cb = ["Dm", "Dm", "A7", "A7", "Bb", "F", "G7", "C7"]
+    call = ("D3:3 E3:3 F3:3 A3:3 | r:12 | C#3:3 E3:3 G3:3 A3:3 | r:12 | Bb2:3 D3:3 F3:3 D3:3 | A2:3 C3:3 F3:3 A3:3 | G3:3 F3:3 D3:3 B2:3 | C3:3 r:3 C3:2 C3:1 C3:3")
+    answer = ("r:12 | r:3 F5:2 E5:1 D5:3 A4:3 | r:12 | r:3 G5:2 F5:1 E5:3 C#5:3 | D5:6 F5:6 | C5:6 A5:6 | B5:6 G5:6 | E5:3 r:3 G5:2 A5:1 Bb5:3")
+    pomp = "C5:3 C5:2 C5:1 F5:3 A5:3 | G5:3 G5:2 G5:1 C6:4 r:2"
+    oom = [(0, "r", 2.4), (6, "f", 2.4)]
+    beat = {"k": "X.....x.....", "s": "...x.....x..", "h": "x.xx.xx.xx.x"}
+    trip = {"k": "X.....x.....", "s": "...x........", "w": "......x.x.xx", "t": "........x..x"}  # he misses a step
+    s.tune(pomp, 0, "brass", 0.3, 0, 0.3)
+    s.tune(pomp, 0, "brass", 0.24, 0, 0.2, harmony=["F", "C"])
+    s.tune(pomp, 0, "brass", 0.2, -1, 0.2)
+    s.bass(["F", "C"], 0, [(0, "r", 3), (3, "r", 2), (5, "r", 1), (6, "r", 5)], 0.55, "tuba", 29)
+    s.drums(0, 2, {"K": "X..x.xX.....", "s": "x..x.xxxxxxx"}, 0.5)
+    s.add(tone(0.34, 98, 58, 0.35, 700) * bell_env(int(0.34 * SR), 0.3), 22, 0.3)  # and somebody in the back row comes in late
+    for bar, ch, tune, part in ((2, ca, a1, 0), (10, ce, a2, 1), (26, ce, a2, 2)):
+        s.tune(tune, bar, "reed" if part == 0 else "brass", 0.38 if part == 0 else 0.32, 0, 0.15, 0.75)
+        if part:
+            s.tune(tune, bar, "reed", 0.2, 0, 0.1, 0.75, harmony=ch)
+            s.tune(tune, bar, "lead", 0.1, 0, 0.1, 0.7)
+        if part == 2:
+            s.tune(tune, bar, "pluck", 0.2, 1, 0.2, 0.6)
+        s.bass(ch, bar, oom, 0.9, "tuba", 29, 0.85)
+        s.comp(ch, bar, [3, 9], 1.6, 0.1)
+        for half in (0, 4):
+            s.drums(bar + half, 4, beat, 0.62, trip)
+    s.tune(call, 18, "tuba", 0.68, 0, 0.1, 0.8)
+    s.tune(answer, 18, "reed", 0.36, 0, 0.25, 0.8)
+    s.tune(answer, 18, "pluck", 0.16, 1, 0.3, 0.7)
+    s.bass(cb[4:], 22, [(0, "r", 2.4), (6, "r", 2.4)], 0.45, "bass", 29)
+    s.comp(cb, 18, [3, 9], 1.6, 0.09)
+    s.drums(18, 4, {"k": "X.....x.....", "w": "...x.....x.x"}, 0.62, trip)
+    s.drums(22, 4, beat, 0.62, trip)
+    for bar in (9, 25):  # a slide into the tune
+        s.add(tone(0.36, 131, 262, 0.35, 1300, 0.8) * bell_env(int(0.36 * SR), 0.7), bar * 12 + 9, 0.26, 0.2)
+    return s.finish(3, 0.24)
+
+
+def m_merman_strong():
+    """The same tune, note for note where it can be, in the minor and at a run. Everything lands on the first beat, because silence comes before it."""
+    s = Song(60 / 160 / 4, 16, 42)
+    ca = ["Fm", "Fm", "Bbm", "Db", "Fm", "Db", "Eb", "C7"]
+    a1 = ("C5:3 C5:1 F5:3 G5:1 Ab5:4 F5:4 | C6:3 Ab5:1 F5:3 Ab5:1 C5:8 | Db5:3 Db5:1 Bb5:3 Ab5:1 G5:4 F5:4 | Ab5:4 F5:3 G5:1 Ab5:8 | "
+          "C5:3 C5:1 F5:3 G5:1 Ab5:4 F5:4 | Db6:3 C6:1 Ab5:3 F5:1 Db5:8 | Bb4:3 Eb5:1 G5:3 Ab5:1 Bb5:4 G5:4 | Bb5:3 G5:1 E5:3 G5:1 C5:8")
+    ce = ["Fm", "Fm", "Bbm", "Db", "Fm", "Db", "Eb", "F"]
+    a2 = ("C5:3 C5:1 F5:3 G5:1 Ab5:4 F5:4 | C6:3 Ab5:1 F5:3 Ab5:1 C5:8 | Db5:3 Db5:1 Bb5:3 Ab5:1 G5:4 F5:4 | Ab5:4 F5:3 G5:1 Ab5:8 | "
+          "C5:3 C5:1 F5:3 G5:1 Ab5:4 F5:4 | Db6:3 C6:1 Bb5:3 Ab5:1 F5:8 | Eb5:3 G5:1 Bb5:3 Ab5:1 G5:4 Eb5:4 | F5:12 r:4")
+    cb = ["Db", "Db", "Eb", "Eb", "Fm", "Fm", "Db", "C"]
+    b = ("Ab4:6 Ab4:2 Db5:6 Eb5:2 | F5:8 Db5:8 | Bb4:6 Bb4:2 Eb5:6 F5:2 | G5:8 Eb5:8 | "
+         "C5:6 C5:2 F5:6 G5:2 | Ab5:8 F5:8 | Db6:6 C6:2 Ab5:8 | G5:8 E5:8")
+    cc = ["Fm", "Fm", "C7", "C7", "Db", "Ab", "Bb", "C7"]
+    call = ("F3:4 G3:4 Ab3:4 C4:4 | r:16 | E3:4 G3:4 Bb3:4 C4:4 | r:16 | Db3:4 F3:4 Ab3:4 F3:4 | C3:4 Eb3:4 Ab3:4 C4:4 | Bb3:4 Ab3:4 F3:4 D3:4 | C3:4 r:4 C3:3 C3:1 C3:4")
+    answer = ("r:16 | r:4 Ab5:3 G5:1 F5:4 C5:4 | r:16 | r:4 Bb5:3 Ab5:1 G5:4 E5:4 | F5:8 Ab5:8 | Eb5:8 C6:8 | D6:8 Bb5:8 | G5:4 r:4 Bb5:3 C6:1 Bb5:4")
+    pomp = "C5:4 C5:3 C5:1 F5:4 Ab5:4 | G5:4 G5:3 G5:1 C6:8"
+    charge = [(at + k, step, 1) for at, step in ((0, "r"), (4, "r"), (8, "r"), (12, "f")) for k in (0, 2, 3)]
+    beat = {"k": "X..xX.xxX..xX.xx", "s": "....X.......X...", "h": "x.xxx.xxx.xxx.xx"}
+    hard = dict(beat, a="x...............")
+    fill = {"k": "X...X...X...X...", "s": "....x.xxxxxxXXXX", "t": "xxx.x..........."}
+    s.tune(pomp, 0, "brass", 0.42, 0, 0.3)
+    s.tune(pomp, 0, "brass", 0.32, 0, 0.2, harmony=["Fm", "C"])
+    s.tune(pomp, 0, "lead", 0.16, 0, 0.3)
+    s.comp(["Fm", "C"], 0, [0], 14, 0.13, "brass", 48)
+    s.bass(["Fm", "C"], 0, charge, 0.5, "growl", 29)
+    s.drums(0, 1, {"G": "X...............", "s": "X..............."}, 0.8)
+    s.drums(0, 2, {"K": "X...X..xX...X...", "a": "x..............."}, 0.52, fill)
+    for bar, ch, tune, part in ((2, ca, a1, 0), (10, ce, a2, 1), (34, ce, a2, 2)):
+        s.tune(tune, bar, "brass", 0.32, 0, 0.2)
+        s.tune(tune, bar, "lead", 0.17, 0, 0.2)
+        if part:
+            s.tune(tune, bar, "brass", 0.22, 0, 0.15, harmony=ch)
+        if part == 2:
+            s.tune(tune, bar, "reed", 0.16, 1, 0.2)
+            s.comp(ch, bar, [0], 16, 0.06, "choir", 53)
+        s.comp(ch, bar, [0, 6, 12], 1.6, 0.075)
+        s.bass(ch, bar, charge, 0.62, "growl", 29)
+        s.drums(bar, 8, hard if part else beat, 0.58, fill)
+    s.tune(b, 18, "brass", 0.34, 0, 0.35)
+    s.tune(b, 18, "lead", 0.14, 1, 0.35)
+    s.tune(b, 18, "brass", 0.26, 0, 0.2, harmony=cb)
+    s.arp(cb, 18, [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1], 1, 0.1, "harp", 65, 0.3)
+    s.comp(cb, 18, [0], 16, 0.07, "choir", 53)
+    s.bass(cb, 18, charge, 0.62, "growl", 29)
+    s.drums(18, 8, {"K": "X.......X.......", "k": "....x.xx....x.xx", "s": "....X.......X..-", "h": "x.x.x.x.x.x.x.x."}, 0.58, fill)
+    s.tune(call, 26, "brass", 0.44, 0, 0.15)
+    s.tune(call, 26, "growl", 0.45, -1, 0.0)
+    s.tune(answer, 26, "brass", 0.34, 0, 0.3)
+    s.tune(answer, 26, "lead", 0.18, 0, 0.3)
+    s.bass(cc, 26, [(k * 2, "r", 1.5) for k in range(8)], 0.4, "growl", 29)
+    s.comp(cc, 26, [0, 6, 12], 1.6, 0.075)
+    s.drums(26, 4, {"K": "X...X...X...X...", "a": "x...............", "h": "..x...x...x...x."}, 0.52)
+    s.drums(30, 4, {"K": "X...X...X...X...", "s": "----x-------x-xx", "h": "..x...x...x...x."}, 0.52, fill)
+    return s.finish(3, 0.28)
+
+
 # ------------------------------------------------------------------ background loops
 def slow(n, cycles, phase=0.0, low=0.3):
     """A swell that repeats a whole number of times in the loop, so the seam can't be heard."""
@@ -2198,14 +2571,30 @@ def a_midnight():
             + noise(28, 160, 480) * 0.07 * slow(s.n, 5, 0.1, 0.1))
 
 
-AMBIENCE = {"wreck": -32, "reef": -35, "trench": -32, "city": -32, "midnight": -33}
+def a_atlantis():
+    s = Song(1.0, 1, 28)
+    x = np.arange(s.n) / s.n
+    for at, f, g in ((3.0, 587.3, 0.1), (4.1, 440.0, 0.07), (13.4, 659.3, 0.08), (20.6, 587.3, 0.1), (21.5, 880.0, 0.05), (22.7, 493.9, 0.07)):  # bells, some streets away
+        toll = play_note("bell", midi("A4") + round(12 * np.log2(f / 440)), 2.2)
+        s.add(bandpass(np.pad(toll, (0, 8000)), 200, 1500), at, g, 1.0)
+    for _ in range(7):  # small bubbles going up past the windows
+        at, f = rng.uniform(0, 28), rng.uniform(520, 900)
+        for i in range(rng.integers(3, 6)):
+            s.add(blip(0.07, f * 1.09 ** i, f * 1.09 ** i * 1.5, 0.05), at + i * rng.uniform(0.06, 0.1), rng.uniform(0.04, 0.1), 0.6)
+    light = sum(g * np.sin(2 * np.pi * round(f * 28) * x) * slow(s.n, k, 0.13 * k, 0.1) for f, g, k in ((293.7, 0.5, 2), (440, 0.4, 3), (587.3, 0.25, 5), (740, 0.12, 4)))
+    return (s.finish(0.6, 0.6, 5000) + light * 0.022 + noise(28, 260, 1100) * 0.24 * slow(s.n, 5, 0, 0.25) + noise(28, 900, 2600) * 0.1 * slow(s.n, 4, 0.4, 0.15)
+            + noise(28, 60, 240) * 0.14 * slow(s.n, 3, 0.2))
+
+
+AMBIENCE = {"wreck": -32, "reef": -35, "trench": -32, "city": -32, "midnight": -33, "atlantis": -34}
 
 
 # Loudness target in LUFS. Combat music leaves room for the anchor to be heard.
 MUSIC = {"title": -21, "wreck": -21, "reef": -21, "trench": -21, "boss": -20, "shop": -21, "victory": -18, "defeat": -20,
          "wreck_calm": -25, "reef_calm": -25, "trench_calm": -25, "drop": -22, "sleeper": -18.5, "sleeper_calm": -24,
          "countess": -20, "lantern": -21, "starfish": -20, "midnight": -21, "midnight_calm": -25,
-         "isopod": -20, "barreleye": -20.5}
+         "isopod": -20, "barreleye": -20.5,
+         "atlantis": -21, "atlantis_calm": -25, "merman": -20.5, "merman_strong": -20}
 BASS_LEVEL, DRUM_LEVEL = 0.66, 1.45
 
 

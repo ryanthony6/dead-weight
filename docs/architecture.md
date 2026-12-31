@@ -302,8 +302,8 @@ play to the end (`UiShow.can_skip`).
 Sfx.play(name: StringName, pitch_var := 0.06, volume_db := 0.0, pitch := 1.0)
 Sfx.music(name: StringName, fade := 0.8)        # loops; same name again does nothing. Stings play once
 Sfx.stop_music(fade := 0.8)
-Sfx.intensity(high: bool)                       # wreck, reef, trench, midnight, sleeper: fight mix (0.5 s) or calm mix (2 s), in step
-Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, midnight, city; empty name stops it. On the SFX bus
+Sfx.intensity(high: bool)                       # wreck, reef, trench, midnight, atlantis, sleeper: fight mix (0.5 s) or calm mix (2 s), in step
+Sfx.ambience(name: StringName, fade := 2.0)     # wreck, reef, trench, midnight, city, atlantis; empty name stops it. On the SFX bus
 Sfx.muffle(on: bool)                            # low-pass on the music while paused or at 1 air
 ```
 
@@ -319,7 +319,9 @@ sleeper_breath, sleeper_wake, sleeper_roar, hand_slam, hand_rake, gaze, gate, wh
 whistle, gun_out, broadside, spit_back, cloak_shut, cloak_open, countess_laugh, candle, pearl_roll, pearl_crack, lure_on, lure_out, laser_charge (0.7 s), laser (1.1 s), star_spin, arm_off, mirage, vampire, drink,
 eye_turn, sight, shaft, dome_crack, string_cut, clank, curl, ball_roll (every 0.8 s, `pitch_var` 0), flip, dig, shed, moult,
 fuse (2.6 s, as long as it burns), noose, thread_snap, thunderclap, wave_rise (1.4 s), wave_crash, ink_spread, flash, warm_light, grave,
-jaws, trawl, latch, whirlpool, cork, spout, weakness, skill_ready, skill_wait.
+jaws, trawl, latch, whirlpool, cork, spout, weakness, skill_ready, skill_wait,
+plate_down (0.4 s), plate_up (0.4 s), sunbeam (every 0.8 s, `pitch_var` 0), spears_ready, spears_up, hoplite_step, hoplite_thrust, ray_glide, ray_zap,
+flop, belly_bounce, munch, sandwich_drop, okay, transform (3.5 s), flex, punch, pant, pop_back, wave_bye.
 
 Lengths that matter for timing: `creak` 1.15 s, fits the deck warning. `deck_roll` 2.4 s, fits the lean. `breach` surges for 0.3 s,
 then the whale is out, and it falls back at 1.05 s, so start it 0.3 s before the damage. `whale_call` 3.6 s. `overboard` splashes at 0.31 s.
@@ -336,12 +338,19 @@ The other bosses: `whistle` (0.86 s) and `lure_on` (0.95 s, two notes up, the se
 `gnaw` (0.8 s) repeats while the Shipworm is under the floor.
 `skill_ready` and `skill_wait` are under 0.1 s and very quiet by design.
 
+Atlantis: `plate_down` lands at 0.24 s, `plate_up` locks at 0.27 s. `spears_ready` (0.54 s) is a warning, six ticks that close up; play it with `pitch_var` 0.
+`transform` rises for 2.6 s, holds its breath and hits at 2.7 s (`TRANSFORM_HIT` in `make_audio.py`); play it with `pitch_var` 0 and the music stopped.
+`flex` is the same hit, small. `wave_bye` (1 s) is the first notes of the man's own tune.
+
 Music: title, wreck, reef, trench, boss, shop, drop (26.7 s). `wreck_calm`, `reef_calm` and `trench_calm` are used by `intensity`.
 `sleeper` (97.3 s) and `sleeper_calm` play their slow opening once, then loop from 47.12 s, inside the frantic part. Start the fight with
 `intensity(false)` and call `intensity(true)` when the eyes open. `countess` (49.7 s) is a waltz whose
 every fourth bar is a beat short. `lantern` (54 s) is almost silent for 12 s, full from 30 to 48 s, with little above 900 Hz, which leaves room for
 `lure_on` and `jaws`. Neither has a calm mix. `starfish` (56 s) has five beats to the bar. `midnight` and `midnight_calm` (64 s) are two mixes in step.
-`barreleye` (57.6 s) turns urgent at 38 s, `isopod` (52.8 s) is a funeral march that gallops from 19 s. Stings: victory, defeat. Ambience: wreck, reef, trench, midnight, city.
+`barreleye` (57.6 s) turns urgent at 38 s, `isopod` (52.8 s) is a funeral march that gallops from 19 s. Stings: victory, defeat. Ambience: wreck, reef, trench, midnight, city, atlantis.
+`atlantis` and `atlantis_calm` (72 s) are two mixes in step, in D major with a walking bass. `merman` (61.8 s) opens with two pompous bars, which come back
+each time it loops. `merman_strong` (63 s) is the same tune in the minor, faster and straight instead of swung. Its first beat is a big hit meant to follow a silence,
+so start it with `Sfx.music(&"merman_strong", 0.0)`: the usual fade would swallow it.
 
 ## Sprite sheets
 
