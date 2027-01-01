@@ -135,7 +135,7 @@ func _process(dt: float) -> void:
 			_press(p[1])
 	if args.has("quit") and time >= float(args.quit):
 		_quit()
-	if bot and main.world.player and main.world.room_time > ((480.0 if Game.run.depth < Game.CITY else 1100.0) if main.world.room.layout == "boss" else 240.0):
+	if bot and main.world.player and main.world.room_time > ((480.0 if Game.run.depth not in [Game.CITY, Game.TIDE] else 1100.0) if main.world.room.layout == "boss" else 240.0):
 		var p: Player = main.world.player
 		print("diver %s state %d move %s, anchor %d at %s, layout %s, line clear %s" % [p.global_position, p.state, p.move_input,
 			p.anchor.state, p.anchor.global_position, main.world.room.layout, main.world.enemies.map(
@@ -478,7 +478,7 @@ class Bot:
 					return true
 		var gap := here.distance_to(at)
 		var reach: float = Anchor.REACH * Game.ANCHORS[Game.run.anchor].range * (1.0 + 0.2 * Game.run.stacks(&"chain")) * (0.8 if Game.run.weakness == &"frayed" else 1.0)
-		if Breach.can(Game.run) and not b.gone and here.distance_to(b.global_position) < 150.0 and not tip.get("wait", false):
+		if Breach.can(Game.run) and (not b.gone or tip.has("whale")) and here.distance_to(b.global_position) < 150.0 and not tip.get("wait", false):
 			p.aim = here.direction_to(b.global_position)
 			p.want_special = 0.05
 			return true
@@ -689,6 +689,8 @@ class Bot:
 				if _toy(p) or (not target.gone and gap < Anchor.REACH * 1.05 and world.room.sees(p.global_position, target.global_position)):
 					p.want_attack = 0.05
 			Anchor.STUCK:
+				if danger < 1.0 and world.terrain.parts.any(func(f: Feature) -> bool: return f is WeightPlate and f.pressed and f.wanted):
+					return  # it does more good where it is
 				var crowd := world.enemies_near(a.global_position, 30.0).size() if a.cargo == null else 0
 				if p.zip_wait() <= 0.0 and ((crowd >= 2 and randf() < 0.5) or (crowd == 1 and randf() < 0.25)):
 					p.want_dodge = 0.05
@@ -712,10 +714,7 @@ class Bot:
 		for c in world.terrain.cargos:
 			if c is Mine and c.position.distance_to(at) < 32.0:
 				d += 0.9
-		for part in world.terrain.parts:
-			for hot in part.dangers():
-				if hot.distance_to(at) < 30.0:
-					d += 1.6
+		d += _footing(at)
 		if is_instance_valid(world.boss) and world.boss is Sleeper:
 			d += SleeperCoach.peril(world.boss, at)
 		elif is_instance_valid(world.boss) and world.boss is Boss:
@@ -725,6 +724,13 @@ class Bot:
 				d += 1.6
 			elif m.kind == &"line" and Geometry2D.get_closest_point_to_segment(at, m.a, m.b).distance_to(at) < m.width / 2.0 + 8.0:
 				d += 1.6
+		return d
+
+	## The part of it that comes out of the floor.
+	func _footing(at: Vector2) -> float:
+		var d := 0.0
+		for part in world.terrain.parts:
+			d += part.peril(at)
 		return d
 
 	func _steer(p: Player, target: Enemy, gap: float) -> Vector2:
@@ -747,7 +753,9 @@ class Bot:
 				score = s
 				best = dir
 		if not clear and _danger(p.global_position) < 1.0:
-			best = _walk_to(p, target.global_position)
+			var walk := _walk_to(p, target.global_position)
+			if _footing(p.global_position + walk * 14.0) < 1.0:
+				best = walk
 		return best
 
 	func _wander(p: Player) -> void:
@@ -756,6 +764,8 @@ class Bot:
 			p.want_attack = 0.05
 		if not world.is_clear:
 			p.move_input = p.global_position.direction_to(world.room.rect.get_center()) * 0.4
+			if _footing(p.global_position) > 0.0 or _footing(p.global_position + p.move_input * 30.0) > 0.0:
+				p.move_input = _place(p, world.room.rect.get_center(), 1.0)
 			return
 		var goal := Vector2.INF
 		if world.shop:
@@ -788,7 +798,7 @@ class Bot:
 		var best := world.doors[0]
 		var score := -1.0
 		for d in world.doors:
-			var s: float = {&"charm": 3.0, &"elite": 2.5 if Game.run.hp > 3 else 0.5, &"pearls": 1.0, &"deeper": 5.0 if OS.get_cmdline_user_args().has("--deeper") else 0.0,
+			var s: float = {&"charm": 3.0, &"elite": 2.5 if Game.run.hp > 3 else 0.5, &"pearls": 1.0, &"deeper": 5.0 if OS.get_cmdline_user_args().has("--deeper") else 0.0, &"lost": 6.0 if OS.get_cmdline_user_args().has("--lost") else 0.0,
 				&"air": 4.0 if Game.run.hp <= 2 else 0.8}.get(d.reward, 1.0)
 			if s > score:
 				score = s

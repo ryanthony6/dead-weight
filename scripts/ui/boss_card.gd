@@ -15,10 +15,13 @@ const LOOKS := [
 	[Color("0d2b2e"), Color("3e8f6c"), Color("a6f0b4")],
 	[Color("38332f"), Color("a8432e"), Color("e6dcc4")],
 	[Color("3a2528"), Color("bb8443"), Color("fbe7ac")],
+	[Color("1b8285"), Color("f6edd2"), Color("f8c450")],
+	[Color("0f5264"), Color("82e8d4"), Color("f0b43c")],
+	[Color("17707e"), Color("d29a3a"), Color("fdeabd")],
 ]
 
 var _index := 0
-var _lead := ""  # "The" or "Mother-of-"
+var _lead := ""  # "The", "Mother-of-" or nothing
 var _tail := ""
 var _line := ""
 var _weak := {}
@@ -101,7 +104,7 @@ func _draw_bars(top: float, bye: float) -> void:
 	draw_rect(Rect2(0, size.y - h, size.x, h), UiKit.INK)
 
 
-## The name in the biggest type that fits beside the portrait, broken over two lines.
+## The name in the biggest type that fits beside the portrait, broken over two lines if it has more than one word.
 func _draw_name(look: Array, art: Vector2, bye: float) -> void:
 	if _t < 0.2:
 		return
@@ -110,7 +113,7 @@ func _draw_name(look: Array, art: Vector2, bye: float) -> void:
 	while big < 80 and UiKit.text_width(_tail, big + 10) <= room and (_lead == "The" or UiKit.text_width(_lead, big + 10) <= room):
 		big += 10
 	var small := 20 if _lead == "The" else big
-	var gap := small + (2.0 if small == big else 0.0)
+	var gap := 0.0 if _lead == "" else small + (2.0 if small == big else 0.0)  # a name of one word has no line above it
 	var words := UiKit.wrap(_weak.text, room) if _weak else PackedStringArray()
 	var tall := gap + big + 26.0 + (20.0 + words.size() * 11.0 if _weak else 0.0)
 	var at := Vector2(18.0 - (1.0 - _snap(0.2, 0.2)) * 340.0 - bye * 440.0 + _t * 4.0, (size.y - tall) / 2.0)

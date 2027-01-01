@@ -2,7 +2,7 @@ class_name Door
 extends Node2D
 ## Hatch in the north wall. Shows what the next room pays and lets the diver through once open.
 
-const ICONS := [&"charm", &"air", &"pearls", &"elite", &"shop", &"boss", &"bells", &"salvage", &"crossing", &"surface", &"deeper", &"dive"]
+const ICONS := [&"charm", &"air", &"pearls", &"elite", &"shop", &"boss", &"bells", &"salvage", &"crossing", &"surface", &"deeper", &"dive", &"lost"]
 
 var world: World
 var reward: StringName

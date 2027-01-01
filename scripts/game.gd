@@ -2,11 +2,14 @@ extends Node
 ## Autoload "Game": the current run, what is kept between runs, settings and saving.
 
 const ROOMS_PER_DEPTH := 8
-const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne"]
-const THEMES := ["wreck", "reef", "trench", "midnight", "city", "base"]
+const DEPTH_NAMES := ["The Wreck", "The Reef", "The Trench", "The Midnight", "The Sunless Throne", "", "Atlantis", "The Throne of Tides"]
+const THEMES := ["wreck", "reef", "trench", "midnight", "city", "base", "atlantis", "tide"]
 const MIDNIGHT := 3  ## below the Undertow, for those who go on: a stage with three bosses
 const CITY := 4  ## one rest, then the Sleeper
 const BASE := 5  ## no depth at all: the lobby, where the diver lives between runs
+const ATLANTIS := 6  ## the other way on from the Undertow, beside the Midnight and as hard
+const TIDE := 7  ## below Atlantis as the city is below the Midnight: one rest, then Poseidon
+const TIER := [0, 1, 2, 3, 4, 0, 3, 4]  ## how far down each depth counts as. Everything that gets harder goes by this, not by its number
 
 ## `card` is a frame of portraits.png, `weakness` a key of WEAKNESSES.
 const BOSSES := {
@@ -20,6 +23,10 @@ const BOSSES := {
 	&"barreleye": {card = 7, name = "The Stargazer", line = "It sees you through its own skull", weakness = &"watched"},
 	&"isopod": {card = 8, name = "The Undertaker", line = "Everything sinks to him in the end", weakness = &"rusted"},
 	&"shipworm": {card = 9, name = "The Shipworm", line = "It is eating the ship", weakness = &"frayed"},
+	&"merman": {card = 10, name = "???", line = "Just a random man", weakness = &"random"},
+	&"kings": {card = 11, name = "The Twin Kings", line = "One crown was never enough", weakness = &"divided"},
+	&"atlas": {card = 12, name = "Atlas", line = "He has never once put it down", weakness = &"burdened"},
+	&"poseidon": {card = 13, name = "Poseidon", line = "Every drop of it is his", weakness = &"outranked"},
 }
 
 ## Laid on the diver for as long as the boss lives. The order is the frame order of weaknesses.png.
@@ -34,9 +41,13 @@ const WEAKNESSES := {
 	&"watched": {name = "Watched", text = "Shots bend toward you."},
 	&"rusted": {name = "Rusted", text = "The anchor comes home slower."},
 	&"frayed": {name = "Frayed", text = "Your throws reach 20% less."},
+	&"random": {name = "???", text = "Nobody knows. It keeps changing."},  # RandomMan lays one of the others
+	&"divided": {name = "Divided", text = "Charms with more than one copy count one less."},
+	&"burdened": {name = "Burdened", text = "The anchor flies slower."},
+	&"outranked": {name = "Outranked", text = "The whale answers to him, until you win her back."},
 }
-const ROOMS := [8, 8, 8, 8, 2]  ## per depth
-const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}]  ## per depth
+const ROOMS := [8, 8, 8, 8, 2, 1, 8, 2]  ## per depth
+const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {2: &"merman", 5: &"kings", 7: &"atlas"}, {1: &"poseidon"}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {
@@ -48,7 +59,7 @@ const LOCKER := {
 	&"wind": {name = "Second Wind", text = "Once a run, get back up with 2 air.", costs = [150]},
 }
 
-## damage/speed/range/radius multiply the player's base throw; bounces are added.
+## damage/speed/range/radius multiply the player's base throw; bounces are added. A cost of -1 is one a last boss gives up, `hint` says which.
 const ANCHORS := {
 	&"anchor": {name = "Bower Anchor", text = "The one that sank with you.", cost = 0,
 		damage = 1.0, speed = 1.0, range = 1.0, radius = 1.0, bounces = 0},
@@ -56,13 +67,15 @@ const ANCHORS := {
 		damage = 0.72, speed = 1.35, range = 1.1, radius = 0.85, bounces = 1},
 	&"stone": {name = "Mooring Stone", text = "Slow and short, but it flattens things.", cost = 90,
 		damage = 1.55, speed = 0.78, range = 0.8, radius = 1.4, bounces = 0},
-	&"star": {name = "Star Iron", text = "It was never iron. Shields don't stop it.", cost = -1,  # taken from the Sleeper, never sold
+	&"star": {name = "Star Iron", text = "It was never iron. Shields don't stop it.", cost = -1, hint = "Beat what sleeps below.",  # never sold
 		damage = 1.1, speed = 1.05, range = 1.15, radius = 1.05, bounces = 0},
+	&"trident": {name = "The Trident", text = "Runs them through, each one in the row harder.", cost = -1, hint = "A king below Atlantis still holds it.",
+		damage = 1.1, speed = 1.15, range = 1.15, radius = 1.0, bounces = 0},
 }
 
 
 class Run:
-	var depth := 0  ## 0..2, then MIDNIGHT and CITY
+	var depth := 0  ## 0..2, then MIDNIGHT and CITY, or ATLANTIS and TIDE
 	var room := 0  ## 0..7; 6 is the rest stop, 7 the depth's boss. See BOSS_ROOMS for the others
 	var reward := &"charm"  ## what this room pays: charm, air, pearls, elite, shop, boss
 	var hp := 5
@@ -101,21 +114,25 @@ class Run:
 			return &"lobby"
 		if boss_kind() != &"":
 			return &"boss"
-		return &"rest" if room == (0 if depth == CITY else ROOMS_PER_DEPTH - 2) else &"fight"
+		return &"rest" if room == (0 if ROOMS[depth] == 2 else ROOMS_PER_DEPTH - 2) else &"fight"
 
 	func boss_kind() -> StringName:  ## empty when nobody special lives here
 		return BOSS_ROOMS[depth].get(room, &"")
 
 	func stacks(id: StringName) -> int:
-		return charms.get(id, 0)
+		var n: int = charms.get(id, 0)
+		return n - 1 if n > 1 and weakness == &"divided" else n
 
 	## How far down this is, counted in rooms.
 	func level() -> int:
 		return depth * ROOMS_PER_DEPTH + room
 
-	## Drives enemy count and toughness: 6 more with every depth, however many rooms it has.
+	func tier() -> int:
+		return TIER[depth]
+
+	## Drives enemy count and toughness: 6 more with every tier, however many rooms a depth has.
 	func strength() -> float:
-		return depth * 6.0 + room * (1.0 if depth == CITY else 6.0 / ROOMS_PER_DEPTH)
+		return tier() * 6.0 + room * (1.0 if ROOMS[depth] == 2 else 6.0 / ROOMS_PER_DEPTH)
 
 	## Everything above as plain data, and back again.
 	func pack() -> Dictionary:
@@ -147,7 +164,7 @@ var aside := {}
 var settings := {music = 0.7, sfx = 0.8, shake = 1.0, fullscreen = false}
 var meta := {
 	brass = 0, locker = {}, anchors = ["anchor"], anchor = "anchor",
-	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tutorial_done = false, hints = [], stages = 5, rooms = ROOMS_PER_DEPTH,
+	runs = 0, wins = 0, best_level = 0, best_time = 0.0, sleeper_wins = 0, tide_wins = 0, tutorial_done = false, hints = [], stages = 5, rooms = ROOMS_PER_DEPTH,
 	found = [], fresh = [],  ## the book: ids of charms, curses and weaknesses met, and those not looked at yet
 }
 
@@ -196,7 +213,7 @@ func discover(id: StringName) -> void:
 
 func add_charm(id: StringName) -> void:
 	discover(id)
-	run.charms[id] = run.stacks(id) + 1
+	run.charms[id] = run.charms.get(id, 0) + 1
 	if id == &"lung":
 		run.max_hp += 1
 		run.hp = mini(run.hp + 1, run.max_hp)
@@ -332,7 +349,7 @@ func owns_anchor(id: StringName) -> bool:
 
 ## Buys the anchor if needed, then equips it. False when it can't be afforded.
 func choose_anchor(id: StringName) -> bool:
-	if id == &"star" and meta.sleeper_wins <= 0:
+	if ANCHORS[id].cost < 0 and not owns_anchor(id):  # earned, never bought
 		return false
 	if not owns_anchor(id):
 		if meta.brass < ANCHORS[id].cost:
@@ -371,7 +388,7 @@ func load_save() -> void:
 		meta.merge(data.get("meta", {}), true)
 		if not data.get("meta", {}).has("rooms"):
 			_lengthen(data.get("meta", {}).has("stages"))
-		for k in ["brass", "runs", "wins", "best_level", "sleeper_wins"]:  # JSON turns ints into floats
+		for k in ["brass", "runs", "wins", "best_level", "sleeper_wins", "tide_wins"]:  # JSON turns ints into floats
 			meta[k] = int(meta[k])
 
 

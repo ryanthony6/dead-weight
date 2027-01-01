@@ -54,7 +54,7 @@ changes what lies ahead. There is one such dive at a time, and it is gone once t
 
 ## A run
 
-Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air (`World.PLAIN`), so eight rooms hand out about as many charms as six did.
+Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air, and leave 2 air on top (`World.PLAIN`, `BREATHER`), so eight rooms hand out about as many charms as six did.
 
 | Depth | Enemies that start here | Boss |
 |---|---|---|
@@ -62,7 +62,7 @@ Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. E
 | The Reef | jellyfish, eel, urchin | Mother-of-Pearl |
 | The Trench | lurker, siren | The Undertow |
 
-Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper).
+Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper). A third hatch leads to **Atlantis** instead, eight rooms as well, and below it lies **The Throne of Tides** (a rest and Poseidon).
 
 **Charms** and **pearls** last for the run. **Brass** is kept after death and buys small permanent upgrades and other anchors.
 
@@ -82,6 +82,24 @@ Each fight room has one feature from its depth, and two from room 3 on. Each fea
 | Trench | **Sea mines** | Tethered, beep when anything is close, blow after 0.8 s. Hook one to throw it |
 | Trench | **Chasms** | Real pits, wide enough that you need the zip |
 | Midnight | **Snares** | Buried mouths under a small light. They shut 0.55 s after anything steps close, sooner when the anchor touches them, and don't care whom they bite. Every room there has them |
+| Atlantis | **Weight plates** | A stone plate sinks while the anchor rests on it, and the bronze lions it feeds breathe sunlight down their lanes: 0.7 s of warning, then 3.2 s that burn whoever stands there, the diver too. Then the lions are spent, and they need 6.5 s with the plate up. A throw that ends near a plate drops onto it |
+| Atlantis | **Spear floors** | Holes in the floor. A band two tiles wide lights up for 0.9 s, the spears come out, and the next band follows, across the room in one direction. Three bands of four stay down, so there is always one to step to. They only wound in the first 0.12 s, and hit the crew as hard as the diver |
+| Atlantis | **Pools** | Chasms, in rooms of their own: long pools, baths, a moat, two crooked ones. No spears there: the walks between the pools are too narrow for both |
+
+### Atlantis
+
+The third way on from the Undertow, eight rooms as hard as the Midnight and its opposite: a city that still stands, in white and pale blue stone, gold and bronze,
+with the sun falling through a dome. The floor is kept even and in the middle of the scale, so ink outlines, red warnings, white pearls and pale shots all
+show on it. The far sides of the scale are left to the walls (marble faces, dark blue roofs) and the water.
+
+- **What the plates ask.** To work the machine the diver has to give up the anchor. So the lions make up for it: three seconds of light kill most of what stays in
+  a lane. They do nothing for whoever leaves the anchor lying, because they only recover with the plate up.
+- **What the spears ask.** To stand still for a moment and let the others walk into it. Nobody in the crew looks where they step.
+- **The hoplite.** 40 health, weight 2. His shield stops throws, chains and lightning from the front, and he comes on behind it. He turns slowly (1.7 rad/s) and not at all for 1.1 s after a
+  thrust, so throw past him and haul. Slams, zips, blasts and the lions get round the shield. Two to a wave.
+- **The ray.** 26 health. Circles over floor, walls and water, lines up for 0.72 s, then glides 210 px along a marked line and leaves sparks that last 1.2 s. A blow while it
+  lines up takes the charge out of it. Two to a wave.
+- The two of them make up most of every wave; gunners, jellyfish, sirens and eels fill in.
 
 ## Room objectives
 
@@ -120,7 +138,7 @@ causes no hitstop, feeds neither the whale nor the Heave streak, doesn't use up 
 
 ## Look and feel
 
-- **Water light.** Rippling caustics on the reef floor, slanted porthole beams in the wreck, drifting snow and glowing plankton in the trench.
+- **Water light.** Rippling caustics on the reef floor, slanted porthole beams in the wreck, drifting snow and glowing plankton in the trench, sunlight and gold dust in Atlantis.
 - **Living rooms.** Seaweed, kelp and anemones sway and bend when something passes. Small fish scatter when you come near or slam.
 - **Depth.** Blurred-dark foreground shapes slide past at the screen edges, a soft vignette, bubbles from the diver's helmet.
 - **Impact.** Cracks in the floor after slams, spray when something hits a wall, a ripple through the picture on big hits.
@@ -163,9 +181,13 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Stargazer** (new, barreleye fish) | The Midnight, room 3 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
 | **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
 | **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **???** (new, a merman) | Atlantis, room 3 | **His breath.** The round man in the T-shirt turns into a golden giant, and every attack of the giant costs him breath. When it runs out he pops back into his old shape and gasps. Dodging well is what brings that on, not hitting him | **???.** With every phase he lays another of the weaknesses on the diver, one of the seven that need nothing from the boss they come from. The HUD shows which |
+| **The Twin Kings** (new, two mermen) | Atlantis, room 6 | **The chain.** Two fighters with one health bar. Run the tight chain round both and they are bound back to back: one blow hits both, and both lose poise | **Divided.** Charms with more than one copy count one less |
+| **Atlas** (new, the first king) | Atlantis, room 8 | **The load.** He holds up the dome. Three weight plates raise three columns under it, and the anchor has to lie on each. With all three standing at once he lets go and his head comes down on the floor | **Burdened.** The anchor flies 25% slower |
+| **Poseidon** | The Throne of Tides | **The trident.** He turns most blows aside while he holds it. Once he has thrown it, hook it and win the tug of war | **Outranked.** The whale is his until a full meter calls her back |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
-The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
+The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern, the man in Atlantis and the Twin Kings pay an epic or rare charm and two breaths
 of air, and a rest stop comes right after them. Every other boss leaves one breath behind.
 
 ### The Shipworm
@@ -263,12 +285,73 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 - **Plates and pillbugs**, from phase 2: plates fly out and come back, and he is softer without them. The small ones can be kicked into him.
 - **Moult**, last phase: his empty shell rolls about on its own. He heads for the whale bones to eat 5% back unless something heavy stops him.
 
+### ???
+
+Just a random man: heavy, round and always smiling, in an ordinary T-shirt, with a fish tail, in the middle of the proudest city there is. The joke is the place and the
+moment, never his looks, and it stops being funny at 60%. About 60 to 180 s. Phases at 60% and 25%.
+
+- **Belly.** A red arc on the floor shows his front, and he keeps turning it to the diver. An anchor thrown at it sinks in for a third of a second and is flung back along
+  its own line, which lights up meanwhile. It can't be zipped to or held on to until then, and pulling it in early doesn't make it any softer. Other blows from the
+  front do nothing. Hauls through his back do their full damage.
+- **Belly flop.** He jumps, his shadow follows the diver, then the circle and two lanes light up 0.8 s before he lands. A ring runs out over the floor with a gap in each lane. One of
+  them is always a few steps from the diver, on floor they can reach, also in a corner. Afterwards he lies on his belly for 1.7 s and takes 2.2 times the damage.
+  Or he takes two small hops first, each with its own circle.
+- **Lunch.** He takes out a sandwich and gets 1.2% of his health back with each of four bites, never past a phase he has lost. A solid blow knocks it out of his hand, and he
+  stands there for 1.5 s, sad and open (2.2 times).
+- **The change**, at 60%, 4.5 s, and nothing reaches him meanwhile. He looks at the sandwich on the floor, the smile goes, the music stops. "Okay." The room goes dark, light
+  climbs up him, and on the beat he stands there in a golden breastplate with a six-pack hammered into it. Same face, serious.
+- **Three punches.** Marked dashes across the room, with 0.7, 0.52 and 0.42 s of warning.
+- **Flex.** 1.3 s inside a wide golden circle, then a blast that hurts and throws whoever isn't holding on to an anchor in the floor.
+- **His anchor.** On a chain like the diver's, marked on the way out and on the way back. While it is stuck, a full haul across the chain pulls him over for about 1.4 s, 2.2 times the damage.
+- **Breath.** A punch costs 14%, a flex 30%, a throw 26%, half of it when it hits the diver, and 1.3 times as much in the last stretch. His face gets redder in three
+  steps, sweat runs off him and he breathes slower and deeper. With none left he is round again for 2 s and takes double damage.
+- **Last stretch.** Both at once: two punches and then the flop, or a throw, a flex and another throw without a pause.
+- **The end.** Round again, he shrugs, smiles, waves and swims off.
+
+### The Twin Kings
+
+In the old story five pairs of twin kings ruled Atlantis. These are the last pair: bronze-skinned mermen in white linen. The elder is broad, bearded and gold, with a long spear; the
+younger is slim, long-haired and turquoise, with a bowl of lightning. They get up from two thrones in a wide hall. Phases at 62% and 28%.
+
+- **The elder** comes close. Marked thrusts, two and later three in a row; a leap that ends point first in a marked ring; a charge that turns once at the far end, each stretch marked
+  before he runs it. A tight chain across the way trips him, as it does the Undertaker.
+- **The younger** keeps his distance. His lightning forks in three after 58 px and lies on the floor as thin red lines for 0.5 to 0.7 s first. His ring of 26 sparks closes round the diver in
+  2 s, slowly at first, with a gap of 60 to 77 degrees that points at open floor. Nobody starts anything else for the first second of it.
+- **Together**, from phase 2, every 9 to 12 s: the elder leaps and plants the spear, the younger strikes it, and 6 or 7 lines run out from it over the floor, 0.85 s after they are marked. The next
+  set lies between the lines of the last. Knocking either of them down puts it out.
+- **Poise.** Each has 18 of it. A solid throw or haul takes 1, a Heave or a slam 1.5, the whale 5, and it comes back after 5 s of peace. On his feet a king takes 35% of the damage: he gives with
+  the blow. At nothing he goes down for 5 s and takes 1.2 times the damage.
+- **Brothers.** The one who still stands walks over and lifts the other in 1.1 s. A solid blow drives him off, but he answers it with a thrust or a fork before he tries again. Both down at
+  once: 3.2 s, twice the damage, then a marked blow clears the floor round them.
+- **Bound.** The chain has to be tight, the anchor in the floor and the diver running. It catches on the first king it touches for 1.6 s, and if it touches the other in that time both are pulled together
+  for 1.2 s and lose 7 poise each. They don't fall for it again for 7 s. The first thing the fight explains is this.
+- **One crown**, last phase: whoever wears it is golden and nothing hurts him. After 6.5 s he throws it to his brother. It does nothing for a king who is lifting, bound or down.
+- They die together: they find each other, kneel back to back and put the crown on the floor.
+
+### Atlas
+
+The first king of Atlantis, a giant on one knee at the north end, with the glass dome over the city across his neck. White beard, bronze skin, tired and proud. He has no way
+to win and no way to stop. 7000 health, phases at 65% and 30%. The arena is one screen, 28 by 14 tiles.
+
+- **The columns.** The anchor has to lie on a plate for 1.4 s. Then its column stands for 13 s, later 12, after the anchor is gone. Each takes a quarter off the falling glass and stops
+  his hand and his boulders. With all three up he slumps forward: his head is on the floor after a second and stays there for 4.8, 4.4 or 4 s, and takes 5.6 times the damage. Standing he takes
+  half, and his arms less. When he gets up a marked circle clears the ground round him, and the plates rest for 7 s.
+- **The price.** No weapon in hand, and he feels it: his next blow comes at once, and two to four panes come loose above the diver. Every set ends with a breather of 2.8, 2.5 or 2.2 s, both hands
+  on the dome, when nothing falls and nothing strikes. That is the time for a plate.
+- **One arm at a time**, because the other holds. A slam that follows the diver, twice in a row from phase 2. A sweep along a marked bow round his shoulder: step in or out. A boulder, flicked along
+  a marked way, which bounces once from phase 2. The fist lies there for a moment after a blow.
+- **The dome sags** whenever an arm is away: panes fall in marked spots and break into splinters, and after some of them the sea pours in for 3 s. The water pushes outwards and hurts in the middle, one
+  shaft at a time, later two. Glass never falls on a plate, next to another pane or a shaft, or where a blow is about to land. Now and then he shrugs and a whole row comes down.
+- **It falls**, a part with every phase, after 2.2 s of red floor: first three tiles on each side, then two along the bottom. 22 by 12 tiles are left, with all three plates and room round them.
+- **Both hands**, last phase: the dome lies on one shoulder, both arms strike, sometimes together. The columns crack after one use and need 7 s.
+- **The end.** Nobody dies. He looks up, the columns rise, he sets the dome on them, walks aside and sits down. Then a voice from further down: "Who let them in?"
+
 ### Harder, not longer
 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Atlas 7000, Sleeper 15000, Poseidon 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker, the Sleeper and Poseidon, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -318,16 +401,58 @@ The usual rules hold: one hit costs 1 air, no attack is off screen without a war
 `star`, **Star Iron**, "It was never iron. Shields don't stop it." damage 1.1, speed 1.05, range 1.15, radius 1.05. Its throws and hauls ignore
 shields, though not a siren's ward, and do 0.35 times the damage to a boss that is shut. It can't be bought, only earned.
 
+## Poseidon
+
+The end of the road through Atlantis, and the Sleeper's equal: as long, as hard, and nothing like it. The Sleeper is a place that hates you. Poseidon is a duel
+with an old king who happens to own the sea: bronze and foam, a crown of living coral, a robe of moving water.
+
+Two rooms, depth 7, theme `tide`. The drop there is quiet, between golden walls with water running down them, and he grows out of the light below. The hall is dark blue marble and gold
+under the moon, one screen, with his throne against the north wall and the sea in its upper corners.
+
+15000 health, phases at 65 and 30%, 40, 30 and 20% less damage in the three of them. Each broken phase leaves one air.
+
+- **The trident.** While he holds it he turns aside three quarters of every blow, a little less while he swings it. He thrusts two to four times along a marked line, strides in
+  for a sweep, and throws it. A thrown trident stands in the floor for about three seconds before he walks up to it or calls it back along a marked line.
+- **The tug of war.** Hook it and the two of you pull. He heaves for 0.8 s (red, arrows toward him, the diver is dragged along), then draws breath for 0.6 s (gold, "Haul!"). One haul
+  counts per breath, three tear it loose; a haul against his heave makes that heave longer. If it reaches his feet, or after 9 s, he has it and sweeps. Torn loose, he is on his knees for 3 to 3.6 s
+  and takes nearly everything. Most of his health goes in those seconds.
+- **Outranked.** The first thing he does, still sitting, is take the whale: she rises beside the diver, swims over to him and turns red. From then on meter and dial are red and fill up with
+  her own colour, at 65% of the usual pace. Full, the whale key calls her back. She comes up under him for 3% of his health and puts him on his knees for about four seconds.
+  After 18 s he takes her again.
+- **Phase 2, the sea.** Sharks down marked lanes, with a free one always next to the diver's; swordfish that each show their line; and the whale, in red circles that follow the
+  diver for the first 0.45 s of 1.25. The sea does something of its own every five seconds, but never while he is on his knees.
+- **Phase 3, the flood.** The four corners break off after 1.7 s of warning, the water comes in, and he stands a head taller. The water turns round the hall at 46 px/s; before it
+  runs the other way it flashes and stops. The Undertow's wave and whirlpool are his as well, and each one answered costs him his footing. Nothing in the water carries anyone over an edge.
+- **The last blow.** Nothing the diver throws can finish him. At the end he goes down, throws the trident once more and holds on with both hands. Four hauls, and his own pull
+  brings it home through him. If he wins the tug he throws again.
+
+Beating him gives 60 brass, an ending of its own, a trident in the sand of the title screen, and a fifth anchor: `trident`, **The Trident**, damage 1.1, speed 1.15, range 1.15, radius 1.0. Each enemy a throw
+runs through adds 50% for the next, up to three. Alone against one enemy it hits like Star Iron, but shields stop it.
+
+Measured with 28 random charms and no damage taken, next to the Sleeper under the same conditions:
+
+| Bot skill | Poseidon | The Sleeper |
+|---|---|---|
+| 0.8 | 589 and 470 s, 62 and 47 hits | 706 s, 70 hits |
+| 1.0 | 399 and 386 s, 28 and 32 hits | 409 s, 27 hits |
+
+In ordinary rooms of the Trench and Atlantis the bots needed 72 s (0.8) and 71 s (1.0) with the Trident, 70 and 65 s with Star Iron, 78 and 69 s with the Bower Anchor.
+
+In a fair fight he beat both of them six times out of six, after 42 to 132 s, and bots that hammer the buttons every time.
+
 ## Balance targets
 
 Measured with the test bot, starting from default progress and without god mode. It sees every telegraph but plays without cunning.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | about 15% | 0 of 7 runs |
-| 1.0, expert | about 25% | 0 of 7 runs |
+| 0.8, good | about 15% | 1 of 20 runs |
+| 1.0, expert | about 25% | 6 of 20 runs |
 
-In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. The figures above are from after that, so runs are now harder than the target. Runs end all over the first three stages.
+In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. That made it 0 of 7 and 0 of 7 in 1.3.1. Taking the extra health off the crew again changed nothing, because runs end at bosses, with little air left. Two air in every third and fifth room did: the figures above. Runs end all over the first three stages.
+
+With 22 random charms and full air the bot beats the man in Atlantis 11 times out of 24 at skill 0.8 and 19 out of 24 at 1.0, in about 110 s. The Stargazer, at the same
+depth and with the same charms, went down 2 times out of 10 and 5 out of 10, the Lantern 2 out of 10 at 0.8.
 
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
@@ -342,7 +467,10 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Stargazer | 86 s | 5 | | loses every time |
 | The Lantern | 185 s | 6 | | loses every time |
 | The Undertaker | 222 s | 9 | | loses every time |
+| ??? | 153 s | 7 | | loses every time |
+| Atlas | 139 s | 6 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
+| The Twin Kings | 178 s | 8 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak, and at arm's length does 9 damage a second, against 38 for full throws and hauls (it was 20). With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.

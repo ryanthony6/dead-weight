@@ -4,8 +4,8 @@ extends Node2D
 ## dark shapes in front, the vignette and the ripple on big hits. Nothing here touches the fight.
 ## World makes one per room and calls setup(); it puts its own parts into the room's node order.
 
-const PLANT_COUNT := [22, 34, 26, 24, 20, 0]
-const FISH_COUNT := [6, 13, 7, 4, 0, 0]  ## nothing swims in the city, or indoors
+const PLANT_COUNT := [22, 34, 26, 24, 20, 0, 24, 16]
+const FISH_COUNT := [6, 13, 7, 4, 0, 0, 10, 8]  ## nothing swims in the city, or indoors
 const PLANKTON := 15
 const PAD := 8  ## empty columns added beside each plant frame, so it can lean without being cut off
 const CORNER := 96.0  ## size of the foreground shapes
@@ -15,8 +15,8 @@ const RIPPLE_TIME := 0.55
 const SILL := 9.0  ## how far up the wall the portholes sit
 
 ## What the vignette fades to and how strong it is, per depth.
-const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("02040c"), Color("020a0b"), Color("140b10")]
-const EDGE_POWER := [0.5, 0.42, 0.62, 0.72, 0.7, 0.45]
+const EDGE := [Color("0d0a18"), Color("140a24"), Color("04050f"), Color("02040c"), Color("020a0b"), Color("140b10"), Color("0b1830"), Color("050d26")]
+const EDGE_POWER := [0.5, 0.42, 0.62, 0.72, 0.7, 0.45, 0.4, 0.6]
 const BREATH := 6.5  ## seconds for the city to breathe in and out
 const EYES := 9
 
@@ -121,6 +121,16 @@ func setup(w: World) -> void:
 		_add_beams(stage)
 	elif depth == 1:
 		_add_caustics()
+	elif depth == Game.ATLANTIS:  # the sun falls through the dome. Fainter than elsewhere, the floor is pale already
+		_add_caustics().set_shader_parameter("power", 0.09)
+		var sun := _add_beams(stage)
+		sun.set_shader_parameter("tint", Color("fde39a"))
+		sun.set_shader_parameter("power", 0.09)
+	elif depth == Game.TIDE:  # the moon does here, colder and lower
+		_add_caustics().set_shader_parameter("power", 0.06)
+		var moon := _add_beams(stage)
+		moon.set_shader_parameter("tint", Color("a9d6ff"))
+		moon.set_shader_parameter("power", 0.1)
 	elif depth == Game.CITY:
 		_add_seams()
 		_add_eyes()
@@ -151,12 +161,15 @@ func setup(w: World) -> void:
 	_screen = CanvasLayer.new()
 	add_child(_screen)
 	_screen.layer = 1
-	if depth in [2, Game.MIDNIGHT, Game.CITY]:
+	if depth in [2, Game.MIDNIGHT, Game.CITY, Game.ATLANTIS]:
 		_motes = _full_rect("motes")
 	if depth == Game.CITY:  # here it drifts up, slowly, and it is green
 		_motes.material.set_shader_parameter("fall", -5.0)
 		_motes.material.set_shader_parameter("tint", Color("acd152"))
 		_motes.material.set_shader_parameter("amount", 0.42)
+	elif depth == Game.ATLANTIS:  # gold dust, almost standing still
+		_motes.material.set_shader_parameter("fall", 2.0)
+		_motes.material.set_shader_parameter("tint", Color("fdeea0"))
 	var edge := _full_rect("vignette")
 	edge.material.set_shader_parameter("tint", EDGE[depth])
 	edge.material.set_shader_parameter("amount", EDGE_POWER[depth])
@@ -228,11 +241,12 @@ func _floor_quad(shader: String) -> ColorRect:
 	return r
 
 
-func _add_caustics() -> void:
+func _add_caustics() -> ShaderMaterial:
 	var r := _floor_quad("caustics")
 	r.material.set_shader_parameter("open_floor", _open_floor())
 	r.material.set_shader_parameter("web", _caustic_web())
 	add_child(r)
+	return r.material
 
 
 ## One pixel per tile of the playable area: white where there is floor.
@@ -317,7 +331,7 @@ func _add_eyes() -> void:
 		_eyes.append(e)
 
 
-func _add_beams(stage: Node) -> void:
+func _add_beams(stage: Node) -> ShaderMaterial:
 	var r := world.room.rect
 	var tries := 0
 	while _beams.size() < 4 and tries < 40:
@@ -336,6 +350,7 @@ func _add_beams(stage: Node) -> void:
 	q.material.set_shader_parameter("count", _beams.size())
 	stage.add_child(q)
 	stage.move_child(q, world.player.get_parent().get_index() + 1)
+	return q.material
 
 
 ## Copies the four plants onto a sheet with room to lean either way.
@@ -376,7 +391,7 @@ func _plant_edges() -> void:
 			return false
 		return not room.door_spots.any(func(d: Vector2) -> bool: return p.distance_to(d) < 34.0))
 	var shared := _shader("sway")
-	shared.set_shader_parameter("reach", [1.6, 2.2, 1.3, 1.0, 1.8][depth])
+	shared.set_shader_parameter("reach", [1.6, 2.2, 1.3, 1.0, 1.8, 0.0, 1.8, 2.0][depth])
 	while _plants.size() < PLANT_COUNT[depth] and not spots.is_empty():
 		var heart: Vector2 = spots.pick_random()
 		var kind := randi() % 4
@@ -394,7 +409,7 @@ func _plant_edges() -> void:
 func _add_plant(root: Vector2, kind: int, shared: ShaderMaterial) -> void:
 	var p := Plant.new()
 	p.root = root.round()
-	p.stiff = [[1.0, 0.7, 0.0, 0.35], [1.0, 0.8, 0.35, 0.15], [1.0, 0.6, 0.9, 0.3], [0.3, 0.5, 0.2, 0.6], [0.9, 0.7, 0.5, 0.3]][depth][kind]
+	p.stiff = [[1.0, 0.7, 0.0, 0.35], [1.0, 0.8, 0.35, 0.15], [1.0, 0.6, 0.9, 0.3], [0.3, 0.5, 0.2, 0.6], [0.9, 0.7, 0.5, 0.3], [], [0.8, 0.7, 0.5, 0.4], [0.5, 0.9, 0.3, 0.6]][depth][kind]
 	p.glows = depth == 2 and kind == 0
 	var s := Sprite2D.new()
 	s.texture = _plant_sheet(theme)
@@ -630,7 +645,7 @@ func _tick_ripple(dt: float) -> void:
 # ------------------------------------------------------------------------ drawing
 ## Portholes the beams come through, on the wall behind everything.
 func _draw() -> void:
-	for b in _beams:
+	for b in _beams if depth == 0 else []:
 		var c := (world.room.rect.position + Vector2(b.x, -SILL)).round()
 		draw_circle(c, 6.0, Color("2f2131"))
 		draw_circle(c, 5.0, Color("a8432e"))

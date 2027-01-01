@@ -5,7 +5,7 @@ extends CharacterBody2D
 signal died(enemy: Enemy)
 
 const SMACK_SPEED := 75.0  ## knockback speed at which hitting a wall hurts
-const TOUGHER := [1.0, 1.1, 1.2, 1.2, 1.2]  ## health of the ordinary crew, per depth, to keep up with the charms by then
+const TOUGHER := [1.0, 1.1, 1.2, 1.2, 1.2]  ## health of the ordinary crew, per tier, to keep up with the charms by then
 
 var world: World
 var kind: StringName
@@ -117,7 +117,7 @@ func setup(w: World, k: StringName, opts: Dictionary) -> void:
 	if boss:
 		scale_hp = 1.0
 	elif Waves.COST.has(k):
-		scale_hp *= TOUGHER[Game.run.depth]
+		scale_hp *= TOUGHER[Game.run.tier()]
 	if elite:
 		scale_hp *= 2.0
 		speed *= 1.12
@@ -134,7 +134,7 @@ func setup(w: World, k: StringName, opts: Dictionary) -> void:
 		set_sprite("deckhand", 6)
 	if elite:
 		sprite.material.set_shader_parameter("rim", Art.GOLD)
-	elif Game.run.depth >= 2 and not boss:  # the trench floor is dark; keep them readable
+	elif Game.run.depth >= 2 and Game.run.depth != Game.ATLANTIS and not boss:  # the trench floor is dark; keep them readable
 		sprite.material.set_shader_parameter("rim", Color("565a94"))
 
 

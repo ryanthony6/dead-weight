@@ -18,8 +18,10 @@ const HAUL_PULL := 1500.0
 const HAUL_SPEED := 510.0
 const LINK := 5.0
 const TAUT := 0.35  ## Taut Line: what a haul from full reach gains per copy
+const SKEWER := 0.5  ## the Trident: what each enemy already run through by a throw adds for the next
+const SKEWERED := 3  ## up to this many
 const ANGLES := 16  ## drawn directions in anchor_rot.png, clockwise from right
-const KINDS := [&"anchor", &"grapnel", &"stone", &"star"]
+const KINDS := [&"anchor", &"grapnel", &"stone", &"star", &"trident"]
 
 
 class Echo:  ## ghost anchor from Twin Flukes
@@ -130,6 +132,8 @@ func _grease() -> float:
 
 
 func haul() -> void:
+	if state == STUCK and cargo and cargo.resists():
+		return
 	swing = _heft() * (YANKED if state == FLYING else 1.0)
 	bite = _bite() * (YANKED if state == FLYING else 1.0)
 	full = swing >= 1.0
@@ -280,7 +284,8 @@ func _angle_frame(angle: float) -> int:
 
 func _fly(dt: float) -> void:
 	var ease_out := clampf(_left / (_reach * 0.3), 0.35, 1.0)
-	var go: float = minf(SPEED * _spec.speed * _grease() * (1.25 if heave else 1.0) * ease_out * dt, _left)
+	var load_on := 0.75 if Game.run.weakness == &"burdened" else 1.0
+	var go: float = minf(SPEED * _spec.speed * _grease() * (1.25 if heave else 1.0) * load_on * ease_out * dt, _left)
 	_left -= go
 	var start := global_position
 	while go > 0.0 and state == FLYING:
@@ -356,7 +361,8 @@ func _hit_enemies(a: Vector2, b: Vector2) -> void:
 		var push := dir.rotated(0.35 * signf(dir.cross(e.global_position - a)))
 		swing = _heft()
 		bite = _bite()
-		var landed := player.strike(e, THROW_DAMAGE * spring * bite, &"throw", push, 245.0, a, heave)
+		var row := 1.0 + SKEWER * mini(_hit.size() - 1, SKEWERED) if Game.run.anchor == &"trident" else 1.0
+		var landed := player.strike(e, THROW_DAMAGE * spring * bite * row, &"throw", push, 245.0, a, heave)
 		if state != FLYING:  # something caught it
 			return
 		if not landed and not e.dead:

@@ -25,7 +25,7 @@ func setup(w: World, title: String) -> void:
 	world = w
 	_title = title
 	material = Art.unlit()
-	_spare = Game.run.beaten.duplicate()
+	_spare = Game.run.beaten.filter(has_method)  # those of the other road have no memory here
 	if _spare.is_empty():
 		_spare.assign([&"shipworm", &"bosun", &"starfish", &"clam", &"countess", &"undertow", &"barreleye", &"lantern", &"isopod"])
 	_spare.erase(&"sleeper")

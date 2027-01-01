@@ -6,7 +6,7 @@ const AIR := Vector2(12, 12)
 const COIN := Vector2(10, 10)
 const CHARM := Vector2(20, 20)
 const WHALE := Vector2(20, 14)
-const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32]}  # by enemy kind; other bosses have no marks on the bar
+const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32], &"merman": [0.6, 0.25], &"kings": [0.62, 0.28], &"atlas": [0.65, 0.3], &"poseidon": [0.65, 0.3]}  # by enemy kind; other bosses have no marks on the bar
 const DIAL := Vector2(16, 16)
 const SKILLS := [&"roll", &"zip", &"whale"]  # frames of skills.png
 const WEAK_HOLD := 1.0  ## how long a new weakness hangs over the diver
@@ -339,7 +339,8 @@ func _draw_place(run: Game.Run) -> void:
 
 ## In a boss room the bar has the bottom centre, so the charms keep to the left of it.
 func _charms_per_row() -> int:
-	return maxi(int(((_boss_bar().position.x if boss else size.x - 122.0) - 7.0) / 22.0), 1)
+	var crowns := 26.0 if boss is Kings else 0.0
+	return maxi(int(((_boss_bar().position.x - crowns if boss else size.x - 122.0) - 7.0) / 22.0), 1)
 
 
 ## Lowest line tips may reach down to: above the charm rows and the boss's name.
@@ -359,7 +360,8 @@ func _draw_charms(run: Game.Run) -> void:
 		var tone := Color(1, 1, 1, 0.4) if boss and i >= per_row and pop <= 0.0 else Color.WHITE  # don't hide the floor
 		UiKit.draw_icon(self, "charms", Charms.index(id), CHARM, p, 1.0, tone)
 		if run.charms[id] > 1:
-			UiKit.text(self, p + Vector2(22, 11), str(run.charms[id]), Color(UiKit.CREAM, tone.a), 10, UiKit.RIGHT)
+			var n := run.stacks(id)  # one less while divided
+			UiKit.text(self, p + Vector2(22, 11), str(n), Color(UiKit.CREAM if n == run.charms[id] else UiKit.CORAL, tone.a), 10, UiKit.RIGHT)
 		i += 1
 
 
@@ -373,7 +375,8 @@ func _draw_whale(run: Game.Run) -> void:
 		at.y -= roundf(1.0 + wave * 2.0)
 		for r: float in [24.0, 18.0]:
 			draw_circle(at + big / 2.0, r + wave, Color(UiKit.FOAM, 0.1))
-	UiKit.draw_icon(self, "whale_icon", 0, WHALE, at, 2.0)
+	var his := _whale_taken()
+	UiKit.draw_icon(self, "whale_icon", 2 if his else 0, WHALE, at, 2.0)  # his colour, until the diver's has filled it up again
 	var fill := ceilf(WHALE.x * _breach)
 	if fill > 0.0:
 		var tint := Color.WHITE if ready else Color(0.72, 0.86, 0.92)
@@ -389,6 +392,14 @@ func _draw_whale(run: Game.Run) -> void:
 		draw_rect(cap, UiKit.NAVY if wave < 0.4 else UiKit.BLUE)
 		draw_rect(Rect2(cap.position + Vector2(0, 13), Vector2(w, 1)), UiKit.GOLD)
 		UiKit.text(self, cap.position + Vector2(4, 2), key, UiKit.GOLD, 10, UiKit.LEFT, false)
+	if his:
+		var words := "Call her back" if ready else "His"
+		var right := size.x - 7.0 - (UiKit.text_width(UiNotices.KEYS[ui.device].special) + 13.0 if ready else 0.0)
+		UiKit.text(self, Vector2(right, size.y - 51.0), words, (UiKit.GOLD if wave > -0.4 else UiKit.CREAM) if ready else UiKit.CORAL, 10, UiKit.RIGHT)
+
+
+func _whale_taken() -> bool:
+	return boss is Boss and (boss as Boss).holds_whale()
 
 
 ## One dial per move, left of the whale: dark while it waits, filling up from the bottom.
@@ -412,11 +423,12 @@ func _draw_dials(run: Game.Run) -> void:
 		draw_rect(box, UiKit.DEEP)
 		var part := clampf(1.0 - wait / gaps[i], 0.0, 1.0) if wait > 0.0 else 1.0
 		var ready := wait <= 0.0 and (i != 2 or Breach.can(run))
-		UiKit.draw_icon(self, "skills", i, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
+		var frame := 3 if i == 2 and _whale_taken() and not ready else i  # she is in his colours too
+		UiKit.draw_icon(self, "skills", frame, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
 		var high := roundf(DIAL.y * part)
 		var tint := Color.WHITE if ready else Color(0.66, 0.72, 0.82)
 		draw_texture_rect_region(UiKit.tex("skills"), Rect2(at + Vector2(0, DIAL.y - high), Vector2(DIAL.x, high)),
-			Rect2(DIAL.x * i, DIAL.y - high, DIAL.x, high), tint)
+			Rect2(DIAL.x * frame, DIAL.y - high, DIAL.x, high), tint)
 		if wait > 1.0:
 			UiKit.text(self, at + Vector2(8, 3), str(ceili(wait)), UiKit.CREAM, 10, UiKit.CENTER)
 		if pop > 0.0:
@@ -491,3 +503,19 @@ func _draw_boss() -> void:
 		for d in range(-3, 4):
 			var h := 3 - absi(d)
 			draw_rect(Rect2(c.x + d, c.y - h, 1, h * 2 + 1), UiKit.STEEL if broken else UiKit.LIME)
+	if boss is Kings:
+		_draw_poise(bar, (boss as Kings).poise_marks())
+
+
+## One small crown at each end of the bar, the elder's on the left: it empties with his poise, goes grey while he lies on the floor
+## and turns into the shared one while nothing can hurt him.
+func _draw_poise(bar: Rect2, marks: Array) -> void:
+	var cell := Vector2(24, 24)
+	for i in 2:
+		var at := Vector2(bar.position.x - 26.0 if i == 0 else bar.end.x + 2.0, bar.position.y - 14.0)
+		var frame: int = 2 if marks[i][1] else i
+		UiKit.draw_icon(self, "king_crowns", frame, cell, at, 1.0, Color(0.3, 0.33, 0.42))
+		var high := 0.0 if marks[i][2] else ceilf(11.0 * marks[i][0])
+		draw_texture_rect_region(UiKit.tex("king_crowns"), Rect2(at + Vector2(0, 20.0 - high), Vector2(24, high)), Rect2(cell.x * frame, 20.0 - high, 24, high))
+		if marks[i][2] and sin(_t * 12.0) > 0.0:
+			UiKit.text(self, at + Vector2(12, 0), "Down", UiKit.CORAL, 10, UiKit.CENTER)

@@ -14,10 +14,13 @@ const FEATURES := {
 	&"mine": preload("res://scripts/terrain/mines.gd"),
 	&"chasm": preload("res://scripts/terrain/pits.gd"),
 	&"snare": preload("res://scripts/terrain/snares.gd"),
+	&"plate": preload("res://scripts/terrain/plates.gd"),
+	&"spears": preload("res://scripts/terrain/spears.gd"),
 }
-const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"], [&"dark", &"mine", &"chasm"]]
+const BY_DEPTH := [[&"deck", &"cannon", &"planks"], [&"current", &"coral", &"geyser"], [&"dark", &"mine", &"chasm"], [&"dark", &"mine", &"chasm"],
+	[], [], [&"plate", &"spears", &"chasm"]]
 const NEEDS_LAYOUT := [&"chasm"]  ## can't be dropped into just any room
-const MARKS := {"C": &"cannon", "r": &"planks", "b": &"coral", "v": &"geyser", "x": &"dark", "m": &"mine", "y": &"snare",
+const MARKS := {"C": &"cannon", "r": &"planks", "b": &"coral", "v": &"geyser", "x": &"dark", "m": &"mine", "y": &"snare", "P": &"plate", "L": &"plate", "s": &"spears",
 	"<": &"current", ">": &"current", "^": &"current", "w": &"current"}
 const BOSS_HELP := {&"undertow": &"dark"}  ## what each arena gives the diver to work with
 const HINTS := {
@@ -31,6 +34,8 @@ const HINTS := {
 	&"mine": "Hook a mine, haul, and let it fly past you",
 	&"chasm": "Throw across, then {dodge}. Knock them in while you're at it",
 	&"snare": "Some lights have teeth. Set them off with the anchor",
+	&"plate": "Let the anchor rest on a plate and its lions breathe light. Stay out of it",
+	&"spears": "When the holes light up, step off them. Others won't",
 }
 
 static var force := {}  ## dev: features, objective, layout, curse
@@ -70,7 +75,8 @@ static func _draw_plan(run: Game.Run) -> Dictionary:
 	if picked.is_empty() or (picked[0] not in NEEDS_LAYOUT and not force.has("layout") and randf() < 0.22):
 		var p := Layouts.pick(&"fight")
 		return {id = "plain %d" % p.index, rows = p.rows, features = picked}
-	var made := LayoutsExtra.pick(String(picked[0]), int(force.get("layout", -1)))
+	var pools := run.depth == Game.ATLANTIS and picked[0] == &"chasm"  # it has its own, laid out like a city
+	var made := LayoutsExtra.pick("pools" if pools else String(picked[0]), int(force.get("layout", -1)))
 	return {id = made.id, rows = made.rows, features = picked}
 
 
@@ -93,6 +99,8 @@ static func choose_features(run: Game.Run) -> Array[StringName]:
 	run.last_feature = out[0]
 	if run.depth == Game.MIDNIGHT:
 		out.append(&"snare")
+	elif run.room >= 2 and run.depth == Game.ATLANTIS and out[0] == &"chasm":
+		out.append(&"plate")  # the walks between its pools are too narrow for spears
 	elif run.room >= 2:
 		out.append(pool[0] if pool[0] not in NEEDS_LAYOUT else pool[1])
 	return out

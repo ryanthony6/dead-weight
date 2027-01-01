@@ -41,7 +41,7 @@ close the game and delete `save.json` and `save_dive.dat` there.
 
 Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the first three depths the sixth fight is a boss as well, and it pays a
 rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
-next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm. The third and fifth rooms never pay a charm, only pearls or air.
+next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm. The third and fifth rooms never pay a charm, only pearls or air, but they leave 2 air on top.
 
 | Depth | Watch for |
 |---|---|
@@ -49,6 +49,7 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 | **The Reef** | Currents carry everything. Bounce coral makes the anchor faster and stronger. Geysers bubble before they blow |
 | **The Trench** | Hit a crystal for light, which also dazzles lurkers. Hook a mine to throw it. Zip over the chasms |
 | **The Midnight** | Only if you go deeper after the Undertow. Some of the small lights on the floor have teeth: set them off with the anchor, or knock someone in |
+| **Atlantis** | Only if you take the third hatch after the Undertow. Let the anchor rest on a stone plate and the bronze lions it feeds breathe light down their lanes; stay out of it yourself, and haul when it stops, or they won't recover. When a row of holes lights up, step off it. Others won't |
 
 **Goals**
 
@@ -88,6 +89,8 @@ next door by the reward shown above it: a charm, air, pearls, or an elite fight 
 | Urchin | Never moves. Stand in the gaps between its spines |
 | Lurker | Only its lure shows. It's tired after a bite |
 | Siren | Shields others until she dies or hits a wall |
+| Hoplite | Nothing thrown gets past the front of his shield. He turns slowly: throw past him and haul through his back, slam, or get him into a lion's light |
+| Ray | Glides along the marked line and leaves sparks behind. Hit it while it glows and it doesn't go |
 
 Elites glow, wear a crown of barnacles and are tougher.
 
@@ -108,6 +111,10 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 | The Stargazer | third room of the Midnight | **Watched:** shots bend toward you |
 | The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
+| ??? | third room of Atlantis | **???:** nobody knows. It is another one in every phase, and the name under your air says which |
+| The Twin Kings | sixth room of Atlantis | **Divided:** charms you have more than once count one less |
+| Atlas | end of Atlantis | **Burdened:** the anchor flies slower |
+| Poseidon | the Throne of Tides | **Outranked:** the whale is his until you win her back |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
 - **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
@@ -141,9 +148,25 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 - **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. While he is curled up or rolling nothing hurts him. Leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
+- **???.** Just a random man with a fish tail. Don't throw at his belly: the anchor comes straight back at you. Throw past him and haul it in through his back.
+  When he jumps, get into one of the two lighted lanes, and hit him while he lies there. When he has his lunch, knock the sandwich out of his hand.
+  Later he gets serious. Leave the anchor in the floor and hold on when the golden circle opens round him. When his own anchor is stuck, throw yours over the chain and
+  haul, and he goes down with it. Every attack costs him breath. Watch his face: once it is red he will soon pop back into his old shape, and then everything counts double.
+- **The Twin Kings.** Two men, one health bar. On their feet they take only a third of the damage, so knock them down: the small crowns beside the bar empty with
+  every solid blow. When one is down his brother comes to lift him. Drive that one off, or knock him down as well: with both on the floor everything hits twice as hard.
+  The quick way is the chain. Leave the anchor in the floor, keep the chain tight and run until it has touched them both. A loop round the first one shows how long it holds. They
+  are tied back to back for a moment, one throw hits both, and both are a good deal closer to the floor.
+  A tight chain also trips the elder when he charges. When he plants his spear, lightning runs out from it, so stand between the red lines. Leave the ring of sparks through its gap.
+  In the last phase they share one crown. Whoever wears it glows and can't be hurt, not even by the whale, so go for the other. The crown is no help to him while he lifts his brother or is tied up.
+- **Atlas.** He can't put the dome down, so take it off him. Leave the anchor on a stone plate until the column beside it has come all the way up, then fetch it and do the next. The ring round
+  a column's foot shows how long it holds, and the three discs in front of him how much of the load is gone. With all three up at once his head comes down on the floor, and that is when to hit him.
+  You have nothing in your hand meanwhile, and a column going up shakes glass loose above you unless he is just catching his breath. When both his hands are on the dome and it goes quiet, run for a plate.
+  A raised column also stops his arm and his boulders. Get off the red ground before a part of the dome falls on it: that ground is gone for good. Get away from him when he rises. In his last
+  phase he uses both hands, and a column cracks after one use and needs a while. Hitting him while he stands works too, but it takes twice as long.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
-fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne.
+fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis. One last shop
+and a king wait below it.
 
 <details>
 <summary><b>The Sleeper</b></summary>
@@ -157,6 +180,25 @@ Once in each phase, the ghost of a boss you beat this run makes one attack.
    are falling. A copy of you throws from where you last threw, so keep moving, and burst it with the anchor.
 
 Save the whale for when it breathes in. Beating it gives 60 brass, its own ending and an anchor that shields don't stop.
+
+</details>
+
+<details>
+<summary><b>Poseidon</b></summary>
+
+As hard as the Sleeper, and he shrugs off the same 40, 30 and 20%. Each phase you finish gives 1 air back.
+
+- **Take the trident.** While he holds it he turns most blows aside. Step out of the long red line when he throws it, then hook it where it stands. He heaves, then draws breath: haul once each
+  time the ring turns gold and it says "Haul!". Three good hauls tear it loose and he falls to his knees. That is when to hit him.
+- **Win her back.** The whale is his from the start, and the meter shows her in red. Every hit fills it with her own colour. When it is full, call her: she comes up under him, not
+  under you. After a while he takes her again.
+
+1. **The king.** Thrusts, a sweep that comes at you, and the throw.
+2. **The sea.** Sharks swim down the red lanes, and the one next to yours is free. Swordfish follow the line they show. A red circle under you is the whale.
+3. **The flood.** The corners fall away and the water turns round the hall. Plant the anchor to stand still, above all when the wave comes. Cork the whirlpools.
+
+Nothing you throw will finish him. When he is beaten he throws the trident one last time: four hauls, and it goes through him.
+Beating him gives 60 brass, its own ending and the Trident.
 
 </details>
 
@@ -226,3 +268,4 @@ You find brass during a run and keep it when you die. Spend it at the locker in 
 | Grapnel | Light and quick. Bounces once, hits softer. | 60 |
 | Mooring Stone | Slow and short, but it flattens things. | 90 |
 | Star Iron | It was never iron. Shields don't stop it. | beat the Sleeper |
+| The Trident | Runs them through, each one in the row harder. | beat Poseidon |

@@ -1,8 +1,8 @@
 class_name Drop
 extends Node2D
 ## The bonus stage between two depths: sink down the shaft, collect pearls, mind the wreckage.
-## `await play(from_depth)` runs it from the first bubble to standing on the next sea bed.
-## The last one, down to the city, is quieter: less to collect, less to dodge, and something is down there.
+## `await play(to_depth)` runs it from the first bubble to standing on the next sea bed.
+## The last ones, to the city and to the hall of tides, are quieter: less to collect, less to dodge, and something is down there.
 ## It draws on its own CanvasLayer in screen pixels, so it needs no camera. Shaft space is 480 wide.
 
 signal landed
@@ -26,7 +26,9 @@ const GRACE := 1.0
 const LINKS := 9
 const FATHOM := 13.0  ## pixels
 const NOT_YET := 1.0e9
-const HUSH := Vector2(11.5, 19.0)  ## last drop: seconds between which nothing is in the shaft but you and it
+const HUSH := Vector2(11.5, 19.0)  ## last drops: seconds between which nothing is in the shaft but you and it
+const TO_ATLANTIS := 4  ## `_from` on the way to Atlantis: it gets lighter instead of darker
+const TO_TIDE := 5  ## and from there to the Throne of Tides, between golden walls with water running down them
 const ROW := 27  ## height of one course of carved stone
 
 
@@ -116,9 +118,9 @@ var _font: Font
 
 
 # --------------------------------------------------------------------------- API
-func play(from_depth: int) -> void:
-	_from = clampi(from_depth, 0, 3)
-	_next_theme = ["reef", "trench", "midnight", "city"][_from]
+func play(to_depth: int) -> void:
+	_from = {Game.ATLANTIS: TO_ATLANTIS, Game.TIDE: TO_TIDE}.get(to_depth, clampi(to_depth - 1, 0, 3))
+	_next_theme = Game.THEMES[to_depth]
 	_font = load("res://assets/fonts/dw.fnt")
 	_view = get_viewport_rect().size
 	_build()
@@ -129,18 +131,22 @@ func play(from_depth: int) -> void:
 		_streaks.append(Vector3(randf_range(96, 384), randf() * _view.y, randf_range(0.4, 1.0)))
 	_next = _view.y + 30.0
 	_track()
-	if _from < 3:
+	if not _quiet():
 		Sfx.ambience(&"")
 		Sfx.music(&"drop", 0.4)
-	else:  # no music on the way down to the city
+	else:  # no music on the way down to the last of them
 		Sfx.stop_music(2.0)
-		Sfx.ambience(&"midnight")
+		Sfx.ambience(&"midnight" if _from == 3 else &"atlantis")
 	set_physics_process(true)
 	await landed
 
 
 func _ready() -> void:
 	set_physics_process(false)  # until play()
+
+
+func _quiet() -> bool:
+	return _from in [3, TO_TIDE]
 
 
 # ------------------------------------------------------------------------- scenery
@@ -188,8 +194,8 @@ func _build() -> void:
 		s.flip_h = piece[3]
 		_root.add_child(s)
 		_near.append(s)
-	if _from == 3:
-		_carved_at = 1650.0
+	if _quiet():
+		_carved_at = 1650.0 if _from == 3 else 330.0
 		var stone := _carve()
 		for piece: Array in [[0.0, 240.0, 0.0, false], [240.0, 240.0, 240.0, false], [0.0, 96.0, -96.0, true], [384.0, 96.0, 480.0, true]]:
 			var s := _tiled(stone)
@@ -269,7 +275,10 @@ static func _wall_texture() -> Texture2D:
 ## Courses of big worked blocks, one star cut into every few, stepping in and out of the open water.
 func _carve() -> Texture2D:
 	var img := Image.create_empty(int(WIDE), ROW * 10, false, Image.FORMAT_RGBA8)
+	var gold := _from == TO_TIDE
 	var faces := [Color("132a31"), Color("173239"), Color("112630"), Color("1b3a3d")]
+	if gold:
+		faces = [Color("6e4a20"), Color("825a28"), Color("5d3e1d"), Color("93682e")]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
 	for row in 10:
@@ -290,16 +299,19 @@ func _carve() -> Texture2D:
 				img.fill_rect(Rect2i(at + 1, y + ROW - 3, w - 2, 2), face.darkened(0.3))
 				for i in 5:  # chips and slime
 					var p := Vector2i(at + rng.randi_range(2, maxi(3, w - 5)), y + rng.randi_range(3, ROW - 6))
-					img.fill_rect(Rect2i(p, Vector2i(rng.randi_range(1, 4), 1)), face.darkened(0.25) if i % 2 else Color("23504a"))
+					img.fill_rect(Rect2i(p, Vector2i(rng.randi_range(1, 4), 1)), face.darkened(0.25) if i % 2 else Color("3f6b58" if gold else "23504a"))
 				if w >= 30 and rng.randf() < 0.42:
 					var c := Vector2(at + w / 2, y + ROW / 2)
 					_stars.append(c)
-					_cut_star(img, c, 9.0, rng.randf_range(-0.2, 0.2))
+					if gold:
+						_cut_trident(img, c)
+					else:
+						_cut_star(img, c, 9.0, rng.randf_range(-0.2, 0.2))
 				x += w
 			# the lit inner edge
 			var rim := edge - 1 if side == 0 else int(WIDE) - edge
-			img.fill_rect(Rect2i(rim, y, 1, ROW), Color("3b6f68"))
-			img.fill_rect(Rect2i(rim, y, 1, 2), Color("79d3b2"))
+			img.fill_rect(Rect2i(rim, y, 1, ROW), Color("d29a3a" if gold else "3b6f68"))
+			img.fill_rect(Rect2i(rim, y, 1, 2), Color("fde79a" if gold else "79d3b2"))
 	return ImageTexture.create_from_image(img)
 
 
@@ -316,15 +328,21 @@ func _cut_star(img: Image, c: Vector2, r: float, turn: float) -> void:
 					img.set_pixel(p.x, p.y + 1, Color("081214"))
 
 
+func _cut_trident(img: Image, c: Vector2) -> void:
+	for r: Rect2i in [Rect2i(-6, -8, 2, 7), Rect2i(-1, -9, 2, 18), Rect2i(4, -8, 2, 7), Rect2i(-6, -2, 12, 2)]:
+		img.fill_rect(Rect2i(r.position + Vector2i(c) + Vector2i.ONE, r.size), Color("3a2410"))
+		img.fill_rect(Rect2i(r.position + Vector2i(c), r.size), Color("fde79a"))
+
+
 # ----------------------------------------------------------------- what is in the way
 ## Every stretch leaves a gap you can reach at full speed. `m` mirrors it.
 func _add_stretch() -> void:
-	if _from == 3 and _time > HUSH.x - 3.2 and _time < HUSH.y - 1.0:  # what is added now is met later
+	if _quiet() and _time > HUSH.x - 3.2 and _time < HUSH.y - 1.0:  # what is added now is met later
 		_next += 90.0
 		return
 	var easy := _time < 5.0
 	var pool := [0, 2, 3] if easy else [1, 2, 3, 4, 5, 6, 7, 8]
-	if _from == 3:
+	if _quiet():
 		pool = [0, 1, 2, 5, 6]  # no fish, no crates
 		_next += randf_range(110.0, 210.0)
 	pool.erase(_last_part)
@@ -422,7 +440,7 @@ func _school(y: float, mirror: bool, count: int) -> void:
 
 ## `path` maps 0..1 to (u, pixels below y).
 func _pearls(y: float, mirror: bool, path: Callable, count: int) -> void:
-	if _from == 3:
+	if _quiet():
 		count = ceili(count * 0.6)
 	for i in count:
 		var p: Vector2 = path.call(i / float(maxi(count - 1, 1)))
@@ -495,16 +513,19 @@ func _sink(dt: float) -> void:
 			_fx.burst(at + Vector2(6.0 * way, -3), Art.CREAM, 16, 190.0, {dir = Vector2(way, -0.16), spread = 0.35, life = 0.7, size = 3.0})
 		_fx.burst(at, Color("ad8c63"), 20, 150.0, {dir = Vector2.UP, spread = 2.2, life = 0.7, size = 3.0})
 		_fx.bubbles(at, 14)
-	if _from == 3 and not _crossed and _deep > _carved_at:
+	if _quiet() and not _crossed and _deep > _carved_at:
 		_crossed = true
-		Sfx.ambience(&"city", 4.0)
-		Sfx.play(&"whisper", 0.0, -6.0)
-	if not _whale_heard and _time > (8.5 if _from < 3 else HUSH.x + 1.0):  # something enormous goes by
+		Sfx.ambience(&"city" if _from == 3 else &"tide", 4.0)
+		if _from == 3:
+			Sfx.play(&"whisper", 0.0, -6.0)
+	if not _whale_heard and _time > (8.5 if not _quiet() else HUSH.x + 1.0):  # something enormous goes by
 		_whale_heard = true
-		if _from < 3:
-			Sfx.play(&"whale_call", 0.0, -15.0, 0.8)
-		else:
+		if _from == 3:
 			Sfx.play(&"sleeper_breath", 0.0, -2.0, 0.8)
+		elif _from == TO_TIDE:  # he heard you
+			Sfx.play(&"poseidon_roar", 0.0, -16.0, 0.6)
+		else:
+			Sfx.play(&"whale_call", 0.0, -15.0, 0.8)
 
 
 ## The anchor is down, the diver drifts after it.
@@ -831,21 +852,21 @@ func _track() -> void:
 		_far[i].region_rect.size.y = _view.y + 8.0
 
 	var t := clampf(_time / 25.0, 0.0, 1.0)
-	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05), Color(0.5, 0.62, 0.8)][_from]
-	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.42, 0.62), Color(0.5, 0.85, 0.72)][_from]
+	var light: Color = [Color(1.22, 1.16, 1.12), Color(1.15, 0.92, 1.22), Color(0.72, 0.8, 1.05), Color(0.5, 0.62, 0.8), Color(0.72, 0.8, 1.05), Color(1.25, 1.12, 0.9)][_from]
+	var deep: Color = [Color(0.95, 0.72, 1.0), Color(0.55, 0.6, 0.95), Color(0.3, 0.42, 0.62), Color(0.5, 0.85, 0.72), Color(1.3, 1.16, 0.9), Color(0.8, 0.86, 1.15)][_from]
 	var tone := light.lerp(deep, t)
 	for w in _near:
 		w.modulate = tone
 	_far[0].modulate = Color(tone.r * 1.05, tone.g * 1.25, tone.b * 1.2).lerp(tone * 0.8, t)
 	for i in range(1, _far.size()):
 		_far[i].modulate = Color(tone.r * 0.55, tone.g * 0.62, tone.b * 0.7)
-	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0, 99.0][_from] as float))
+	var shine := maxf(0.0, 1.0 - t * ([2.0, 3.2, 99.0, 99.0, 2.0, 1.2][_from] as float))
 	_rays.visible = shine > 0.0
 	_rays.material.set_shader_parameter("size", _view)
 	_rays.material.set_shader_parameter("power", 0.16 * shine)
 	_dark.material.set_shader_parameter("lamp", Vector2(side + _x, _deep - _scroll + 22.0))
 	_dark.material.set_shader_parameter("reach", 175.0 - 45.0 * t)
-	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.76, 0.72][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
+	_dark.material.set_shader_parameter("amount", ([0.35, 0.6, 0.76, 0.72, 0.15, 0.3][_from] as float) * smoothstep(0.1, 0.9, t) + 0.12)
 	for n: CanvasItem in [_distance, _marks, _stuff, _line, _ground, _glow, _score]:
 		n.queue_redraw()
 
@@ -857,6 +878,12 @@ func _draw_distance() -> void:
 		return
 	if _from == 2:
 		_draw_light()
+		return
+	if _from == TO_ATLANTIS:
+		_draw_city()
+		return
+	if _from == TO_TIDE:
+		_draw_king()
 		return
 	var k := (_time - 8.0) / 9.0
 	if k <= 0.0 or k >= 1.0:
@@ -878,6 +905,30 @@ func _draw_light() -> void:
 	_distance.draw_texture_rect_region(Art.tex("lantern"), Rect2(at - Vector2(111, 70), Vector2(128, 96)), Rect2(0, 0, 128, 96), Color(0.4, 0.55, 0.7, fish))
 	for r: float in [34.0, 13.0]:
 		_distance.draw_texture_rect(Art.tex("glow"), Rect2(at - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(Art.GOLD, a * 0.55))
+
+
+## Atlantis, far below and coming closer. The hill behind it rises more slowly than the temple in front.
+func _draw_city() -> void:
+	var k := smoothstep(4.0, 25.0, _time)
+	var t := Art.tex("far_city")
+	var low := _view.y + 12.0
+	_distance.draw_texture_rect(Art.tex("light"), Rect2(40, low - 250.0 * k, 400, 300), false, Color(1.0, 0.84, 0.5, 0.75 * k))
+	for i in 2:
+		var at := Vector2(90, low - (150.0 if i == 0 else 165.0) * k).round()
+		_distance.draw_texture_rect_region(t, Rect2(at, Vector2(300, 170)), Rect2(300 * i, 0, 300, 170), Color(1.0, 0.96, 0.84, 0.75 if i == 0 else 1.0))
+
+
+## The king on his throne, from far above: a light first, and then how big he is. It is only what the water shows of him.
+func _draw_king() -> void:
+	var k := smoothstep(5.0, 24.0, _time)
+	if k <= 0.0:
+		return
+	var low := _view.y + 250.0 - 232.0 * k
+	_distance.draw_texture_rect(Art.tex("light"), Rect2(10, low - 380.0, 460, 480), false, Color(0.62, 0.86, 1.0, 0.95 * k))
+	var tone := Color(0.78, 0.94, 1.0, 0.35 + 0.5 * k)
+	_distance.draw_texture_rect(Art.tex("throne"), Rect2(120, low - 208.0, 240, 208), false, Color(tone, tone.a * 0.8))
+	var king := Art.tex("poseidon_tall")
+	_distance.draw_texture_rect_region(king, Rect2(88, low - 278.0 + roundf(sin(_time * 0.9) * 2.0), 304, 300), Art.cell(king, 12, 15), tone)
 
 
 ## The one that sleeps. You sink past its face, twice as wide as the shaft, and it almost wakes.
@@ -904,7 +955,7 @@ func _draw_marks() -> void:
 	for i in range(first, first + 3):
 		var y := i * step + 60.0
 		if i >= 0 and y < _floor - 20.0 and y < _carved_at - 20.0:
-			var n := 20 + i * 20 + _from * 260
+			var n: int = 20 + i * 20 + [0, 1, 2, 3, 2, 3][_from] * 260
 			_marks.draw_rect(Rect2(66, y, 16, 1), Color(Art.CREAM, 0.4))
 			_marks.draw_string(_font, Vector2(40, y + 4), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(Art.CREAM, 0.4))
 
@@ -1014,14 +1065,32 @@ func _draw_glow() -> void:
 			var y := c.y + ceilf((_scroll - 20.0 - c.y) / tall) * tall
 			while y < _scroll + _view.y + 20.0:
 				if y > _carved_at + 8.0 and y < _floor:
-					_disc(t, Vector2(c.x, y) + up, 19.0, Color(Color("acd152"), 0.16 * beat))
+					_disc(t, Vector2(c.x, y) + up, 19.0, Color(Color("acd152") if _from == 3 else Art.GOLD, 0.16 * beat))
 				y += tall
+	if _from == TO_TIDE:
+		_draw_falls()
 	var long := 5.0 + 34.0 * _lean
 	for s in _streaks:
 		_glow.draw_rect(Rect2(roundf(s.x), roundf(s.y), 1, roundf(long * s.z)), Color(Art.FOAM, (0.10 + 0.22 * _lean) * s.z))
 	if _floor != NOT_YET:  # the bed glows a little, so you see it coming
 		for i in range(1, 9):
 			_glow.draw_rect(Rect2(-112, _floor - _scroll - i * 5.0, WIDE + 224.0, i * 5.0), Color(_rim(), 0.022))
+
+
+## Water running down both walls, faster than the diver sinks.
+func _draw_falls() -> void:
+	var top := maxf(0.0, _carved_at - _scroll)
+	for i in 14:
+		var x := 6.0 + (i % 7) * 12.0 + (i * 5 % 4) * 2.0
+		if i > 6:
+			x = WIDE - x
+		var wide := 3.0 + i * 7 % 4
+		_glow.draw_rect(Rect2(x, top, wide, _view.y - top), Color(0.25, 0.6, 0.8, 0.16))
+		for j in 5:
+			var long := 22.0 + (i * 13 + j * 29) % 40
+			var y := fposmod(j * 74.0 + i * 41.0 + _time * (150.0 + i % 3 * 40.0) - _scroll * 0.35, _view.y + 90.0) - 70.0
+			if y > top:
+				_glow.draw_rect(Rect2(x + (i + j) % int(wide), roundf(y), 1, long), Color(0.75, 0.95, 1.0, 0.4))
 
 
 func _disc(t: Texture2D, at: Vector2, r: float, tone: Color) -> void:
