@@ -16,6 +16,7 @@ var death_time := 1.7
 var helpers: Array[Enemy] = []
 var hardens := true  ## takes less in its last phase; off for those with armour of their own
 var gasps := true  ## leaves 1 air behind with every phase that is broken
+var blows_up := true  ## goes out with a bang; off for whoever just leaves
 
 var hug_reach := 24.0  ## this far past its own size counts as too close; 0 turns it off
 var hug_blast := 34.0  ## how far past its own size the answer reaches
@@ -145,7 +146,8 @@ func die(hit: Hit) -> void:
 	world.hitstop(0.25)
 	world.shake(6.0)
 	Sfx.stop_music(0.6)
-	Sfx.play(&"boss_die")
+	if blows_up:
+		Sfx.play(&"boss_die")
 	helpers_alive()
 	for e in helpers:
 		if not world.call_off(e):
@@ -168,8 +170,11 @@ func tick(dt: float) -> void:
 	_flash = maxf(0.0, _flash - dt * 7.0)
 	go_down(dt)
 	_paint()
-	sprite.position.x += sin(age * 80.0) * 2.0
-	if dying >= death_time:
+	if blows_up:
+		sprite.position.x += sin(age * 80.0) * 2.0
+	if dying >= death_time and not blows_up:
+		super.die(_final)
+	elif dying >= death_time:
 		world.fx.disc(global_position, 90.0, Color.WHITE, 0.3)
 		world.fx.ring(global_position, 130.0, Art.CREAM, 0.6, 5.0)
 		world.fx.burst(global_position, Art.GOLD, 40, 220.0, {life = 0.9})

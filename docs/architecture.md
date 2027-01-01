@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
@@ -204,11 +204,13 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 | `barreleye.gd` | `parts/light_shafts.gd`, `parts/jelly_strings.gd` and `parts/constellation.gd` |
 | `isopod.gd` | `parts/graves.gd`, `parts/headstone.gd`, `pillbug.gd`, `undertaker_shell.gd`, `parts/roll_path.gd`, `flung_plates.gd`, `whale_bones.gd` |
 | `lantern.gd` | `parts/warm_light.gd`, `lure.gd`, `suitor.gd`, and `mirage.gd`, a false fish hung on a false lure |
+| `merman.gd` | `parts/belly_wave.gd`, a ring with two gaps, and `parts/gold_anchor.gd`, his anchor on its chain |
 | `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
   `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
-  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`.
+  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`. `random` does nothing by itself: `RandomMan._lay` puts one of the others
+  (`TRICKS`, those that need nothing from their own boss) in its place at the start and with every phase, and the HUD announces each.
 - **Holes.** `WormHoles` only digs where all twelve tiles round the hole are floor, away from the doors and the start, so the room can't be cut in two. Six are open at most.
 - **Hugging.** `Boss._mind_hugs` throws off whoever stays closer than `hug_reach` for `hug_patience` seconds, after a warning. `can_shrug()` says
   when it is allowed to.
@@ -216,6 +218,7 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
   starts before the anchor has landed keeps only `YANKED` of it. `Anchor.full` says whether the last haul had all of it, and only then does the
   catch open the Heave window.
 - **Streak.** `Player.strike` adds to `Run.streak` on the first hit of a Heave. `Player.on_catch` clears it if the last Heave hit nobody.
+- `Boss.blows_up` off means no bang at the end, for a boss who only leaves.
 - `Player.burden` counts what clings to the diver; whoever clings adds to it every tick.
 - `advice()` and `peril()` on a boss are only for the test bot: where the opening is, and what the floor warnings don't show.
 
@@ -411,7 +414,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -441,6 +444,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `shipworm_tail` | 72x72 | waving twice, swinging. Bottom edge in the hole |
 | `mast` | 48x112 | whole, chewed through, stump. Stands on the bottom edge, fades out at the top |
 | `mast_down` | 272x44 | 1, lying flat, its foot on the left |
+| `merman_round` | 108x92 | 0-3 idle, waving twice, crouching, in the air, flat on his belly, getting up, belly out, sandwich in hand, biting, sad, out of breath twice, looking at the floor, no smile, "Okay.", shrugging. Faces right, ground under him at (52, 84) |
+| `merman_strong` | 136x124 | 14 columns: 0-3 idle, arms crossed, drawn back, punching, bent over, flexing, anchor raised, anchor thrown, holding the chain, on the floor, leaping. 3 rows: fresh, sweating, nearly out of breath. Ground at (62, 116) |
+| `merman_change` | 136x124 | 11, from looking at the sandwich to standing there in gold. Ground at (62, 116) |
+| `merman_anchor` | 36x36 | 16 angles, as in `anchor_rot` |
+| `merman_sandwich` | 20x16 | whole, three with bites out of them, on the floor |
 | `pillbug` | 16x16 | 0-1 walk, 2-5 rolling |
 | `isopod_plate` | 20x20 | 4, spinning |
 | `grave` | 48x32 | mark, half dug, open, filled. Hole centre (24, 21) |
@@ -452,7 +460,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random |
 | `skills` | 16x16 | roll, zip, whale |
 | `tiles_base` | 16x16 | as for the depths |
 | `locker` | 32x38 | shut, open |
@@ -472,7 +480,7 @@ Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`.
 From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.

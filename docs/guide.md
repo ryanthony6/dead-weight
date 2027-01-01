@@ -111,6 +111,7 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 | The Stargazer | third room of the Midnight | **Watched:** shots bend toward you |
 | The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
+| ??? | third room of Atlantis | **???:** nobody knows. It is another one in every phase, and the name under your air says which |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
 - **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
@@ -144,6 +145,10 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 - **The Undertaker.** His plates stop nearly everything, and he takes 40% less damage on top, and 20% in his last phase. While he is curled up or rolling nothing hurts him. Leave the anchor in the floor so the chain lies tight across his path: he trips
   and lands on his back. Stand behind one of the graves he digs and he rolls into it himself. Kick the small ones into him, and don't let him reach the bones.
   Step out of the ring when he throws a headstone, or it chains you. Hit it three times, or let him roll into it: that cracks his plates.
+- **???.** Just a random man with a fish tail. Don't throw at his belly: the anchor comes straight back at you. Throw past him and haul it in through his back.
+  When he jumps, get into one of the two lighted lanes, and hit him while he lies there. When he has his lunch, knock the sandwich out of his hand.
+  Later he gets serious. Leave the anchor in the floor and hold on when the golden circle opens round him. When his own anchor is stuck, throw yours over the chain and
+  haul, and he goes down with it. Every attack costs him breath. Watch his face: once it is red he will soon pop back into his old shape, and then everything counts double.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
 fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis.

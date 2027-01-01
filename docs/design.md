@@ -181,9 +181,10 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Stargazer** (new, barreleye fish) | The Midnight, room 3 | **Its eyes.** They sit inside a glass dome and turn. Looking up, it calls down light but can't see you, and the dome is thin. Looking ahead, whoever it catches is marked | **Watched.** Shots bend toward you |
 | **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
 | **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
+| **???** (new, a merman) | Atlantis, room 3 | **His breath.** The round man in the T-shirt turns into a golden giant, and every attack of the giant costs him breath. When it runs out he pops back into his old shape and gasps. Dodging well is what brings that on, not hitting him | **???.** With every phase he lays another of the weaknesses on the diver, one of the seven that need nothing from the boss they come from. The HUD shows which |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
-The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer and the Lantern pay an epic or rare charm and two breaths
+The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern and the man in Atlantis pay an epic or rare charm and two breaths
 of air, and a rest stop comes right after them. Every other boss leaves one breath behind.
 
 ### The Shipworm
@@ -281,12 +282,35 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 - **Plates and pillbugs**, from phase 2: plates fly out and come back, and he is softer without them. The small ones can be kicked into him.
 - **Moult**, last phase: his empty shell rolls about on its own. He heads for the whale bones to eat 5% back unless something heavy stops him.
 
+### ???
+
+Just a random man: heavy, round and always smiling, in an ordinary T-shirt, with a fish tail, in the middle of the proudest city there is. The joke is the place and the
+moment, never his looks, and it stops being funny at 60%. About 60 to 180 s. Phases at 60% and 25%.
+
+- **Belly.** A cream arc on the floor shows his front, and he keeps turning it to the diver. An anchor thrown at it sinks in for a third of a second and is flung back along
+  its own line, which lights up meanwhile. It can't be zipped to or held on to until then, and pulling it in early doesn't make it any softer. Other blows from the
+  front do nothing. Hauls through his back do their full damage.
+- **Belly flop.** He jumps, his shadow follows the diver, then the circle and two lanes light up 0.8 s before he lands. A ring runs out over the floor with a gap in each lane. One of
+  them is always a few steps from the diver, on floor they can reach, also in a corner. Afterwards he lies on his belly for 1.7 s and takes 2.2 times the damage.
+  Or he takes two small hops first, each with its own circle.
+- **Lunch.** He takes out a sandwich and gets 1.2% of his health back with each of four bites, never past a phase he has lost. A solid blow knocks it out of his hand, and he
+  stands there for 1.5 s, sad and open (2.2 times).
+- **The change**, at 60%, 4.5 s, and nothing reaches him meanwhile. He looks at the sandwich on the floor, the smile goes, the music stops. "Okay." The room goes dark, light
+  climbs up him, and on the beat he stands there in a golden breastplate with a six-pack hammered into it. Same face, serious.
+- **Three punches.** Marked dashes across the room, with 0.7, 0.52 and 0.42 s of warning.
+- **Flex.** 1.3 s inside a wide golden circle, then a blast that hurts and throws whoever isn't holding on to an anchor in the floor.
+- **His anchor.** On a chain like the diver's, marked on the way out and on the way back. While it is stuck, a full haul across the chain pulls him over for about 1.4 s, 2.2 times the damage.
+- **Breath.** A punch costs 14%, a flex 30%, a throw 26%, half of it when it hits the diver, and 1.3 times as much in the last stretch. His face gets redder in three
+  steps, sweat runs off him and he breathes slower and deeper. With none left he is round again for 2 s and takes double damage.
+- **Last stretch.** Both at once: two punches and then the flop, or a throw, a flex and another throw without a pause.
+- **The end.** Round again, he shrugs, smiles, waves and swims off.
+
 ### Harder, not longer
 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -347,6 +371,9 @@ Measured with the test bot, starting from default progress and without god mode.
 
 In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. The figures above are from after that, so runs are now harder than the target. Runs end all over the first three stages.
 
+With 22 random charms and full air the bot beats the man in Atlantis 11 times out of 24 at skill 0.8 and 19 out of 24 at 1.0, in about 110 s. The Stargazer, at the same
+depth and with the same charms, went down 2 times out of 10 and 5 out of 10, the Lantern 2 out of 10 at 0.8.
+
 One boss at a time, bot at 0.8 with the charms a run has by then. Hits are counted with no damage taken, so every fight is seen to the end.
 
 | Boss | Time | Hits taken | In 1.0.0 | Hammering both buttons |
@@ -360,6 +387,7 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Stargazer | 86 s | 5 | | loses every time |
 | The Lantern | 185 s | 6 | | loses every time |
 | The Undertaker | 222 s | 9 | | loses every time |
+| ??? | 153 s | 7 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak, and at arm's length does 9 damage a second, against 38 for full throws and hauls (it was 20). With the bot's own dodging it still wins some single fights, always slower.
