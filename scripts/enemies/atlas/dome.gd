@@ -199,6 +199,19 @@ func _close(q: Rect2i) -> void:
 	var p := world.player
 	if r.has_point(p.global_position):
 		p.take_hit(r.get_center(), title)
+	pile(q)
+	if p.anchor.state in [Anchor.FLYING, Anchor.STUCK] and r.grow(4.0).has_point(p.anchor.global_position):
+		p.anchor.haul()
+	for c in world._pickups:
+		if world.room.solid_at(c.position):
+			c.position = world.room.nearest_fit(c.position, 6.0)
+	for i in int(r.get_area() / 500.0):
+		world.fx.burst(r.position + Vector2(randf() * r.size.x, randf() * r.size.y), [Color("b8efe2"), Color("6fcfc8"), Art.GOLD].pick_random(), 4, 170.0, {size = 3.0, life = 0.6})
+
+
+## The rubble over that ground, and nobody gets through it.
+func pile(q: Rect2i) -> void:
+	var r := Rect2(q.position * Room.T, q.size * Room.T)
 	for y in q.size.y:
 		for x in q.size.x:
 			world.room._put(q.position + Vector2i(x, y), Room.WALL)
@@ -221,13 +234,6 @@ func _close(q: Rect2i) -> void:
 		heap.flip_h = r.position.x > world.room.rect.get_center().x
 		heap.position = r.position - Vector2(4 if heap.flip_h else 0, 4)
 	add_child(heap)
-	if p.anchor.state in [Anchor.FLYING, Anchor.STUCK] and r.grow(4.0).has_point(p.anchor.global_position):
-		p.anchor.haul()
-	for c in world._pickups:
-		if world.room.solid_at(c.position):
-			c.position = world.room.nearest_fit(c.position, 6.0)
-	for i in int(r.get_area() / 500.0):
-		world.fx.burst(r.position + Vector2(randf() * r.size.x, randf() * r.size.y), [Color("b8efe2"), Color("6fcfc8"), Art.GOLD].pick_random(), 4, 170.0, {size = 3.0, life = 0.6})
 
 
 ## Whatever has just closed, nobody stays inside it.

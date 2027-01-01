@@ -11,6 +11,7 @@ const FALL := 1.0  ## until it does; `atlas_slump` puts it on the floor then
 const RISE := 0.9
 const SWEPT := 66.0  ## room to leave him when he gets up
 const COLLAPSE := 2.2  ## warning before a part of the dome comes down
+const REST_SIZE := Vector2(96, 80)  ## the floor he takes up then
 const SEATS := [0.0, -88.0, 88.0, -56.0]  ## where he may sit down in the end, from the middle
 
 enum { WEARY, STRAIN, SLUMPED, UP, REST }  ## frames of atlas_head.png
@@ -77,7 +78,11 @@ func _be_there() -> void:
 
 ## Middle of the north edge of the floor.
 func top() -> Vector2:
-	return Vector2(world.room.rect.get_center().x, world.room.rect.position.y)
+	return _top(world)
+
+
+static func _top(w: World) -> Vector2:
+	return Vector2(w.room.rect.get_center().x, w.room.rect.position.y)
 
 
 ## What is left of the floor.
@@ -117,21 +122,27 @@ func busy_side() -> float:
 ## The floor he takes up, closed to walkers. Throws go over it, or his head would be out of reach.
 func _take_ground(x: float, size: Vector2) -> void:
 	_leave_ground()
-	var r := Rect2(top() + Vector2(x - size.x / 2.0, 0), size)
+	_block = _shut(world, x, size, _taken)
+
+
+## Adds the tiles it closes to `cells`.
+static func _shut(w: World, x: float, size: Vector2, cells: Array[Vector2i]) -> StaticBody2D:
+	var r := Rect2(_top(w) + Vector2(x - size.x / 2.0, 0), size)
 	for j in int(r.size.y / Room.T):
 		for i in int(r.size.x / Room.T):
-			_taken.append(world.room.cell(r.position + Vector2(i + 0.5, j + 0.5) * Room.T))
-	for c in _taken:
-		world.room.set_prop(c, true)
-	_block = StaticBody2D.new()
-	_block.collision_mask = 0
-	_block.position = r.get_center()
+			cells.append(w.room.cell(r.position + Vector2(i + 0.5, j + 0.5) * Room.T))
+	for c in cells:
+		w.room.set_prop(c, true)
+	var block := StaticBody2D.new()
+	block.collision_mask = 0
+	block.position = r.get_center()
 	var shape := RectangleShape2D.new()
 	shape.size = r.size
 	var cs := CollisionShape2D.new()
 	cs.shape = shape
-	_block.add_child(cs)
-	world.terrain.add_child(_block)
+	block.add_child(cs)
+	w.terrain.add_child(block)
+	return block
 
 
 func _leave_ground() -> void:
@@ -512,7 +523,7 @@ func go_down(dt: float) -> void:
 		for a in arms:
 			a.leave()
 		arms.clear()
-		_seat = _find_seat()
+		_seat = _find_seat(world)
 	if t > 3.2:
 		look.shift = _seat * smoothstep(3.2, 4.4, t)
 	for i in 2:
@@ -531,21 +542,38 @@ func go_down(dt: float) -> void:
 
 
 ## Out of the way of the hatches.
-func _find_seat() -> float:
+static func _find_seat(w: World) -> float:
 	for x: float in SEATS:
-		if world.doors.all(func(d: Door) -> bool: return absf(d.position.x - top().x - x) > 54.0):
+		if w.doors.all(func(d: Door) -> bool: return absf(d.position.x - _top(w).x - x) > 54.0):
 			return x
 	return SEATS[1]
 
 
-func _sit_down() -> void:
+static func _seated(w: World, x: float) -> Sprite2D:
 	var s := Art.sprite("atlas_sit")
-	s.position = top() + Vector2(_seat, 80)
+	s.position = _top(w) + Vector2(x, 80)
 	s.offset = Vector2(0, -52)
-	world._actors.add_child(s)
+	w._actors.add_child(s)
+	return s
+
+
+## His hall as it was in the end, for a diver who comes back to it: the columns up, the rubble, and him sitting there.
+static func put_back(w: World) -> void:
+	AtlasColumns.install(w, _top(w)).stand_for_good()
+	var ruins := AtlasDome.install(w, "Atlas")
+	for part: Array in AtlasDome.PARTS.slice(0, w.remains.get("phase", 3) - 1):
+		for q: Rect2i in part:
+			ruins.pile(q)
+	var x := _find_seat(w)
+	_seated(w, x)
+	_shut(w, x, REST_SIZE, [])
+
+
+func _sit_down() -> void:
+	var s := _seated(world, _seat)
 	sprite.visible = false
 	look.stand.visible = false
-	_take_ground(_seat, Vector2(96, 80))
+	_take_ground(_seat, REST_SIZE)
 	global_position = top() + Vector2(_seat, 76)
 	world.shake(3.0)
 	world.fx.burst(s.position, Art.CREAM, 20, 110.0)
@@ -553,6 +581,7 @@ func _sit_down() -> void:
 
 
 func on_death() -> void:
+	world.remains = {phase = phase}
 	look.remove()
 
 

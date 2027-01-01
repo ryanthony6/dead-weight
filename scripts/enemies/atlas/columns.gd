@@ -113,6 +113,15 @@ func rise_for_good() -> void:
 			Sfx.play(&"pillar_rise", 0.04))
 
 
+## All three up already, for a room he has been beaten in.
+func stand_for_good() -> void:
+	working = false
+	for c in list:
+		c.state = UP
+		c.up = 1.0
+		_pose(c)
+
+
 func tick(dt: float) -> void:
 	_age += dt
 	for c in list:

@@ -264,6 +264,12 @@ func _picture(won: bool) -> Dictionary:
 		props = w.room.prop_cells.size() if not won else 0, idol = w.terrain.idol.position if w.terrain.idol else null}
 	if w.shop:
 		out.goods = w.shop.goods.map(func(g: Shop.Good) -> Array: return [g.id, g.price, g.sold])
+	if won and Game.run.boss_kind() in [&"kings", &"atlas"]:  # what they leave standing, not the plants or the cracks in the floor
+		out.scenery = []
+		for s in w._actors.get_children() + w.fx.decal_layer.get_children() + w.terrain.find_children("*", "Sprite2D", true, false):
+			if s is Sprite2D and s.texture.resource_path.get_file() not in ["", "cracks.png"]:
+				out.scenery.append("%s at %s" % [s.texture.resource_path.get_file(), s.global_position.round()])
+		out.scenery.sort()
 	return out
 
 

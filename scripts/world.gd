@@ -34,6 +34,7 @@ var fx: Fx
 var gear: Gear
 var hex: Hex
 var boss: Enemy
+var remains := {}  ## what a beaten boss wants to know again when this room is built without it; see put_back() there
 var shop: Shop
 var lobby: Lobby
 var terrain: Terrain
@@ -108,6 +109,7 @@ func start_room(run: Game.Run, left := {}) -> void:
 	doors.clear()
 	_lamps.clear()
 	hit_log.clear()
+	remains = {}
 	boss = null
 	shop = null
 	lobby = null
@@ -240,7 +242,7 @@ func start_room(run: Game.Run, left := {}) -> void:
 func leftovers() -> Dictionary:
 	if not is_clear:
 		return {}
-	var left := {at = player.global_position, air = 0, idol = terrain.idol != null and terrain.idol.spent,
+	var left := {at = player.global_position, air = 0, remains = remains, idol = terrain.idol != null and terrain.idol.spent,
 		owed = not shop and Game.run.boss_kind() != &"undertow" and not doors[0].is_open}
 	for p in _pickups:
 		match p.kind:  # what was on its way to the diver has arrived
@@ -257,6 +259,10 @@ func _put_back(left: Dictionary) -> void:
 	is_clear = true
 	_waves = []
 	goal_changed.emit("", -1.0)
+	remains = left.get("remains", {})  # 1.4.0 didn't keep any
+	match run.boss_kind():
+		&"kings": Kings.put_back(self)
+		&"atlas": Atlas.put_back(self)
 	player.global_position = room.nearest_fit(left.at, 6.0)
 	player.anchor.global_position = player.global_position
 	drop(&"air", player.global_position, left.air)
