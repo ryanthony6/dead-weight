@@ -21,7 +21,7 @@ var _beat := randf() * SKIP
 
 func ready_up() -> void:
 	title = "the Countess"
-	max_hp = 45.0
+	max_hp = 60.0
 	radius = 17.0
 	weight = 5000.0
 	touch = false

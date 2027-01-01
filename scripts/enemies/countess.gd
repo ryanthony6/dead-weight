@@ -17,10 +17,9 @@ const ASK := 0.6  ## seconds before the hand is out
 const REACH := 20.0  ## how near the chain has to run for her to take it
 const TAUT := 0.6  ## seconds she only holds the chain, before she reels it in
 const REEL := 250.0
-const MASQUE := [0.0, 6.5, 5.5]  ## seconds she dances among her copies, per phase
+const MASQUE := [0.0, 9.0, 8.0]  ## seconds she dances among her copies, per phase
 const CUE := 1.45  ## between two glides of that dance, whoever takes them
-const HOME := 0.02  ## of her health, for every copy that gets back to her
-const HOMES := 4  ## how many of them can do her good in one phase, or a fight could go on for ever
+const HOME := 0.03  ## of her health, for every copy that gets back to her
 const TORN_TIMES := 2.3  ## damage while she lies there with her cloak torn
 
 var plan: Array[StringName] = []
@@ -37,7 +36,6 @@ var masque := 0.0  ## seconds of it left
 var cue := 0.0  ## until the next of the three glides
 var seat := 0  ## her place in the ring, 0..2
 var ring := 0.0  ## and which way that is turned
-var homes := 0  ## copies she has taken back in this phase
 var turns := 0  ## glides left in the waltz
 var middle := Vector2.ZERO  ## of the dance
 var thirst := 0.0  ## seconds of it left
@@ -538,9 +536,6 @@ func _masquerade(dt: float) -> void:
 
 ## A copy is back, and with it what it was made of.
 func take_back(from: Vector2) -> void:
-	homes += 1
-	if homes > HOMES:
-		return
 	_drink(max_hp * HOME, from)
 	world.fx.text(global_position + Vector2(0, -66), "Whole again", Art.CORAL, 10, 1.1)
 
@@ -679,7 +674,6 @@ func _break_off() -> void:
 
 
 func on_phase(_n: int) -> void:
-	homes = 0
 	plan.clear()
 	_break_off()
 	_sober()
