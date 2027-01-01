@@ -16,6 +16,7 @@ const RISE_TIME := 0.8
 const BIG_STOP := 0.08  ## hitstops from here on are for special moments and always happen
 const STOP_REST := 14.0  ## after a small one, this many times its length until the next. Without it a flurry of hits reads as lag
 const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
+const BREATHER := 2  ## and this much air on top, so nobody has to meet a boss half drowned
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
 const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.94, 0.93, 0.92)]
@@ -644,6 +645,8 @@ func pay_reward(reward: StringName, at := Vector2.INF) -> void:
 	if at == Vector2.INF:
 		at = goal.pay_spot() if goal else room.rect.get_center()
 	var mid := room.nearest_fit(at, 14.0)
+	if Game.run.room in PLAIN and Game.run.kind() == &"fight":
+		drop(&"air", mid, BREATHER)
 	match reward:
 		&"pearls":
 			for p in drop(&"pearl", mid, 26):

@@ -54,7 +54,7 @@ changes what lies ahead. There is one such dive at a time, and it is gone once t
 
 ## A run
 
-Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air (`World.PLAIN`), so eight rooms hand out about as many charms as six did.
+Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. Enemies toughen by the same amount per depth as when there were six (`Run.strength`), and the ordinary crew has 10% more health on top in the Reef and 20% from the Trench on (`Enemy.TOUGHER`). After a fight you pick the next door by the reward above it. The third and fifth rooms pay only pearls or air, and leave 2 air on top (`World.PLAIN`, `BREATHER`), so eight rooms hand out about as many charms as six did.
 
 | Depth | Enemies that start here | Boss |
 |---|---|---|
@@ -387,10 +387,10 @@ Measured with the test bot, starting from default progress and without god mode.
 
 | Bot skill | Wins against the Undertow | Last measured |
 |---|---|---|
-| 0.8, good | about 15% | 0 of 7 runs |
-| 1.0, expert | about 25% | 0 of 7 runs |
+| 0.8, good | about 15% | 1 of 13 runs |
+| 1.0, expert | about 25% | 4 of 13 runs |
 
-In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. The figures above are from after that, so runs are now harder than the target. Runs end all over the first three stages.
+In 1.2.0, with six rooms per depth and 28 charms, it was 0 of 23 and 7 of 24. Eight rooms and 40 charms made it 6 of 24 and 7 of 24, even with shop prices up by 70%, so two rooms per depth stopped paying charms and the crew got more health. With 15 and 30% more health it was 2 of 12 and 0 of 12, so that came down to 10 and 20%: 2 of 7 and 1 of 7. Then the anchor stopped breaking shots and lost most of its damage up close, the Shipworm and the Morning Star got faster, and every boss hardened in its last phase. That made it 0 of 7 and 0 of 7 in 1.3.1. Taking the extra health off the crew again changed nothing, because runs end at bosses, with little air left. Two air in every third and fifth room did: the figures above. Runs end all over the first three stages.
 
 With 22 random charms and full air the bot beats the man in Atlantis 11 times out of 24 at skill 0.8 and 19 out of 24 at 1.0, in about 110 s. The Stargazer, at the same
 depth and with the same charms, went down 2 times out of 10 and 5 out of 10, the Lantern 2 out of 10 at 0.8.

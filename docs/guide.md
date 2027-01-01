@@ -41,7 +41,7 @@ close the game and delete `save.json` and `save_dive.dat` there.
 
 Each depth has eight rooms: six fights, a rest stop with a shop, and a boss. In the first three depths the sixth fight is a boss as well, and it pays a
 rare or epic charm. One of the ordinary fights has a goal instead. After most fights you choose the
-next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm. The third and fifth rooms never pay a charm, only pearls or air.
+next door by the reward shown above it: a charm, air, pearls, or an elite fight for a better charm. The third and fifth rooms never pay a charm, only pearls or air, but they leave 2 air on top.
 
 | Depth | Watch for |
 |---|---|
