@@ -1,6 +1,6 @@
 class_name UiEnd
 extends UiScreen
-## How the run went. There are four ways it can end; WORDS has the lettering for each. A picture of how it
+## How the run went. There are five ways it can end; WORDS has the lettering for each. A picture of how it
 ## ended, the numbers, and the charms that came along.
 
 signal home
@@ -8,17 +8,20 @@ signal home
 const PICTURE := Vector2(112, 96)
 const COUNT_TIME := 0.7  ## numbers roll up over this long
 ## A word in the killer's name -> its portrait.
-const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3, "countess": 4, "lantern": 5, "stargazer": 7, "undertaker": 8, "shipworm": 9, "morning": 6, "???": 10, "king": 11, "atlas": 12}
+const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3, "countess": 4, "lantern": 5, "stargazer": 7, "undertaker": 8, "shipworm": 9, "morning": 6, "???": 10, "king": 11, "atlas": 12, "poseidon": 13}
 const SUNK := &"sunk"  # died before the end
 const OUT := &"out"  # beat the Undertow and surfaced
 const KEPT := &"lost"  # beat the Undertow, went on, and didn't come back
 const DEEP := &"won"  # beat the Sleeper
+const TIDE := &"tide"  # beat Poseidon
+const PAINTINGS := {DEEP: "ending_deep", TIDE: "ending_tide"}
 ## [title, colour, line under it, line for a record, line without one]
 const WORDS := {
 	SUNK: ["You sank", UiKit.CORAL, "", "Deepest you've been.", ""],
 	OUT: ["You got out", UiKit.GOLD, "The Undertow is dead and the crew can rest.", "Fastest dive yet.", ""],
 	KEPT: ["It kept you", UiKit.LILAC, "You beat the Undertow. Then you went to look.", "Fastest dive yet, all the same.", "The Undertow is still dead. It counts."],
 	DEEP: ["Back to sleep", UiKit.LIME, "You put a god to bed with an anchor.", "Fastest dive yet.", "Nobody up there will believe you."],
+	TIDE: ["The sea lets go", UiKit.GOLD, "Every drop of it was his. Not any more.", "Fastest dive yet.", "She swims you up herself."],
 }
 
 var _title: Label
@@ -37,7 +40,7 @@ var _counts := []  # [label, final value, formatter]
 
 func _ready() -> void:
 	dim(0.8)
-	_behind = Control.new()  # the painting for the true ending
+	_behind = Control.new()  # the painting for the two true endings
 	_behind.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_behind.texture_repeat = CanvasItem.TEXTURE_REPEAT_MIRROR
 	_behind.draw.connect(_draw_painting)
@@ -77,7 +80,7 @@ func _ready() -> void:
 
 func fill(won: bool, new_best: bool, deep: StringName) -> void:
 	_going = false
-	_how = SUNK if not won else (deep if deep in [KEPT, DEEP] else OUT)
+	_how = SUNK if not won else (deep if deep in [KEPT, DEEP, TIDE] else OUT)
 	_face = -1
 	_t = 0.0
 	var run: Game.Run = Game.run
@@ -93,7 +96,7 @@ func fill(won: bool, new_best: bool, deep: StringName) -> void:
 				_face = FACES[word]
 	if _face >= 0 and not UiKit.has_frame("portraits", _face, PICTURE):
 		_face = -1
-	_behind.visible = _how == DEEP and UiKit.has_tex("ending_deep")
+	_behind.visible = PAINTINGS.has(_how) and UiKit.has_tex(PAINTINGS[_how])
 	_picture.visible = not _behind.visible  # the painting is picture enough
 	for c in _grid.get_children():
 		_grid.remove_child(c)
@@ -110,6 +113,8 @@ func fill(won: bool, new_best: bool, deep: StringName) -> void:
 	_best.text = words[3] if new_best else words[4]
 	if _how == DEEP and Game.meta.get("sleeper_wins", 0) == 1:
 		_best.text = "Star Iron is waiting in the Locker."
+	elif _how == TIDE and Game.meta.get("tide_wins", 0) == 1:
+		_best.text = "The Trident is waiting in the Locker."
 	_best.visible = not _best.text.is_empty()
 
 
@@ -148,7 +153,7 @@ func _process(dt: float) -> void:
 
 ## At its own size and centred, so the pixels stay square.
 func _draw_painting() -> void:
-	var art := UiKit.tex("ending_deep")
+	var art := UiKit.tex(PAINTINGS[_how])
 	_behind.draw_texture_rect_region(art, Rect2(Vector2.ZERO, size), Rect2(((art.get_size() - size) / 2.0).round(), size))
 
 
@@ -166,7 +171,7 @@ func _draw_picture() -> void:
 
 ## The diver going down, or coming up into the light.
 func _draw_water(c: Control, at: Vector2) -> void:
-	var rising := _how in [OUT, DEEP]
+	var rising := _how in [OUT, DEEP, TIDE]
 	var bands := [UiKit.FOAM, Color("2b8a83"), Color("1d5563"), UiKit.NAVY] if rising else [UiKit.NAVY, UiKit.DEEP, UiKit.INK, UiKit.INK]
 	var tall := PICTURE.y / bands.size()
 	for i in bands.size():

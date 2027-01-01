@@ -112,9 +112,10 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 | The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | ??? | third room of Atlantis | **???:** nobody knows. It is another one in every phase, and the name under your air says which |
-| Atlas | end of Atlantis | **Burdened:** the anchor flies slower |
-| The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 | The Twin Kings | sixth room of Atlantis | **Divided:** charms you have more than once count one less |
+| Atlas | end of Atlantis | **Burdened:** the anchor flies slower |
+| Poseidon | the Throne of Tides | **Outranked:** the whale is his until you win her back |
+| The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 
 - **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
   the whole worm comes out like a cork and lies there. Later it holds on, and it takes two hauls. When the tail comes up as well, hit that and the head comes to you.
@@ -164,7 +165,8 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
   phase he uses both hands, and a column cracks after one use and needs a while. Hitting him while he stands works too, but it takes twice as long.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
-fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis.
+fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis. One last shop
+and a king wait below it.
 
 <details>
 <summary><b>The Sleeper</b></summary>
@@ -178,6 +180,25 @@ Once in each phase, the ghost of a boss you beat this run makes one attack.
    are falling. A copy of you throws from where you last threw, so keep moving, and burst it with the anchor.
 
 Save the whale for when it breathes in. Beating it gives 60 brass, its own ending and an anchor that shields don't stop.
+
+</details>
+
+<details>
+<summary><b>Poseidon</b></summary>
+
+As hard as the Sleeper, and he shrugs off the same 40, 30 and 20%. Each phase you finish gives 1 air back.
+
+- **Take the trident.** While he holds it he turns most blows aside. Step out of the long red line when he throws it, then hook it where it stands. He heaves, then draws breath: haul once each
+  time the ring turns gold and it says "Haul!". Three good hauls tear it loose and he falls to his knees. That is when to hit him.
+- **Win her back.** The whale is his from the start, and the meter shows her in red. Every hit fills it with her own colour. When it is full, call her: she comes up under him, not
+  under you. After a while he takes her again.
+
+1. **The king.** Thrusts, a sweep that comes at you, and the throw.
+2. **The sea.** Sharks swim down the red lanes, and the one next to yours is free. Swordfish follow the line they show. A red circle under you is the whale.
+3. **The flood.** The corners fall away and the water turns round the hall. Plant the anchor to stand still, above all when the wave comes. Cork the whirlpools.
+
+Nothing you throw will finish him. When he is beaten he throws the trident one last time: four hauls, and it goes through him.
+Beating him gives 60 brass, its own ending and the Trident.
 
 </details>
 
@@ -247,3 +268,4 @@ You find brass during a run and keep it when you die. Spend it at the locker in 
 | Grapnel | Light and quick. Bounces once, hits softer. | 60 |
 | Mooring Stone | Slow and short, but it flattens things. | 90 |
 | Star Iron | It was never iron. Shields don't stop it. | beat the Sleeper |
+| The Trident | Runs them through, each one in the row harder. | beat Poseidon |

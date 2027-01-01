@@ -61,6 +61,21 @@ func advice(_p: Player) -> Dictionary:
 	return {}
 
 
+## Whether the diver's whale answers to this boss just now. The meter then fills to win her back.
+func holds_whale() -> bool:
+	return false
+
+
+## She has been called back. Returns where she comes up.
+func whale_called(at: Vector2) -> Vector2:
+	return at
+
+
+## False while a call would be wasted on somebody who can't be hurt.
+func whale_may_come() -> bool:
+	return true
+
+
 ## Blood in the water: the Countess lives off what she takes.
 func feed(from: Vector2) -> void:
 	if dying >= 0.0 or hp >= max_hp:

@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`, `make_tide.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
@@ -184,9 +184,29 @@ Its parts are in `scripts/enemies/sleeper/`:
 - Moves are lists of `[seconds to wait, move]` in `_new_set()`, one set per cycle and phase. `_go()` starts a move.
 - `Run.kind()` says whether a room is a fight, a rest or a boss. `Game.ROOMS` is how many rooms each depth has. Depth 3
   (`Game.MIDNIGHT`) has three bosses, depth 4 (`Game.CITY`) two rooms: 0 is the rest, 1 the Sleeper.
+- `Game.TIDE` (depth 7) below Atlantis is built the same way: 0 is the rest, 1 Poseidon.
 - `Run.won_at` is the time the Undertow fell. From then on the run counts as won, whatever happens below. `Game.bank()` saves the win and the
   brass so far; it and `end_run()` can be called any number of times without counting anything twice.
-- `Hit.pierce` ignores `blocks()` but not wards. Star Iron sets it.
+- `Hit.pierce` ignores `blocks()` but not wards. Star Iron sets it. The Trident's `SKEWER` is in `Anchor._hit_enemies`.
+
+## Poseidon
+
+`scripts/enemies/poseidon.gd` runs the fight. Its parts are in `scripts/enemies/poseidon/`:
+
+| File | Does |
+|---|---|
+| `trident.gd` | the trident once it has left his hand: in flight, in the floor, in the tug of war, flying home. A `Cargo`, so the anchor hooks it like a mine |
+| `his_whale.gd` | the diver's whale while she is his: taking her, her shadow, and where she comes up |
+| `sea.gd` | sharks down their lanes and swordfish, each showing its line first |
+| `flood.gd` | the turning water of the last phase, a feature |
+
+- `Cargo.resists()` is asked on every haul. While it says true the anchor keeps its hold and the haul was only a tug. During the tug he sets `Player.snared`, so the dodge button
+  rolls. He wins it when the trident reaches his feet, or after 9 s (`LONGEST`), so it can't be held for ever.
+- `Boss.holds_whale()` says whose she is. The HUD draws whale and dial in his colour by it, `World.charge` and `_whale_ready` go by it too. `whale_called()` decides where she
+  comes up, and `whale_may_come()` is false while a call would be wasted. `Breach.come_for_diver()` is the same whale hunting the diver.
+- `KingsFlood.push_at` also takes back what the wave and the whirlpools would do near a pit, so nothing in the hall carries the diver over an edge.
+- `die()` only brings him to his last moment (`last`). `torn_away()` during that ends it: the trident flies home through him, and then he really dies.
+- His sheets have one trident-free body per pose; the trident is a sprite of its own, placed by `HANDS`, which `make_tide.py` prints.
 
 ## The other bosses
 
@@ -208,9 +228,10 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 | `kings.gd` | `king.gd`, one of the two men, and `parts/king_sparks.gd` |
 | `atlas.gd` | `atlas_arm.gd`, one of his two arms, and in `atlas/`: `columns.gd` (plates and columns), `dome.gd` (falling glass, water, and the parts that come down for good), `boulder.gd`, `look.gd` |
 | `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
+| `poseidon.gd` | see above; it borrows `parts/tidal_wave.gd` and `parts/whirlpools.gd` from the Undertow |
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
-  `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
+  `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `outranked` in `World.charge`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
   `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`, `divided` in `Run.stacks`, `burdened` in `Anchor._fly`. So ask `run.stacks(id)` for what a charm does and `run.charms` for how
   many there are. `random` does nothing by itself: `RandomMan._lay` puts one of the others
   (`TRICKS`, those that need nothing from their own boss) in its place at the start and with every phase, and the HUD announces each.
@@ -275,7 +296,7 @@ func pick_charm(options: Array[StringName], luck := 0.0) -> StringName   # corou
 func offer_idol(charm: StringName, curse: StringName) -> bool            # coroutine, pauses. Applies nothing itself
 func ask_dive(run: Game.Run) -> StringName       # coroutine, pauses. UiHatch.CONTINUE, UiHatch.NEW or nothing
 func boss_card(index: int, name: String, line: String) -> void           # coroutine, 3 to 5 s, pauses. Call after wipe_in.
-                                                # index is BOSSES[kind].card; 3, 4 and 5 have their own
+                                                # index is BOSSES[kind].card; 3, 4, 5 and 13 have their own
 func depth_card(depth: int) -> void             # coroutine, 2.7 s, pauses. Call between wipe_out and wipe_in.
                                                 # Depth 4, the Sunless Throne, has its own: 4.9 s
 func boss_bar(boss: Enemy) -> void              # null hides it
@@ -283,7 +304,7 @@ func objective(text: String, progress := -1.0) -> void    # under the depth name
 func banner(title: String, subtitle := "") -> void
 func toast(text: String) -> void
 func tip(text: String) -> void                  # empty string hides it
-func show_end(won: bool, new_best: bool, deep := &"") -> void            # deep: &"lost" below the Undertow, &"won" against the Sleeper
+func show_end(won: bool, new_best: bool, deep := &"") -> void            # deep: &"lost" below the Undertow, &"won" against the Sleeper, &"tide" against Poseidon
 func wipe_out() -> void                         # coroutine
 func wipe_in() -> void                          # coroutine
 ```
@@ -294,17 +315,17 @@ play to the end (`UiShow.can_skip`).
 - Tips can name buttons: `{move}`, `{aim}`, `{attack}`, `{dodge}`, `{special}`, `{interact}`, `{pause}`. They become key caps
   for the current device. Tips and toasts move to whichever side of the screen the player isn't on.
 - The objective's icon comes from `Game.run.objective`. The text and bar are only what `objective()` was last given.
-- `show_end` has four endings. `(false, best)`: died. `(true, best)`: surfaced. `(true, best, &"lost")`: lost further down,
-  still a win. `(true, best, &"won")`: beat the Sleeper, shown over `ending_deep.png`.
+- `show_end` has five endings. `(false, best)`: died. `(true, best)`: surfaced. `(true, best, &"lost")`: lost further down,
+  still a win. `(true, best, &"won")`: beat the Sleeper, shown over `ending_deep.png`. `(true, best, &"tide")`: beat Poseidon, over `ending_tide.png`.
 - Depth 4 has two rooms. They may be numbered 0 and 1, or 4 and 5; `UiKit.room_in` handles both.
 - The boss bar sits at the bottom centre. Kinds listed in `UiHud.PHASES` get notches and one seal per phase
-  (`sleeper` and `lantern`: 65% and 30%, `countess`: 60% and 25%, `kings`: 62% and 28%).
+  (`sleeper`, `poseidon`, `atlas` and `lantern`: 65% and 30%, `countess`: 60% and 25%, `kings`: 62% and 28%).
 - The dials left of the whale show the waits for the roll, the zip and the whale; the one the dodge button would use has a gold frame.
   The same wait runs round the reticle. `UiReticle.dodge_move(player)` says which move that is. A dial coming back plays `skill_ready`.
 - When `Game.run.weakness` is set, it hangs over the diver for a second once the boss card is gone, plays `weakness`, then sits under the air
   until it is cleared. The boss card finds its weakness through `Game.BOSSES` and stays up long enough to read it.
-- `Game.meta.sleeper_wins` above 0 puts the eye (`title_eye.png`) on the title screen.
-- In the Locker, an anchor with a negative `cost` (or the id `star`) shows as locked until it is in `Game.meta.anchors`.
+- `Game.meta.sleeper_wins` above 0 puts the eye (`title_eye.png`) on the title screen, `tide_wins` the trident in the sand.
+- In the Locker, an anchor with a negative `cost` shows as locked, with its `hint`, until it is in `Game.meta.anchors`.
 - Curse names and texts are in `UiKit.CURSES`, in the frame order of `curses.png`, which only grows at the end. So does `Charms.LIST`.
 - The end screen matches `Game.run.killer` against the boss names to show a portrait.
 - Every full-screen page extends `UiScreen`; short self-playing ones extend `UiShow`.
@@ -382,8 +403,8 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 
 | File | Frame | Frames |
 |---|---|---|
-| `anchor` | 24x24 | anchor, grapnel, stone, star. Heavy end points right, chain ring at the left edge |
-| `anchor_rot` | 24x24 | 16 angles across, 22.5 degrees apart, clockwise from right. 4 rows: anchor, grapnel, stone, star |
+| `anchor` | 24x24 | anchor, grapnel, stone, star, trident. Heavy end points right, chain ring at the left edge |
+| `anchor_rot` | 24x24 | 16 angles across, 22.5 degrees apart, clockwise from right. 5 rows: anchor, grapnel, stone, star, trident |
 | `chain` | 6x6 | flat link, side link |
 | `pearl` / `brass` / `air` | 10x10 / 10x10 / 14x14 | 4 each, spinning or wobbling |
 | `crate` / `keg` | 18x22 / 16x22 | whole / plain, lit |
@@ -401,15 +422,16 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `glow` | 64x64 | soft round light in stepped alpha, white |
 | `light` | 256x256 | same, for Light2D |
 | `lamp` | 16x24 | 2, hangs on wall faces |
-| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_midnight`, `tiles_city`, `tiles_atlantis` | 16x16 | 8 columns x 3 rows, below |
+| `tiles_wreck`, `tiles_reef`, `tiles_trench`, `tiles_midnight`, `tiles_city`, `tiles_atlantis`, `tiles_tide` | 16x16 | 8 columns x 3 rows, below |
 | `logo` | about 300x96 | 1 |
 | `title_bg` | 640x400 | 1, important things inside the middle 480x270 |
 | `panel`, `panel_hot`, `button`, `button_hot` | 24x24 | nine-patch, 8 px margins |
 | `whale` | 160x96 | shadow, nose out, breaching, full arc, falling, splash. Faces right, see-through edges |
-| `whale_icon` | 20x14 | empty, full |
+| `whale_his` | 160x96 | the same whale in Poseidon's colours |
+| `whale_icon` | 20x14 | empty, full, his |
 | `cannon` | 24x20 | ready, firing, cooling. Faces right |
 | `cannonball` | 10x10 | 1 |
-| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_midnight`, `pit_city`, `pit_atlantis` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
+| `pit_wreck`, `pit_reef`, `pit_trench`, `pit_midnight`, `pit_city`, `pit_atlantis`, `pit_tide` | 16x16 | middle, top edge, left edge, right edge, both sides, weak floor (still solid) |
 | `bounce_coral` | 20x20 | rest, squashed, stretched |
 | `geyser` | 24x40 | 0-1 calm, 2-3 bubbling, 4-5 blowing. The vent is centred at y 34 |
 | `current` | 16x16 | 4, flowing right, tiles in both directions |
@@ -421,11 +443,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `idol` | 24x30 | whole, spent |
 | `curses` | 12x12 | in `UiKit.CURSES` order |
 | `remora` | 16x10 | 2, the tail beats. Faces right |
-| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city`, `plants_atlantis` | 16x24 | 4 kinds, rooted at the bottom edge |
+| `plants_wreck`, `plants_reef`, `plants_trench`, `plants_midnight`, `plants_city`, `plants_atlantis`, `plants_tide` | 16x24 | 4 kinds, rooted at the bottom edge |
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
-| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
+| `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis`, `foreground_tide` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???, the Twin Kings, Atlas. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???, the Twin Kings, Atlas, Poseidon. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -471,12 +493,12 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random, divided, burdened |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random, divided, burdened, outranked |
 | `king_elder`, `king_younger` | 72x72 | 0-3 swim, wind-up, strike, in the air, leaning on the spear or holding the bowl low, lifting his brother, down, bound, kneeling. Bareheaded, facing right. Tail on the floor at (34, 62); the crown's place in each frame is in `King.HEADS` |
 | `king_spear` | 80x16 | 1, points right, held at x 28 |
 | `king_crowns` | 24x24 | the elder's, the younger's, the one they share. Lower rim at y 19 |
 | `king_throne` | 56x80 | gold, turquoise. Stands on the bottom edge, over a wall block of three tiles by two |
-| `skills` | 16x16 | roll, zip, whale |
+| `skills` | 16x16 | roll, zip, whale, his whale |
 | `tiles_base` | 16x16 | as for the depths |
 | `locker` | 32x38 | shut, open |
 | `book_stand` | 32x32 | 0 at rest, 1-3 a page turning |
@@ -501,12 +523,19 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `atlas_glass` | 32x36 | a pane falling, 3 turns, and broken |
 | `atlas_boulder` | 36x36 | 8, a full turn |
 | `far_city` | 300x170 | the hill behind, the city in front. For the drop to Atlantis and its depth card |
+| `poseidon`, `poseidon_tall` | 152x150 | 0-3 walk, wind-up, thrust, hurl, beckon, arms up twice, straining, on his knees, sitting twice, pierced. Faces right, feet at (76, 140). Without the trident |
+| `poseidon_trident` | 112x26 | 1, points right |
+| `throne` | 120x104 | 1 |
+| `shark` | 76x36 | 4, seen from above, nose to the right |
+| `swordfish` | 52x18 | 2, faces right |
+| `ending_tide` | 640x400 | 1, like `ending_deep` |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`, `make_tide.py`.
+`make_tide.py` puts its frames into the shared sheets at fixed places and leaves the others alone.
 From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.
@@ -569,7 +598,7 @@ godot --headless --fixed-fps 60 --path . -- --bot --runs=8 --skill=0.5 --seed=1
 |---|---|
 | `--bot`, `--skill=0..1`, `--runs=N` | an automatic player; prints a line per room and a summary. Fails with `STUCK` if a room takes over 4 minutes, 8 for a boss |
 | `--menus` | the bot leaves the charm cards to `--press` |
-| `--depth=0..6`, `--room=0..7`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
+| `--depth=0..7`, `--room=0..7`, `--reward=`, `--charms=a,b`, `--anchor=`, `--pearls=`, `--hp=` | start right there |
 | `--lobby`, `--lobby=book`, `--lobby=locker` | start in the lobby, with that page open. `--press` reaches everything there with `interact` |
 | `--build=24` | that many random charms, about what a run has by the end |
 | `--deeper` | the bot takes the hatch down after the Undertow |

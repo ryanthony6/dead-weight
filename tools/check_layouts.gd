@@ -25,7 +25,7 @@ func go() -> void:
 						print("BAD ", made.id, " turn ", turn, " doors ", doors, ": ", why)
 					r.free()
 	for who: StringName in Layouts.ARENAS:
-		for doors: int in ([0] if who == &"sleeper" else [1, 2]):  # nobody leaves the Sleeper by a door
+		for doors: int in ([0] if who in [&"sleeper", &"poseidon"] else [1, 2]):  # nobody leaves the last bosses by a door
 			var arena := Layouts.arena(who)
 			arena.id = String(who)
 			arena.features = []

@@ -1,6 +1,7 @@
 class_name Breach
 extends Node2D
 ## The ghost whale. Breach.new().go(world, at) is all it takes: it adds itself to the room and cleans up after.
+## come_for_diver() is the same whale while somebody else has her.
 
 const RADIUS := 70.0
 const DAMAGE := 60.0
@@ -33,6 +34,9 @@ var _drops: Array[Drip] = []
 var _shadow: Sprite2D
 var _whale: Sprite2D
 var _light: PointLight2D
+var _radius := RADIUS
+var _hunter := ""  ## who sent her after the diver, for the end page. Empty when she is the diver's own
+var _tones := [Art.MINT, Art.FOAM, Color.WHITE, Color("2b8a83")]
 
 
 static func can(run: Variant) -> bool:
@@ -40,8 +44,20 @@ static func can(run: Variant) -> bool:
 
 
 func go(w: World, at: Vector2) -> void:
-	world = w
 	Game.run.breach = 0.0
+	Sfx.play(&"whale_call", 0.0, -1.0)
+	_begin(w, at)
+
+
+func come_for_diver(w: World, at: Vector2, radius: float, title: String) -> void:
+	_radius = radius
+	_hunter = title
+	_tones = [Color("f67d72"), Color("d1424e"), Color("ffc0a8"), Color("8e1f38")]
+	_begin(w, at)
+
+
+func _begin(w: World, at: Vector2) -> void:
+	world = w
 	var room := world.room.rect
 	position = at.clamp(room.position + Vector2(12, 12), room.end - Vector2(12, 8)).round()
 	_way = -1.0 if position.x < world.player.global_position.x else 1.0
@@ -50,13 +66,14 @@ func go(w: World, at: Vector2) -> void:
 	material = Art.unlit()
 	world.fx.get_parent().add_child(self)
 
-	_shadow = Art.sprite("whale", 6, false, false)
+	var sheet := "whale" if _hunter == "" else "whale_his"
+	_shadow = Art.sprite(sheet, 6, false, false)
 	_shadow.position = position
 	_shadow.offset.y = -8
 	_shadow.flip_h = _way < 0.0
 	_shadow.modulate.a = 0.0
 	world.fx.floor_layer.add_child(_shadow)
-	_whale = Art.sprite("whale", 6, false, false)
+	_whale = Art.sprite(sheet, 6, false, false)
 	_whale.centered = false
 	_whale.offset = -FOOT
 	_whale.scale.x = _way
@@ -64,12 +81,11 @@ func go(w: World, at: Vector2) -> void:
 	add_child(_whale)
 	_light = PointLight2D.new()
 	_light.texture = Art.tex("light")
-	_light.color = Color("79d3b2")
+	_light.color = _tones[1]
 	_light.energy = 0.0
 	_light.texture_scale = 1.4
 	add_child(_light)
-	Sfx.play(&"whale_call", 0.0, -1.0)
-	world.fx.ring(position, RADIUS * 1.5, Color(Art.FOAM, 0.7), 0.45, 1.0)
+	world.fx.ring(position, _radius * 1.5, Color(_tones[1], 0.7), 0.45, 1.0)
 
 
 func _exit_tree() -> void:
@@ -103,6 +119,25 @@ func _once(what: StringName, when: float) -> bool:
 
 ## Everything it does to the room happens on this one step.
 func _burst_out() -> void:
+	if _hunter != "":
+		world.hurt_player_circle(position, _radius - 4.0, _hunter)
+	else:
+		_strike_crew()
+	world.smash_props(position, _radius * 0.8)
+	world.shake(6.0)
+	world.hitstop(0.1)
+	world.fx.ring(position, _radius * 1.25, _tones[0], 0.4, 5.0)
+	world.fx.ring(position, _radius * 2.4, Color(_tones[1], 0.6), 0.6, 2.0)
+	world.fx.disc(position, _radius * 0.55, Color(_tones[0], 0.7), 0.1)
+	world.fx.bubbles(position, 26)
+	_spray(position, 90, 200.0)
+	_crack(position, 5)
+	if Ambience.live:
+		Ambience.live.ripple(position, 3.0)
+		Ambience.live.disturb(position, 190.0, 1.6)
+
+
+func _strike_crew() -> void:
 	var dmg := DAMAGE * (1.0 + 0.25 * Game.run.tier())
 	for e: Enemy in world.enemies.duplicate():
 		if e.dead:
@@ -114,24 +149,12 @@ func _burst_out() -> void:
 			e.stun = maxf(e.stun, BOSS_STUN if e.boss else STUN)
 	world.bullets.clear()
 	world.player.iframes = maxf(world.player.iframes, 0.8)  # kegs and puffers it sets off are on the house
-	world.smash_props(position, RADIUS * 0.8)
-	world.shake(6.0)
-	world.hitstop(0.1)
-	world.fx.ring(position, RADIUS * 1.25, Art.MINT, 0.4, 5.0)
-	world.fx.ring(position, RADIUS * 2.4, Color(Art.FOAM, 0.6), 0.6, 2.0)
-	world.fx.disc(position, RADIUS * 0.55, Color(Art.MINT, 0.7), 0.1)
-	world.fx.bubbles(position, 26)
-	_spray(position, 90, 200.0)
-	_crack(position, 5)
-	if Ambience.live:
-		Ambience.live.ripple(position, 3.0)
-		Ambience.live.disturb(position, 190.0, 1.6)
 
 
 func _go_under() -> void:
 	var at := position + Vector2(LANDING * _way, 0)
 	world.shake(3.5)
-	world.fx.ring(at, 56.0, Color(Art.MINT, 0.8), 0.45, 3.0)
+	world.fx.ring(at, 56.0, Color(_tones[0], 0.8), 0.45, 3.0)
 	world.fx.bubbles(at, 18)
 	_spray(at, 60, 150.0)
 	if Ambience.live:
@@ -184,7 +207,7 @@ func _spray(at: Vector2, count: int, power: float) -> void:
 		d.vel = dir * Vector2(1.0, 0.55) * power * randf_range(0.1, 0.75)
 		d.up = power * randf_range(0.55, 1.65)
 		d.size = randf_range(1.0, 3.4)
-		d.tone = [Art.MINT, Art.FOAM, Color.WHITE, Color("2b8a83")][randi() % 4]
+		d.tone = _tones[randi() % 4]
 		_drops.append(d)
 
 

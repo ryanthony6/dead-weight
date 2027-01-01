@@ -6,7 +6,7 @@ const AIR := Vector2(12, 12)
 const COIN := Vector2(10, 10)
 const CHARM := Vector2(20, 20)
 const WHALE := Vector2(20, 14)
-const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32], &"merman": [0.6, 0.25], &"kings": [0.62, 0.28], &"atlas": [0.65, 0.3]}  # by enemy kind; other bosses have no marks on the bar
+const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32], &"merman": [0.6, 0.25], &"kings": [0.62, 0.28], &"atlas": [0.65, 0.3], &"poseidon": [0.65, 0.3]}  # by enemy kind; other bosses have no marks on the bar
 const DIAL := Vector2(16, 16)
 const SKILLS := [&"roll", &"zip", &"whale"]  # frames of skills.png
 const WEAK_HOLD := 1.0  ## how long a new weakness hangs over the diver
@@ -375,7 +375,8 @@ func _draw_whale(run: Game.Run) -> void:
 		at.y -= roundf(1.0 + wave * 2.0)
 		for r: float in [24.0, 18.0]:
 			draw_circle(at + big / 2.0, r + wave, Color(UiKit.FOAM, 0.1))
-	UiKit.draw_icon(self, "whale_icon", 0, WHALE, at, 2.0)
+	var his := _whale_taken()
+	UiKit.draw_icon(self, "whale_icon", 2 if his else 0, WHALE, at, 2.0)  # his colour, until the diver's has filled it up again
 	var fill := ceilf(WHALE.x * _breach)
 	if fill > 0.0:
 		var tint := Color.WHITE if ready else Color(0.72, 0.86, 0.92)
@@ -391,6 +392,14 @@ func _draw_whale(run: Game.Run) -> void:
 		draw_rect(cap, UiKit.NAVY if wave < 0.4 else UiKit.BLUE)
 		draw_rect(Rect2(cap.position + Vector2(0, 13), Vector2(w, 1)), UiKit.GOLD)
 		UiKit.text(self, cap.position + Vector2(4, 2), key, UiKit.GOLD, 10, UiKit.LEFT, false)
+	if his:
+		var words := "Call her back" if ready else "His"
+		var right := size.x - 7.0 - (UiKit.text_width(UiNotices.KEYS[ui.device].special) + 13.0 if ready else 0.0)
+		UiKit.text(self, Vector2(right, size.y - 51.0), words, (UiKit.GOLD if wave > -0.4 else UiKit.CREAM) if ready else UiKit.CORAL, 10, UiKit.RIGHT)
+
+
+func _whale_taken() -> bool:
+	return boss is Boss and (boss as Boss).holds_whale()
 
 
 ## One dial per move, left of the whale: dark while it waits, filling up from the bottom.
@@ -414,11 +423,12 @@ func _draw_dials(run: Game.Run) -> void:
 		draw_rect(box, UiKit.DEEP)
 		var part := clampf(1.0 - wait / gaps[i], 0.0, 1.0) if wait > 0.0 else 1.0
 		var ready := wait <= 0.0 and (i != 2 or Breach.can(run))
-		UiKit.draw_icon(self, "skills", i, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
+		var frame := 3 if i == 2 and _whale_taken() and not ready else i  # she is in his colours too
+		UiKit.draw_icon(self, "skills", frame, DIAL, at, 1.0, Color(0.32, 0.36, 0.48))
 		var high := roundf(DIAL.y * part)
 		var tint := Color.WHITE if ready else Color(0.66, 0.72, 0.82)
 		draw_texture_rect_region(UiKit.tex("skills"), Rect2(at + Vector2(0, DIAL.y - high), Vector2(DIAL.x, high)),
-			Rect2(DIAL.x * i, DIAL.y - high, DIAL.x, high), tint)
+			Rect2(DIAL.x * frame, DIAL.y - high, DIAL.x, high), tint)
 		if wait > 1.0:
 			UiKit.text(self, at + Vector2(8, 3), str(ceili(wait)), UiKit.CREAM, 10, UiKit.CENTER)
 		if pop > 0.0:

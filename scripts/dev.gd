@@ -135,7 +135,7 @@ func _process(dt: float) -> void:
 			_press(p[1])
 	if args.has("quit") and time >= float(args.quit):
 		_quit()
-	if bot and main.world.player and main.world.room_time > ((480.0 if Game.run.depth != Game.CITY else 1100.0) if main.world.room.layout == "boss" else 240.0):
+	if bot and main.world.player and main.world.room_time > ((480.0 if Game.run.depth not in [Game.CITY, Game.TIDE] else 1100.0) if main.world.room.layout == "boss" else 240.0):
 		var p: Player = main.world.player
 		print("diver %s state %d move %s, anchor %d at %s, layout %s, line clear %s" % [p.global_position, p.state, p.move_input,
 			p.anchor.state, p.anchor.global_position, main.world.room.layout, main.world.enemies.map(

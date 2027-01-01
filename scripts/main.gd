@@ -4,7 +4,7 @@ extends Node
 signal room_entered
 signal run_over(won: bool)
 
-const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod", &"merman": &"merman", &"kings": &"kings", &"atlas": &"atlas"}  ## the others share one
+const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod", &"merman": &"merman", &"kings": &"kings", &"atlas": &"atlas", &"poseidon": &"poseidon"}  ## the others share one
 
 var world := World.new()
 var ui := UI.new()
@@ -129,7 +129,7 @@ func _go_to_room(swap := Callable(), back := {}) -> void:
 	enter_room({} if fresh else back)
 	await ui.wipe_in()
 	if id == _run_id and world.boss:
-		if Game.run.depth != Game.CITY:
+		if Game.run.depth not in [Game.CITY, Game.TIDE]:
 			Sfx.play(&"roar")
 		var who: Dictionary = Game.BOSSES[Game.run.boss_kind()]
 		await ui.boss_card(who.card, who.name, who.line)
@@ -178,7 +178,7 @@ func enter_room(back := {}) -> void:
 	room_entered.emit()
 	var theme := StringName(Game.THEMES[run.depth])
 	Sfx.ambience(theme if run.depth != Game.BASE else &"wreck")
-	Sfx.intensity(run.depth != Game.CITY and left.is_empty())  # the Sleeper turns it up itself, when it wakes
+	Sfx.intensity(run.depth not in [Game.CITY, Game.TIDE] and left.is_empty())  # the last bosses turn it up themselves, when they rise
 	if world.boss:
 		Sfx.music(BOSS_MUSIC.get(run.boss_kind(), &"boss"))
 		ui.boss_bar(world.boss)
@@ -208,14 +208,16 @@ func _on_cleared() -> void:
 	Sfx.stop_music(1.5)
 	if Game.locker_level(&"medic"):
 		world.drop(&"air", world.player.global_position, 2)
-	if run.depth == Game.CITY:
+	if run.depth in [Game.CITY, Game.TIDE]:
+		var tide := run.depth == Game.TIDE
+		var prize := "trident" if tide else "star"
 		run.brass += 60
-		Game.meta.sleeper_wins += 1
-		if not Game.owns_anchor(&"star"):
-			Game.meta.anchors.append("star")
+		Game.meta["tide_wins" if tide else "sleeper_wins"] += 1
+		if not Game.owns_anchor(prize):
+			Game.meta.anchors.append(prize)
 		Game.bank()
 		world.over = true
-		world.later(3.4, _win.bind(&"won"))
+		world.later(3.4, _win.bind(&"tide" if tide else &"won"))
 	elif run.boss_kind() == &"undertow":  # the run is won; what happens after this is up to them
 		run.won_at = run.time
 		Game.bank()

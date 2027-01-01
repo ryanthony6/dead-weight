@@ -19,11 +19,12 @@ const PLAIN := [2, 4]  ## rooms that pay pearls or air, never a charm
 const BREATHER := 2  ## and this much air on top, so nobody has to meet a boss half drowned
 const PEARLS := 0.6  ## how much of what they are worth on paper is really paid
 const BAR_ROOM := 11.0  ## extra view below a boss room; UiHud._boss_bar needs about 31 px in all
-const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.94, 0.93, 0.92)]
+const THRONE_ROOM := 14.0  ## extra view above the hall of the Throne of Tides
+const DAYLIGHT := [Color(0.66, 0.70, 0.82), Color(0.78, 0.75, 0.86), Color(0.50, 0.52, 0.76), Color(0.40, 0.47, 0.66), Color(0.62, 0.74, 0.74), Color(0.86, 0.76, 0.70), Color(0.94, 0.93, 0.92), Color(0.84, 0.84, 0.94)]
 const GLOOM := Color(0.035, 0.035, 0.075)
-const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450"), Color("fdeea0")]
-const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8, 0.7]
-const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6, 0.15, 0.25]  ## the diver's own light
+const LAMP_TONE := [Color("f8c450"), Color("f9aaa2"), Color("5b93c4"), Color("f0b060"), Color("acd152"), Color("f8c450"), Color("fdeea0"), Color("f8c450")]
+const LAMP_POWER := [0.75, 0.5, 0.6, 0.45, 0.5, 0.8, 0.7, 0.7]
+const HELMET := [0.35, 0.3, 0.95, 1.0, 0.6, 0.15, 0.25, 0.4]  ## the diver's own light
 
 var player: Player
 var room: Room
@@ -171,7 +172,7 @@ func start_room(run: Game.Run, left := {}) -> void:
 		_stage.add_child(d)
 		_stage.move_child(d, _chain.get_index())
 		doors.append(d)
-	if run.depth != Game.CITY or kind != &"boss":  # nothing hangs over the drop
+	if run.depth not in [Game.CITY, Game.TIDE] or kind != &"boss":  # nothing hangs over the drop, or in front of the throne
 		_hang_lamps(run.depth, 2 if kind == &"lobby" else 4)
 	for c: Vector2i in room.prop_cells:
 		var p := Prop.new()
@@ -279,7 +280,7 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 	if run.depth == Game.BASE:
 		out.append(Lobby.HATCH)
 		return out
-	if run.depth == Game.CITY:
+	if run.depth in [Game.CITY, Game.TIDE]:
 		if run.kind() == &"rest":
 			out.append(&"boss")
 		return out
@@ -292,8 +293,6 @@ func next_rewards(run: Game.Run) -> Array[StringName]:
 				out.append(&"charm")
 			elif run.depth == 2:
 				out.assign([&"surface", &"deeper", &"lost"])
-			elif run.depth == Game.ATLANTIS:
-				out.append(&"surface")
 			else:
 				out.append(&"deeper")
 			return out
@@ -749,6 +748,8 @@ func charge(amount: float) -> void:
 		return
 	if run.weakness == &"dread":
 		amount *= 0.5
+	elif run.weakness == &"outranked":  # she is somebody else's, most of the time
+		amount *= 0.65
 	run.breach = minf(1.0, run.breach + amount * (1.0 + 0.3 * run.stacks(&"horn")))
 	if Breach.can(run):
 		_whale_ready()
@@ -764,21 +765,32 @@ func _rest_whale(dt: float) -> void:
 
 func _whale_ready() -> void:
 	Sfx.play(&"whale_ready")
-	fx.text(player.global_position + Vector2(0, -26), "She's close", Art.MINT, 10, 1.4)
+	var taken := is_instance_valid(boss) and (boss as Boss).holds_whale()
+	fx.text(player.global_position + Vector2(0, -26), "She hears you" if taken else "She's close", Art.MINT, 10, 1.4)
 	fx.ring(player.global_position, 46.0, Art.MINT, 0.6)
-	_hint(&"whale", "{special} calls the whale up under your aim")
+	if taken:
+		_hint(&"whale_back", "{special} calls her back, and she comes up under him", true)
+	else:
+		_hint(&"whale", "{special} calls the whale up under your aim")
 
 
 func call_whale(at: Vector2) -> void:
+	if is_instance_valid(boss):
+		at = (boss as Boss).whale_called(at)
 	var whale := Breach.new()
 	whale.go(self, at)
 	# she goes through rotten planks and sets off mines
 	later(Breach.IMPACT, terrain.slam_at.bind(whale.position, Breach.RADIUS * 0.8))
 
 
-## One short tip, the first time only.
-func _hint(id: StringName, text: String) -> void:
-	if String(id) not in Game.meta.hints:
+## One short tip, the first time only. `now` is for those that are no use later: they don't wait their turn.
+func _hint(id: StringName, text: String, now := false) -> void:
+	if String(id) in Game.meta.hints:
+		return
+	if now:
+		_hints.push_front([id, text])
+		_hint_left = minf(_hint_left, 0.01)
+	else:
 		_hints.append([id, text])
 
 
@@ -864,6 +876,8 @@ func _place_camera(dt: float) -> void:
 	var area := Rect2(Vector2.ZERO, Vector2(room.size) * Room.T).grow(6)
 	if Game.run.kind() == &"boss":  # lifts the floor clear of the boss bar
 		area.size.y += BAR_ROOM
+		if Game.run.depth == Game.TIDE:  # and keeps the king's head and his throne in the picture
+			area = area.grow_side(SIDE_TOP, THRONE_ROOM)
 	for axis in 2:
 		if area.size[axis] <= view[axis]:
 			at[axis] = area.get_center()[axis]

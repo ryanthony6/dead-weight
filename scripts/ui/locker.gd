@@ -27,7 +27,7 @@ func _ready() -> void:
 		var p := PanelContainer.new()
 		cols.add_child(p)
 		var list := VBoxContainer.new()
-		list.add_theme_constant_override("separation", 2 if side == 0 else 3)
+		list.add_theme_constant_override("separation", 2)
 		p.add_child(list)
 		for id: StringName in (Game.LOCKER if side == 0 else Game.ANCHORS):
 			var r := UiLockerRow.new(id, side == 1)
@@ -74,7 +74,7 @@ func _pick(r: UiLockerRow) -> void:
 
 
 func _describe(r: UiLockerRow) -> void:
-	_note.text = "Beat what sleeps below." if r.locked() else r.info.text
+	_note.text = r.info.hint if r.locked() else r.info.text
 
 
 func _refresh() -> void:
@@ -95,11 +95,11 @@ class UiLockerRow:
 		id = row_id
 		is_anchor = anchor
 		info = Game.ANCHORS[id] if anchor else Game.LOCKER[id]
-		custom_minimum_size = Vector2(190, 30) if anchor else Vector2(210, 20)
+		custom_minimum_size = Vector2(190, 26) if anchor else Vector2(210, 20)
 
-	## Star Iron has no price; it can only be earned.
+	## Some have no price; they can only be earned.
 	func locked() -> bool:
-		return is_anchor and not Game.owns_anchor(id) and (id == &"star" or info.get("cost", -1) < 0)
+		return is_anchor and not Game.owns_anchor(id) and info.cost < 0
 
 	func flash() -> void:
 		_glow = 1.0
@@ -131,18 +131,18 @@ class UiLockerRow:
 
 	func _draw_anchor() -> void:
 		var shut := locked()
-		UiKit.draw_icon(self, "anchor", Game.ANCHORS.keys().find(id), Vector2(24, 24), Vector2(9, 3), 1.0,
+		UiKit.draw_icon(self, "anchor", Game.ANCHORS.keys().find(id), Vector2(24, 24), Vector2(9, 1), 1.0,
 			Color(0, 0, 0, 0.75) if shut else Color.WHITE)
-		_say(Vector2(40, 5), info.name, UiKit.STEEL if shut else UiKit.CREAM)
+		_say(Vector2(40, 3), info.name, UiKit.STEEL if shut else UiKit.CREAM)
 		if String(id) == Game.meta.anchor:
-			_say(Vector2(40, 16), "In hand", UiKit.FOAM)
+			_say(Vector2(40, 14), "In hand", UiKit.FOAM)
 		elif Game.owns_anchor(id):
-			_say(Vector2(40, 16), "Yours", UiKit.SILVER)
+			_say(Vector2(40, 14), "Yours", UiKit.SILVER)
 		elif shut:
-			_say(Vector2(40, 16), "Locked", UiKit.STEEL)
+			_say(Vector2(40, 14), "Locked", UiKit.STEEL)
 		else:
-			_draw_price(info.cost, Vector2(size.x - 9, 16), "")
-			_say(Vector2(40, 16), "For sale", UiKit.STEEL)
+			_draw_price(info.cost, Vector2(size.x - 9, 14), "")
+			_say(Vector2(40, 14), "For sale", UiKit.STEEL)
 
 	func _draw_price(cost: int, right: Vector2, done: String) -> void:
 		if cost < 0:

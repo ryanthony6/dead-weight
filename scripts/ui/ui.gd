@@ -36,6 +36,7 @@ var _hatch := UiHatch.new()
 var _boss_card := UiBossCard.new()
 var _depth_card := UiDepthCard.new()
 var _sleeper_card := UiSleeperCard.new()
+var _tide_card := UiTideCard.new()
 var _countess_card := UiCountessCard.new()
 var _lantern_card := UiLanternCard.new()
 var _city_card := UiCityCard.new()
@@ -72,7 +73,7 @@ func _ready() -> void:
 	m.shader = preload("res://scripts/ui/wipe.gdshader")
 	_wipe.material = m
 	add_child(_wipe)
-	for s: UiShow in [_boss_card, _countess_card, _lantern_card, _sleeper_card, _depth_card, _city_card]:  # above the wipe, so they can play while it is shut
+	for s: UiShow in [_boss_card, _countess_card, _lantern_card, _sleeper_card, _tide_card, _depth_card, _city_card]:  # above the wipe, so they can play while it is shut
 		s.ui = self
 		add_child(s)
 
@@ -123,9 +124,10 @@ func objective(text: String, progress := -1.0) -> void:
 
 ## The boss's entrance, 3 to 5 s so its weakness can be read. The tree is paused meanwhile, and nothing skips it.
 func boss_card(index: int, boss_name: String, line: String) -> void:
-	if index == 3:
-		_sleeper_card.setup(boss_name, line)
-		await _play(_sleeper_card)
+	if index in [3, 13]:  # the last ones have the whole screen
+		var page: UiShow = _sleeper_card if index == 3 else _tide_card
+		page.call(&"setup", boss_name, line)
+		await _play(page)
 		return
 	var card: UiBossCard = {4: _countess_card, 5: _lantern_card}.get(index, _boss_card)
 	card.setup(index, boss_name, line)
@@ -175,7 +177,7 @@ func tip(text: String) -> void:
 	_notices.tip(text)
 
 
-## `deep` is for runs that went on to the Sleeper: &"lost" if it won, &"won" if you did. Both are wins.
+## `deep` is for runs that went on: &"lost" if something down there won, &"won" if the Sleeper is beaten, &"tide" if Poseidon is. All are wins.
 func show_end(won: bool, new_best: bool, deep := &"") -> void:
 	show_hud(false)
 	_close_all()

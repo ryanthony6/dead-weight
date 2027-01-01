@@ -144,6 +144,8 @@ func _draw() -> void:
 	draw_texture_rect_region(bg, Rect2(Vector2.ZERO, size), Rect2(from.round(), size))
 	if _has_eye():
 		_draw_eye(from)
+	if Game.meta.get("tide_wins", 0) > 0:
+		_draw_trident(from)
 	_draw_rays()
 	_draw_fish()
 	_draw_bubbles()
@@ -160,6 +162,16 @@ func _has_eye() -> bool:
 func _draw_eye(from: Vector2) -> void:
 	var look := (_lean * Vector2(10, 7) * clampf(_eye_open - 1.0, 0.0, 1.0)).round()
 	UiKit.draw_icon(self, "title_eye", clampi(roundi(_eye_open), 0, 2), EYE, look - from.round())
+
+
+## What you brought back from below Atlantis, standing in the sand beside you. It catches the light now and then.
+func _draw_trident(from: Vector2) -> void:
+	draw_set_transform(Vector2(126, 262) - from.round(), 1.42)
+	draw_texture(UiKit.tex("poseidon_trident"), Vector2(-56, -13), Color(0.72, 0.78, 0.86))
+	var k := fposmod(_t, 7.0) / 0.7
+	if k < 1.0:
+		draw_rect(Rect2(-56.0 + roundf(k * 104.0), -1, 7, 3), Color(1, 1, 1, sin(k * PI) * 0.8))
+	draw_set_transform(Vector2.ZERO)
 
 
 ## Light from the surface, swelling and fading out of step.

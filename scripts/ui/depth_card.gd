@@ -2,9 +2,9 @@ class_name UiDepthCard
 extends UiShow
 ## Arriving at a new depth: the shaft rushes past, the anchor drops in, and the name lands under it.
 
-const LINES := ["Your ship. Mostly.", "Pretty. All of it stings.", "Bring your own light.", "Something else brought one too.", "", "", "They never lost it. You did."]
+const LINES := ["Your ship. Mostly.", "Pretty. All of it stings.", "Bring your own light.", "Something else brought one too.", "", "", "They never lost it. You did.", "He heard you coming."]
 ## Per depth: tint over the shaft, colour of the name's shadow.
-const LOOKS := [[Color("4e3135"), Color("a8432e")], [Color("2b8a83"), Color("c92f45")], [Color("2f2131"), Color("80459a")], [Color("0c1a2e"), Color("3f6f8f")], [], [], [Color("2f6f9a"), Color("c08a2c")]]
+const LOOKS := [[Color("4e3135"), Color("a8432e")], [Color("2b8a83"), Color("c92f45")], [Color("2f2131"), Color("80459a")], [Color("0c1a2e"), Color("3f6f8f")], [], [], [Color("2f6f9a"), Color("c08a2c")], [Color("122a5c"), Color("c08a2c")]]
 const SHAFT := Vector2(480, 270)
 const LAND := 0.5  ## when the anchor hits
 
@@ -42,6 +42,8 @@ func _draw() -> void:
 	_draw_shaft(sunk, look[0], 0.32)
 	if _depth == Game.ATLANTIS:
 		_draw_city()
+	elif _depth == Game.TIDE:
+		_draw_king()
 	_draw_frame("foreground_" + theme_name)
 	for i in 30:  # bubbles going up past us
 		var speed := 60.0 + _dice(i) * 160.0
@@ -70,6 +72,16 @@ func _draw_city() -> void:
 	for i in 2:
 		var y := roundf(size.y - (96.0 if i == 0 else 112.0) * up)
 		draw_texture_rect_region(UiKit.tex("far_city"), Rect2(mid - 150, y, 300, 170), Rect2(300 * i, 0, 300, 170), Color(1.0, 0.96, 0.84, 0.75 if i == 0 else 1.0))
+
+
+## He sits at the bottom of it all, and comes up into the picture as far as his eyes.
+func _draw_king() -> void:
+	var up := ease(_part(0.2, 1.6), 0.3)
+	var mid := roundf(size.x / 2.0)
+	var y := roundf(size.y + 60.0 - 92.0 * up)
+	draw_texture_rect(UiKit.tex("light"), Rect2(mid - 260, y - 130, 520, 420), false, Color(0.5, 0.8, 1.0, 0.8 * up))
+	draw_texture_rect(UiKit.tex("throne"), Rect2(mid - 120, y - 8, 240, 208), false, Color(0.55, 0.68, 0.85))
+	UiKit.draw_icon(self, "poseidon_tall", 12, Vector2(152, 150), Vector2(mid - 152, y - 74), 2.0, Color(0.7, 0.8, 0.95))
 
 
 ## Dark growths creep in from the edges as the depth takes shape.

@@ -18,6 +18,11 @@ func can_hook() -> bool:
 	return not gone and not hooked and flying == Vector2.ZERO
 
 
+## True when it won't come yet: the haul was a tug, and the anchor keeps its hold.
+func resists() -> bool:
+	return false
+
+
 ## Hauled: comes at the diver and carries on past.
 func fling(hand: Vector2) -> void:
 	hooked = false

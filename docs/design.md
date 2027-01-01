@@ -62,7 +62,7 @@ Three depths of eight rooms: six fights, a rest stop with a shop, then a boss. E
 | The Reef | jellyfish, eel, urchin | Mother-of-Pearl |
 | The Trench | lurker, siren | The Undertow |
 
-Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper). A third hatch leads to **Atlantis** instead, eight rooms as well.
+Below the Undertow, for those who go on, lie **The Midnight**, eight rooms with three bosses in them, and **The Sunless Throne** (a rest and the Sleeper). A third hatch leads to **Atlantis** instead, eight rooms as well, and below it lies **The Throne of Tides** (a rest and Poseidon).
 
 **Charms** and **pearls** last for the run. **Brass** is kept after death and buys small permanent upgrades and other anchors.
 
@@ -184,6 +184,7 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **???** (new, a merman) | Atlantis, room 3 | **His breath.** The round man in the T-shirt turns into a golden giant, and every attack of the giant costs him breath. When it runs out he pops back into his old shape and gasps. Dodging well is what brings that on, not hitting him | **???.** With every phase he lays another of the weaknesses on the diver, one of the seven that need nothing from the boss they come from. The HUD shows which |
 | **The Twin Kings** (new, two mermen) | Atlantis, room 6 | **The chain.** Two fighters with one health bar. Run the tight chain round both and they are bound back to back: one blow hits both, and both lose poise | **Divided.** Charms with more than one copy count one less |
 | **Atlas** (new, the first king) | Atlantis, room 8 | **The load.** He holds up the dome. Three weight plates raise three columns under it, and the anchor has to lie on each. With all three standing at once he lets go and his head comes down on the floor | **Burdened.** The anchor flies 25% slower |
+| **Poseidon** | The Throne of Tides | **The trident.** He turns most blows aside while he holds it. Once he has thrown it, hook it and win the tug of war | **Outranked.** The whale is his until a full meter calls her back |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
 The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern, the man in Atlantis and the Twin Kings pay an epic or rare charm and two breaths
@@ -350,7 +351,7 @@ to win and no way to stop. 7000 health, phases at 65% and 30%. The arena is one 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Atlas 7000, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Atlas 7000, Sleeper 15000, Poseidon 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker, the Sleeper and Poseidon, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -399,6 +400,45 @@ The usual rules hold: one hit costs 1 air, no attack is off screen without a war
 60 brass, its own ending, a title screen where a huge eye opens in the dark water, and a fourth anchor in the Locker:
 `star`, **Star Iron**, "It was never iron. Shields don't stop it." damage 1.1, speed 1.05, range 1.15, radius 1.05. Its throws and hauls ignore
 shields, though not a siren's ward, and do 0.35 times the damage to a boss that is shut. It can't be bought, only earned.
+
+## Poseidon
+
+The end of the road through Atlantis, and the Sleeper's equal: as long, as hard, and nothing like it. The Sleeper is a place that hates you. Poseidon is a duel
+with an old king who happens to own the sea: bronze and foam, a crown of living coral, a robe of moving water.
+
+Two rooms, depth 7, theme `tide`. The drop there is quiet, between golden walls with water running down them, and he grows out of the light below. The hall is dark blue marble and gold
+under the moon, one screen, with his throne against the north wall and the sea in its upper corners.
+
+15000 health, phases at 65 and 30%, 40, 30 and 20% less damage in the three of them. Each broken phase leaves one air.
+
+- **The trident.** While he holds it he turns aside three quarters of every blow, a little less while he swings it. He thrusts two to four times along a marked line, strides in
+  for a sweep, and throws it. A thrown trident stands in the floor for about three seconds before he walks up to it or calls it back along a marked line.
+- **The tug of war.** Hook it and the two of you pull. He heaves for 0.8 s (red, arrows toward him, the diver is dragged along), then draws breath for 0.6 s (gold, "Haul!"). One haul
+  counts per breath, three tear it loose; a haul against his heave makes that heave longer. If it reaches his feet, or after 9 s, he has it and sweeps. Torn loose, he is on his knees for 3 to 3.6 s
+  and takes nearly everything. Most of his health goes in those seconds.
+- **Outranked.** The first thing he does, still sitting, is take the whale: she rises beside the diver, swims over to him and turns red. From then on meter and dial are red and fill up with
+  her own colour, at 65% of the usual pace. Full, the whale key calls her back. She comes up under him for 3% of his health and puts him on his knees for about four seconds.
+  After 18 s he takes her again.
+- **Phase 2, the sea.** Sharks down marked lanes, with a free one always next to the diver's; swordfish that each show their line; and the whale, in red circles that follow the
+  diver for the first 0.45 s of 1.25. The sea does something of its own every five seconds, but never while he is on his knees.
+- **Phase 3, the flood.** The four corners break off after 1.7 s of warning, the water comes in, and he stands a head taller. The water turns round the hall at 46 px/s; before it
+  runs the other way it flashes and stops. The Undertow's wave and whirlpool are his as well, and each one answered costs him his footing. Nothing in the water carries anyone over an edge.
+- **The last blow.** Nothing the diver throws can finish him. At the end he goes down, throws the trident once more and holds on with both hands. Four hauls, and his own pull
+  brings it home through him. If he wins the tug he throws again.
+
+Beating him gives 60 brass, an ending of its own, a trident in the sand of the title screen, and a fifth anchor: `trident`, **The Trident**, damage 1.1, speed 1.15, range 1.15, radius 1.0. Each enemy a throw
+runs through adds 50% for the next, up to three. Alone against one enemy it hits like Star Iron, but shields stop it.
+
+Measured with 28 random charms and no damage taken, next to the Sleeper under the same conditions:
+
+| Bot skill | Poseidon | The Sleeper |
+|---|---|---|
+| 0.8 | 589 and 470 s, 62 and 47 hits | 706 s, 70 hits |
+| 1.0 | 399 and 386 s, 28 and 32 hits | 409 s, 27 hits |
+
+In ordinary rooms of the Trench and Atlantis the bots needed 72 s (0.8) and 71 s (1.0) with the Trident, 70 and 65 s with Star Iron, 78 and 69 s with the Bower Anchor.
+
+In a fair fight he beat both of them six times out of six, after 42 to 132 s, and bots that hammer the buttons every time.
 
 ## Balance targets
 

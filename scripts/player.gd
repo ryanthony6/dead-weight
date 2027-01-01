@@ -241,7 +241,8 @@ func _use_special() -> void:
 		want_special = 0.0
 		Sfx.play(&"deny")
 		world.fx.text(global_position + Vector2(0, -22), "She can't hear you", Art.LILAC)
-	if want_special > 0.0 and state != FALL and not world.over and Breach.can(Game.run):
+	if want_special > 0.0 and state != FALL and not world.over and Breach.can(Game.run) \
+			and not (is_instance_valid(world.boss) and not (world.boss as Boss).whale_may_come()):
 		want_special = 0.0
 		world.call_whale(_special_spot())
 		Game.run.whale_wait = Breach.WAIT
