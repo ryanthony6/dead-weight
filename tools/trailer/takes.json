@@ -23,5 +23,16 @@
   "warm": {"flags": ["depth=3", "room=5", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1900, "seed": 1},
   "isopod": {"flags": ["depth=3", "room=7", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1800, "seed": 1},
   "deep": {"flags": ["depth=3", "room=0"], "frames": 1300},
-  "midnight": {"flags": ["depth=3", "room=3", "feature=snare", "layout=0", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 900, "seed": 1}
+  "midnight": {"flags": ["depth=3", "room=3", "feature=snare", "layout=0", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 900, "seed": 1},
+  "worm": {"flags": ["depth=0", "room=5", "charms=fluke,chain", "skill=0.95"], "frames": 1700, "seed": 1},
+  "hall": {"flags": ["depth=6", "room=1", "feature=plate,spears", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1100, "seed": 1},
+  "hall2": {"flags": ["depth=6", "room=3", "feature=spears,chasm", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1100, "seed": 1},
+  "man": {"flags": ["depth=6", "room=2", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1900, "seed": 1},
+  "man2": {"flags": ["depth=6", "room=2", "worn=0.61", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1900, "seed": 1},
+  "kings": {"flags": ["depth=6", "room=5", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 2000, "seed": 1},
+  "kings3": {"flags": ["depth=6", "room=5", "worn=0.29", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 1700, "seed": 1},
+  "atlas": {"flags": ["depth=6", "room=7", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 2100, "seed": 1},
+  "atlas3": {"flags": ["depth=6", "room=7", "worn=0.31", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 2000, "seed": 1},
+  "tide": {"flags": ["depth=7", "room=1", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 2100, "seed": 1},
+  "tide3": {"flags": ["depth=7", "room=1", "worn=0.31", "charms=fluke,fluke,chain,lung,fluke", "skill=0.95"], "frames": 2100, "seed": 1}
 }
