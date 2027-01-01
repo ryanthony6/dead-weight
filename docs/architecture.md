@@ -277,6 +277,8 @@ next to the save. `Main._continue_run` goes back: a won room gets its leftovers 
 - New fields of `Run` are saved without further work, as long as they are plain data.
 - Everything random in `World.start_room` has to come from the global generator, or a room comes back different.
 - Raise `Game.ASIDE` when old dives can't go on any more, for example when rooms or bosses move. They are then ignored.
+- A won boss room is built without its boss. One that leaves scenery behind sets it up in a static `put_back(world)`, called from `World._put_back`,
+  and keeps what it needs for that in `World.remains`. See `Kings` and `Atlas`. `--breaks` compares the scenery of both.
 - `Main.can_save()` is false between two rooms, while the diver or a boss is dying, and in the base.
 
 ## UI API

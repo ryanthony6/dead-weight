@@ -50,15 +50,9 @@ func ready_up() -> void:
 	sprite.frame = 2
 	sprite.visible = false
 	sparks = KingSparks.install(world)
-	var r := world.room.rect
+	var seats := _set_thrones(world)
 	for i in 2:
-		var x := r.position.x + r.size.x * (0.234375 if i == 0 else 0.765625)
-		var seat := Art.sprite("king_throne", 2)
-		seat.frame = i
-		seat.position = Vector2(x, r.position.y + 32.0)
-		seat.offset = Vector2(0, -40)
-		world._actors.add_child(seat)
-		var k: King = world.spawn(&"king", Vector2(x, r.position.y + 50.0), {boss = true, no_drop = true, instant = true})
+		var k: King = world.spawn(&"king", seats[i] + Vector2(0, 18), {boss = true, no_drop = true, instant = true})
 		k.begin(self, i == 0)
 		if i == 0:
 			elder = k
@@ -68,6 +62,35 @@ func ready_up() -> void:
 	younger.brother = elder
 	position = elder.position
 	world.later(0.0, func() -> void: (get_meta("spot") as Node2D).visible = false)  # nobody comes up out of the water here
+
+
+## Both thrones, each against the wall on its own side.
+static func _set_thrones(w: World) -> Array[Vector2]:
+	var r := w.room.rect
+	var out: Array[Vector2] = []
+	for i in 2:
+		var seat := Art.sprite("king_throne", 2)
+		seat.frame = i
+		seat.position = r.position + Vector2(r.size.x * (0.234375 if i == 0 else 0.765625), 32.0)
+		seat.offset = Vector2(0, -40)
+		w._actors.add_child(seat)
+		out.append(seat.position)
+	return out
+
+
+## The crown they shared, on the floor. It stays when the kings are gone.
+static func _lay_crown(w: World) -> Sprite2D:
+	var s := Art.sprite("king_crowns", 3)
+	s.frame = 2
+	w.fx.decal_layer.add_child(s)
+	return s
+
+
+## Their hall as they left it, for a diver who comes back to it.
+static func put_back(w: World) -> void:
+	_set_thrones(w)
+	if w.remains.has("crown"):
+		_lay_crown(w).position = w.remains.crown
 
 
 func both() -> Array[King]:
@@ -298,9 +321,7 @@ func go_down(dt: float) -> void:
 	if _laid == null:
 		Sfx.play(&"king_down", 0.0, 0.0, 0.8)
 		world.shake(3.0)
-		_laid = Art.sprite("king_crowns", 3)
-		_laid.frame = 2
-		world.fx.decal_layer.add_child(_laid)  # it stays when the kings are gone
+		_laid = _lay_crown(world)
 	var slide := smoothstep(0.9, 1.5, dying)
 	_laid.position = mid + Vector2(0, lerpf(-34.0, 17.0, slide) - 10.0 * sin(slide * PI))
 	if dying - dt < 1.5 and dying >= 1.5:
@@ -313,6 +334,7 @@ func go_down(dt: float) -> void:
 
 
 func on_death() -> void:
+	world.remains = {crown = _laid.position}
 	sparks.remove()
 	for k in both():
 		k.dead = true
