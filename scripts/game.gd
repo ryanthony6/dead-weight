@@ -24,6 +24,7 @@ const BOSSES := {
 	&"shipworm": {card = 9, name = "The Shipworm", line = "It is eating the ship", weakness = &"frayed"},
 	&"merman": {card = 10, name = "???", line = "Just a random man", weakness = &"random"},
 	&"kings": {card = 11, name = "The Twin Kings", line = "One crown was never enough", weakness = &"divided"},
+	&"atlas": {card = 12, name = "Atlas", line = "He has never once put it down", weakness = &"burdened"},
 }
 
 ## Laid on the diver for as long as the boss lives. The order is the frame order of weaknesses.png.
@@ -40,9 +41,10 @@ const WEAKNESSES := {
 	&"frayed": {name = "Frayed", text = "Your throws reach 20% less."},
 	&"random": {name = "???", text = "Nobody knows. It keeps changing."},  # RandomMan lays one of the others
 	&"divided": {name = "Divided", text = "Charms with more than one copy count one less."},
+	&"burdened": {name = "Burdened", text = "The anchor flies slower."},
 }
 const ROOMS := [8, 8, 8, 8, 2, 1, 8]  ## per depth
-const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {2: &"merman", 5: &"kings"}]  ## per depth
+const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {2: &"merman", 5: &"kings", 7: &"atlas"}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {

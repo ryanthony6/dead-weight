@@ -19,7 +19,7 @@ Sfx (autoload)                    sound effects and music
 
 | Area | Files |
 |---|---|
-| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
+| Art | `tools/pix.py`, `tools/make_actors.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`, `make_font.py`; output in `assets/sprites`, `assets/fonts`, `assets/icon.*` |
 | Sound | `tools/make_audio.py`, `assets/audio`, `scripts/sfx.gd` |
 | Screens and HUD | `scripts/ui/` |
 | Diver and anchor | `scripts/player.gd`, `scripts/anchor.gd`, `scripts/charms.gd`, `scripts/gear.gd` |
@@ -206,11 +206,12 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 | `lantern.gd` | `parts/warm_light.gd`, `lure.gd`, `suitor.gd`, and `mirage.gd`, a false fish hung on a false lure |
 | `merman.gd` | `parts/belly_wave.gd`, a ring with two gaps, and `parts/gold_anchor.gd`, his anchor on its chain |
 | `kings.gd` | `king.gd`, one of the two men, and `parts/king_sparks.gd` |
+| `atlas.gd` | `atlas_arm.gd`, one of his two arms, and in `atlas/`: `columns.gd` (plates and columns), `dome.gd` (falling glass, water, and the parts that come down for good), `boulder.gd`, `look.gd` |
 | `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
   `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
-  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`, `divided` in `Run.stacks`. So ask `run.stacks(id)` for what a charm does and `run.charms` for how
+  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`, `divided` in `Run.stacks`, `burdened` in `Anchor._fly`. So ask `run.stacks(id)` for what a charm does and `run.charms` for how
   many there are. `random` does nothing by itself: `RandomMan._lay` puts one of the others
   (`TRICKS`, those that need nothing from their own boss) in its place at the start and with every phase, and the HUD announces each.
 - **Two men, one boss.** `Kings` is `world.boss`: it keeps the health, phases and death, but is always `gone`, so nothing can touch it, and it stands wherever the king worth hitting is.
@@ -223,6 +224,10 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 - **Short swings.** `Anchor.swing` is the weight behind the blow being struck. It grows with the length of chain up to `RUN_UP`, and a haul that
   starts before the anchor has landed keeps only `YANKED` of it. `Anchor.full` says whether the last haul had all of it, and only then does the
   catch open the Heave window.
+- **Ground that goes.** `AtlasDome.groan(part, seconds)` marks a part of the floor and then closes it: its tiles become walls with a body of their own, and the diver, the anchor and whatever
+  lies there are put back on the floor. Ask `Atlas.ground()` for what is left, as `Room.rect` stays what it was. Atlas himself closes the tiles he kneels on as if they were a prop, so the
+  anchor flies over them, and opens them again when he sits down.
+- **Nobody hurt.** `Boss.blows_up` off means no bang at the end, for a boss who only stops.
 - **Streak.** `Player.strike` adds to `Run.streak` on the first hit of a Heave. `Player.on_catch` clears it if the last Heave hit nobody.
 - `Boss.blows_up` off means no bang at the end, for a boss who only leaves.
 - `Player.burden` counts what clings to the diver; whoever clings adds to it every tick.
@@ -420,7 +425,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???, the Twin Kings. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???, the Twin Kings, Atlas. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -466,7 +471,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random, divided |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random, divided, burdened |
 | `king_elder`, `king_younger` | 72x72 | 0-3 swim, wind-up, strike, in the air, leaning on the spear or holding the bowl low, lifting his brother, down, bound, kneeling. Bareheaded, facing right. Tail on the floor at (34, 62); the crown's place in each frame is in `King.HEADS` |
 | `king_spear` | 80x16 | 1, points right, held at x 28 |
 | `king_crowns` | 24x24 | the elder's, the younger's, the one they share. Lower rim at y 19 |
@@ -484,13 +489,24 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `spear_rise` | 18x36 | half way, all the way. The floor tile it comes out of ends 5 px above the bottom edge |
 | `hoplite` | 30x34 | 6, the usual actor order. No arms: `hoplite_shield` (14x26) and `hoplite_spear` (40x9) turn by themselves, both drawn pointing right |
 | `ray` | 48x40 | 6, the usual actor order. Seen from above, nose to the right, turned in game |
+| `atlas_head` | 80x104 | weary, straining, on the floor, looking up, at rest. Brow at (40, 36) |
+| `atlas_body` | 208x120 | under the load, bent forward. Neck at (104, 44) |
+| `atlas_hand` | 72x68 | holding the rim, open, fist, on its edge, ready to flick. Hand on the right of the screen, wrist at the top, except the first |
+| `atlas_limb` | 32x32 | 6 balls an arm is strung from, shoulder to wrist, and a gold one |
+| `atlas_sit` | 112x116 | 1, sitting at the end |
+| `atlas_dome` | 512x56 | the rim of the dome: whole, without its ends, with holes. One above the other |
+| `atlas_pillar` | 32x84 | whole, cracked, carrying. Stands on the bottom edge |
+| `atlas_socket` | 36x28 | 1, the lid a column comes out of |
+| `atlas_heap_side`, `atlas_heap_low` | 52x232, 356x40 | the fallen parts of the dome, left side and bottom |
+| `atlas_glass` | 32x36 | a pane falling, 3 turns, and broken |
+| `atlas_boulder` | 36x36 | 8, a full turn |
 | `far_city` | 300x170 | the hill behind, the city in front. For the drop to Atlantis and its depth card |
 
 Tile rows: 0 floor (0-3 plain, 4-7 detailed and rare). 1 wall (0-3 top, 4-7 face). 2 floor decals on transparent.
 A wall cell with floor directly south of it shows a face; any other wall cell shows a top.
 For a pit corner, draw the top edge tile, then copy the outer 4 columns of the left or right edge tile over it.
 
-Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`.
+Generate the art in this order: `make_actors.py`, `make_font.py`, `make_world.py`, `make_extra.py`, `make_sleeper.py`, `make_bosses.py`, `make_midnight.py`, `make_base.py`, `make_shipworm.py`, `make_atlantis.py`, `make_merman.py`, `make_kings.py`, `make_atlas.py`.
 From `make_extra.py` on they add frames to sheets the others write, so keep them at the end and in this order.
 
 Font: `assets/fonts/dw.fnt`, line height 10, printable ASCII. Use sizes 10, 20 and 30.

@@ -183,6 +183,7 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
 | **???** (new, a merman) | Atlantis, room 3 | **His breath.** The round man in the T-shirt turns into a golden giant, and every attack of the giant costs him breath. When it runs out he pops back into his old shape and gasps. Dodging well is what brings that on, not hitting him | **???.** With every phase he lays another of the weaknesses on the diver, one of the seven that need nothing from the boss they come from. The HUD shows which |
 | **The Twin Kings** (new, two mermen) | Atlantis, room 6 | **The chain.** Two fighters with one health bar. Run the tight chain round both and they are bound back to back: one blow hits both, and both lose poise | **Divided.** Charms with more than one copy count one less |
+| **Atlas** (new, the first king) | Atlantis, room 8 | **The load.** He holds up the dome. Three weight plates raise three columns under it, and the anchor has to lie on each. With all three standing at once he lets go and his head comes down on the floor | **Burdened.** The anchor flies 25% slower |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
 The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern, the man in Atlantis and the Twin Kings pay an epic or rare charm and two breaths
@@ -288,7 +289,7 @@ A giant isopod as big as a cart, with funeral bits caught on his plates. Phases 
 Just a random man: heavy, round and always smiling, in an ordinary T-shirt, with a fish tail, in the middle of the proudest city there is. The joke is the place and the
 moment, never his looks, and it stops being funny at 60%. About 60 to 180 s. Phases at 60% and 25%.
 
-- **Belly.** A cream arc on the floor shows his front, and he keeps turning it to the diver. An anchor thrown at it sinks in for a third of a second and is flung back along
+- **Belly.** A red arc on the floor shows his front, and he keeps turning it to the diver. An anchor thrown at it sinks in for a third of a second and is flung back along
   its own line, which lights up meanwhile. It can't be zipped to or held on to until then, and pulling it in early doesn't make it any softer. Other blows from the
   front do nothing. Hauls through his back do their full damage.
 - **Belly flop.** He jumps, his shadow follows the diver, then the circle and two lanes light up 0.8 s before he lands. A ring runs out over the floor with a gap in each lane. One of
@@ -326,12 +327,30 @@ younger is slim, long-haired and turquoise, with a bowl of lightning. They get u
 - **One crown**, last phase: whoever wears it is golden and nothing hurts him. After 6.5 s he throws it to his brother. It does nothing for a king who is lifting, bound or down.
 - They die together: they find each other, kneel back to back and put the crown on the floor.
 
+### Atlas
+
+The first king of Atlantis, a giant on one knee at the north end, with the glass dome over the city across his neck. White beard, bronze skin, tired and proud. He has no way
+to win and no way to stop. 7000 health, phases at 65% and 30%. The arena is one screen, 28 by 14 tiles.
+
+- **The columns.** The anchor has to lie on a plate for 1.4 s. Then its column stands for 13 s, later 12, after the anchor is gone. Each takes a quarter off the falling glass and stops
+  his hand and his boulders. With all three up he slumps forward: his head is on the floor after a second and stays there for 4.8, 4.4 or 4 s, and takes 5.6 times the damage. Standing he takes
+  half, and his arms less. When he gets up a marked circle clears the ground round him, and the plates rest for 7 s.
+- **The price.** No weapon in hand, and he feels it: his next blow comes at once, and two to four panes come loose above the diver. Every set ends with a breather of 2.8, 2.5 or 2.2 s, both hands
+  on the dome, when nothing falls and nothing strikes. That is the time for a plate.
+- **One arm at a time**, because the other holds. A slam that follows the diver, twice in a row from phase 2. A sweep along a marked bow round his shoulder: step in or out. A boulder, flicked along
+  a marked way, which bounces once from phase 2. The fist lies there for a moment after a blow.
+- **The dome sags** whenever an arm is away: panes fall in marked spots and break into splinters, and after some of them the sea pours in for 3 s. The water pushes outwards and hurts in the middle, one
+  shaft at a time, later two. Glass never falls on a plate, next to another pane or a shaft, or where a blow is about to land. Now and then he shrugs and a whole row comes down.
+- **It falls**, a part with every phase, after 2.2 s of red floor: first three tiles on each side, then two along the bottom. 22 by 12 tiles are left, with all three plates and room round them.
+- **Both hands**, last phase: the dome lies on one shoulder, both arms strike, sometimes together. The columns crack after one use and need 7 s.
+- **The end.** Nobody dies. He looks up, the columns rise, he sets the dome on them, walks aside and sits down. Then a voice from further down: "Who let them in?"
+
 ### Harder, not longer
 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Atlas 7000, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -409,6 +428,7 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Lantern | 185 s | 6 | | loses every time |
 | The Undertaker | 222 s | 9 | | loses every time |
 | ??? | 153 s | 7 | | loses every time |
+| Atlas | 139 s | 6 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
 | The Twin Kings | 178 s | 8 | | loses every time |
 

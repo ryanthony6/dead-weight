@@ -17,6 +17,7 @@ const LOOKS := [
 	[Color("3a2528"), Color("bb8443"), Color("fbe7ac")],
 	[Color("1b8285"), Color("f6edd2"), Color("f8c450")],
 	[Color("0f5264"), Color("82e8d4"), Color("f0b43c")],
+	[Color("17707e"), Color("d29a3a"), Color("fdeabd")],
 ]
 
 var _index := 0

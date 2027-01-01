@@ -112,6 +112,7 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 | The Lantern | sixth room of the Midnight | **Drawn:** you drift toward its lights |
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | ??? | third room of Atlantis | **???:** nobody knows. It is another one in every phase, and the name under your air says which |
+| Atlas | end of Atlantis | **Burdened:** the anchor flies slower |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
 | The Twin Kings | sixth room of Atlantis | **Divided:** charms you have more than once count one less |
 
@@ -156,6 +157,11 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
   are tied back to back for a moment, one throw hits both, and both are a good deal closer to the floor.
   A tight chain also trips the elder when he charges. When he plants his spear, lightning runs out from it, so stand between the red lines. Leave the ring of sparks through its gap.
   In the last phase they share one crown. Whoever wears it glows and can't be hurt, not even by the whale, so go for the other. The crown is no help to him while he lifts his brother or is tied up.
+- **Atlas.** He can't put the dome down, so take it off him. Leave the anchor on a stone plate until the column beside it has come all the way up, then fetch it and do the next. The ring round
+  a column's foot shows how long it holds, and the three discs in front of him how much of the load is gone. With all three up at once his head comes down on the floor, and that is when to hit him.
+  You have nothing in your hand meanwhile, and a column going up shakes glass loose above you unless he is just catching his breath. When both his hands are on the dome and it goes quiet, run for a plate.
+  A raised column also stops his arm and his boulders. Get off the red ground before a part of the dome falls on it: that ground is gone for good. Get away from him when he rises. In his last
+  phase he uses both hands, and a column cracks after one use and needs a while. Hitting him while he stands works too, but it takes twice as long.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
 fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis.

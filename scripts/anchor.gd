@@ -280,7 +280,8 @@ func _angle_frame(angle: float) -> int:
 
 func _fly(dt: float) -> void:
 	var ease_out := clampf(_left / (_reach * 0.3), 0.35, 1.0)
-	var go: float = minf(SPEED * _spec.speed * _grease() * (1.25 if heave else 1.0) * ease_out * dt, _left)
+	var load_on := 0.75 if Game.run.weakness == &"burdened" else 1.0
+	var go: float = minf(SPEED * _spec.speed * _grease() * (1.25 if heave else 1.0) * load_on * ease_out * dt, _left)
 	_left -= go
 	var start := global_position
 	while go > 0.0 and state == FLYING:

@@ -83,6 +83,7 @@ python make_midnight.py
 python make_base.py
 python make_shipworm.py
 python make_kings.py
+python make_atlas.py
 python make_audio.py
 ```
 
