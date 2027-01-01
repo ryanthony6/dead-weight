@@ -55,7 +55,8 @@ func peril(_at: Vector2) -> float:
 	return 0.0
 
 
-## For the dev bot: {at: where to throw, stand: where to be, pull: how badly, wait: don't throw now, haul: do haul now}.
+## For the dev bot: {at: where to throw, stand: where to be, pull: how badly, wait: don't throw now, haul: do haul now,
+## whale: call her here even though the boss itself is out of reach}.
 func advice(_p: Player) -> Dictionary:
 	return {}
 

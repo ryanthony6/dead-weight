@@ -8,6 +8,7 @@ const FAR := 235.0
 const START := 40.0
 const THICK := 6.0
 const HALF := 0.46  ## half of a gap, in radians
+const SAFE := Color("12805c")  ## dark enough to stand out on white stone
 
 var source := ""
 var at := Vector2.ZERO
@@ -99,10 +100,11 @@ func _draw() -> void:
 			inner.append(at + way * START)
 			outer.append(at + way * FAR * 0.8)
 		outer.reverse()
-		draw_colored_polygon(inner + outer, Color(Art.MINT, 0.17 * shown * faint))
+		draw_colored_polygon(inner + outer, Color(SAFE, 0.4 * shown * faint))
 		for side: float in [-HALF, HALF]:
 			var way := Vector2.from_angle(g + side)
-			draw_line(at + way * START, at + way * FAR * 0.8, Color(Art.MINT, 0.5 * shown * faint), 1.0)
+			draw_line(at + way * START, at + way * FAR * 0.8, Color(SAFE, 0.9 * shown * faint), 4.0)
+			draw_line(at + way * START, at + way * FAR * 0.8, Color(Art.MINT, shown * faint), 2.0)
 		if r >= 0.0:  # the half of the ring that follows this gap
 			for w: Array in [[13.0, Color(Art.CORAL, 0.4 * faint)], [3.0, Color(Art.CREAM, 0.95 * faint)]]:
 				draw_arc(at, r, g + HALF, g + PI - HALF, 40, w[1], w[0])

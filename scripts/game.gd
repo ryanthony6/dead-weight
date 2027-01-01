@@ -23,6 +23,7 @@ const BOSSES := {
 	&"isopod": {card = 8, name = "The Undertaker", line = "Everything sinks to him in the end", weakness = &"rusted"},
 	&"shipworm": {card = 9, name = "The Shipworm", line = "It is eating the ship", weakness = &"frayed"},
 	&"merman": {card = 10, name = "???", line = "Just a random man", weakness = &"random"},
+	&"kings": {card = 11, name = "The Twin Kings", line = "One crown was never enough", weakness = &"divided"},
 }
 
 ## Laid on the diver for as long as the boss lives. The order is the frame order of weaknesses.png.
@@ -38,9 +39,10 @@ const WEAKNESSES := {
 	&"rusted": {name = "Rusted", text = "The anchor comes home slower."},
 	&"frayed": {name = "Frayed", text = "Your throws reach 20% less."},
 	&"random": {name = "???", text = "Nobody knows. It keeps changing."},  # RandomMan lays one of the others
+	&"divided": {name = "Divided", text = "Charms with more than one copy count one less."},
 }
 const ROOMS := [8, 8, 8, 8, 2, 1, 8]  ## per depth
-const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {2: &"merman"}]  ## per depth
+const BOSS_ROOMS := [{5: &"shipworm", 7: &"bosun"}, {5: &"starfish", 7: &"clam"}, {5: &"countess", 7: &"undertow"}, {2: &"barreleye", 5: &"lantern", 7: &"isopod"}, {1: &"sleeper"}, {}, {2: &"merman", 5: &"kings"}]  ## per depth
 
 ## Permanent upgrades bought with brass. `costs` has one entry per level.
 const LOCKER := {
@@ -111,7 +113,8 @@ class Run:
 		return BOSS_ROOMS[depth].get(room, &"")
 
 	func stacks(id: StringName) -> int:
-		return charms.get(id, 0)
+		var n: int = charms.get(id, 0)
+		return n - 1 if n > 1 and weakness == &"divided" else n
 
 	## How far down this is, counted in rooms.
 	func level() -> int:
@@ -203,7 +206,7 @@ func discover(id: StringName) -> void:
 
 func add_charm(id: StringName) -> void:
 	discover(id)
-	run.charms[id] = run.stacks(id) + 1
+	run.charms[id] = run.charms.get(id, 0) + 1
 	if id == &"lung":
 		run.max_hp += 1
 		run.hp = mini(run.hp + 1, run.max_hp)

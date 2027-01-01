@@ -4,7 +4,7 @@ extends Node
 signal room_entered
 signal run_over(won: bool)
 
-const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod", &"merman": &"merman"}  ## the others share one
+const BOSS_MUSIC := {&"sleeper": &"sleeper", &"countess": &"countess", &"lantern": &"lantern", &"starfish": &"starfish", &"barreleye": &"barreleye", &"isopod": &"isopod", &"merman": &"merman", &"kings": &"kings"}  ## the others share one
 
 var world := World.new()
 var ui := UI.new()

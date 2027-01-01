@@ -8,7 +8,7 @@ signal home
 const PICTURE := Vector2(112, 96)
 const COUNT_TIME := 0.7  ## numbers roll up over this long
 ## A word in the killer's name -> its portrait.
-const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3, "countess": 4, "lantern": 5, "stargazer": 7, "undertaker": 8, "shipworm": 9, "morning": 6, "???": 10}
+const FACES := {"bosun": 0, "pearl": 1, "undertow": 2, "sleeper": 3, "countess": 4, "lantern": 5, "stargazer": 7, "undertaker": 8, "shipworm": 9, "morning": 6, "???": 10, "king": 11}
 const SUNK := &"sunk"  # died before the end
 const OUT := &"out"  # beat the Undertow and surfaced
 const KEPT := &"lost"  # beat the Undertow, went on, and didn't come back

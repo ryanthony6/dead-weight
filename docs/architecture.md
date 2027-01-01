@@ -205,12 +205,18 @@ Each boss is one file in `scripts/enemies/` on top of `boss.gd`. Names, card, li
 | `isopod.gd` | `parts/graves.gd`, `parts/headstone.gd`, `pillbug.gd`, `undertaker_shell.gd`, `parts/roll_path.gd`, `flung_plates.gd`, `whale_bones.gd` |
 | `lantern.gd` | `parts/warm_light.gd`, `lure.gd`, `suitor.gd`, and `mirage.gd`, a false fish hung on a false lure |
 | `merman.gd` | `parts/belly_wave.gd`, a ring with two gaps, and `parts/gold_anchor.gd`, his anchor on its chain |
+| `kings.gd` | `king.gd`, one of the two men, and `parts/king_sparks.gd` |
 | `sleeper.gd` | `sleeper/nightmare.gd`, one ghost attack per phase from `Run.beaten` |
 
 - **Weaknesses.** `World.start_room` sets `Run.weakness`, `Boss.die` and the next room clear it. `leaden`, `brittle` and `waterlogged` are read in
   `player.gd`, `dread` in `World.charge`, `bleeding` in `Player.take_hit` (it calls `Boss.feed`) and `Pickup`, `drawn` in `lantern.gd`, `dazzled` in `player.gd`, `watched` in
-  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`. `random` does nothing by itself: `RandomMan._lay` puts one of the others
+  `Bullets.tick`, `rusted` in `Anchor._return`, `frayed` in `Anchor.throw`, `divided` in `Run.stacks`. So ask `run.stacks(id)` for what a charm does and `run.charms` for how
+  many there are. `random` does nothing by itself: `RandomMan._lay` puts one of the others
   (`TRICKS`, those that need nothing from their own boss) in its place at the start and with every phase, and the HUD announces each.
+- **Two men, one boss.** `Kings` is `world.boss`: it keeps the health, phases and death, but is always `gone`, so nothing can touch it, and it stands wherever the king worth hitting is.
+  Each `King` is a `Boss` too, for the hugging and the short stuns, and stands in `world.enemies` like anyone else. His `hurt` borrows the health, and `check_phase` and `die` hand it back.
+  So charms that pick an enemy find the men: Storm Glass takes the elder unless he wears the crown, burns and chills are on one man only, and a whale, a slam or a throw that reaches both
+  counts twice. `Kings.poise_marks()` feeds the crowns beside the bar.
 - **Holes.** `WormHoles` only digs where all twelve tiles round the hole are floor, away from the doors and the start, so the room can't be cut in two. Six are open at most.
 - **Hugging.** `Boss._mind_hugs` throws off whoever stays closer than `hug_reach` for `hug_patience` seconds, after a warning. `can_shrug()` says
   when it is allowed to.
@@ -287,7 +293,7 @@ play to the end (`UiShow.can_skip`).
   still a win. `(true, best, &"won")`: beat the Sleeper, shown over `ending_deep.png`.
 - Depth 4 has two rooms. They may be numbered 0 and 1, or 4 and 5; `UiKit.room_in` handles both.
 - The boss bar sits at the bottom centre. Kinds listed in `UiHud.PHASES` get notches and one seal per phase
-  (`sleeper` and `lantern`: 65% and 30%, `countess`: 60% and 25%).
+  (`sleeper` and `lantern`: 65% and 30%, `countess`: 60% and 25%, `kings`: 62% and 28%).
 - The dials left of the whale show the waits for the roll, the zip and the whale; the one the dodge button would use has a gold frame.
   The same wait runs round the reticle. `UiReticle.dodge_move(player)` says which move that is. A dial coming back plays `skill_ready`.
 - When `Game.run.weakness` is set, it hangs over the diver for a second once the boss card is gone, plays `weakness`, then sits under the air
@@ -414,7 +420,7 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `fish` | 10x8 | 3 kinds with 2 swim frames each, facing right |
 | `foreground_wreck`, `foreground_reef`, `foreground_trench`, `foreground_midnight`, `foreground_city`, `foreground_atlantis` | 96x96 | grows up from the bottom, hangs from the top, reaches in from the left |
 | `cracks` | 40x28 | 3 |
-| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???. Opaque, with their own background |
+| `portraits` | 112x96 | Bosun, Mother-of-Pearl, the Undertow, the Sleeper, the Countess, the Lantern, the Morning Star, the Stargazer, the Undertaker, the Shipworm, the man called ???, the Twin Kings. Opaque, with their own background |
 | `barnacles` | 14x8 | 1 |
 | `drop_bg` | 480x270 | 1, tiles vertically. Open water is roughly x 115 to 365 |
 | `drop_junk` | 48x24 | beam, mast, rock shelf, net |
@@ -460,7 +466,11 @@ Actors are listed in `tools/make_actors.py`. World sheets, in `assets/sprites`:
 | `great_pearl` | 30x30 | 0-5 rolling right, 6-7 cracked |
 | `hull_gun` | 28x24 | run out, fuse lit, firing. Points right, port on the left edge |
 | `whirlpool` | 56x40 | 0-3 turning, corked |
-| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random |
+| `weaknesses` | 12x12 | leaden, bleeding, brittle, drawn, waterlogged, dread, dazzled, watched, rusted, frayed, random, divided |
+| `king_elder`, `king_younger` | 72x72 | 0-3 swim, wind-up, strike, in the air, leaning on the spear or holding the bowl low, lifting his brother, down, bound, kneeling. Bareheaded, facing right. Tail on the floor at (34, 62); the crown's place in each frame is in `King.HEADS` |
+| `king_spear` | 80x16 | 1, points right, held at x 28 |
+| `king_crowns` | 24x24 | the elder's, the younger's, the one they share. Lower rim at y 19 |
+| `king_throne` | 56x80 | gold, turquoise. Stands on the bottom edge, over a wall block of three tiles by two |
 | `skills` | 16x16 | roll, zip, whale |
 | `tiles_base` | 16x16 | as for the depths |
 | `locker` | 32x38 | shut, open |

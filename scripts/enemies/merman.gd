@@ -818,12 +818,12 @@ func _draw_ground() -> void:
 	var here := global_position
 	if _bouncy() and rising <= 0.0 and dying < 0.0:
 		var a := guard.angle()
-		ground.draw_arc(here, radius + 7.0, a - 1.35, a + 1.35, 24, Color(Art.CREAM, 0.16), 6.0)
-		ground.draw_arc(here, radius + 9.0, a - 1.35, a + 1.35, 24, Color(Art.CREAM, 0.5), 1.0)
+		ground.draw_arc(here, radius + 7.0, a - 1.35, a + 1.35, 24, Color(Art.RED.darkened(0.15), 0.3), 6.0)
+		ground.draw_arc(here, radius + 9.0, a - 1.35, a + 1.35, 24, Color(Art.RED.darkened(0.15), 0.85), 1.0)
 	if state == &"flex_wind":
 		var k := 1.0 - timer / FLEX_TELL
 		ground.draw_circle(here, FLEX_REACH, Color(Art.GOLD, 0.08 + 0.10 * k))
-		ground.draw_arc(here, FLEX_REACH, 0.0, TAU, 72, Color(Art.GOLD, 0.9), 2.0)
+		ground.draw_arc(here, FLEX_REACH, 0.0, TAU, 72, Color(Art.ORANGE, 0.95), 2.0)
 		for i in 3:  # drawn in to him, faster and faster
 			var r := FLEX_REACH * (1.0 - fposmod(k * (1.0 + k) * 1.5 + i / 3.0, 1.0))
 			ground.draw_arc(here, maxf(r, 2.0), 0.0, TAU, 56, Color(Art.CREAM, 0.6 * k), 2.0)

@@ -182,9 +182,10 @@ The weakness is named on the boss card and shown on the HUD, and it always point
 | **The Lantern** (new, anglerfish) | The Midnight, room 6 | **The lure.** It hunts in the dark and only its light shows. Some lights are false. Hit the true lure and it goes out: the fish is blind, thrashes, and lies open. Hit a false one and it bites from there | **Drawn.** You drift toward any lit lure unless the anchor holds you |
 | **The Undertaker** (new, giant isopod) | The Midnight, room 8 | **Armour.** His plates stop nearly everything. He curls up and rolls, bouncing off the walls, and nothing hurts him then, not even the whale. Leave the anchor in the floor and the chain tight across his path, and he goes over on his back | **Rusted.** The anchor comes home 30% slower |
 | **???** (new, a merman) | Atlantis, room 3 | **His breath.** The round man in the T-shirt turns into a golden giant, and every attack of the giant costs him breath. When it runs out he pops back into his old shape and gasps. Dodging well is what brings that on, not hitting him | **???.** With every phase he lays another of the weaknesses on the diver, one of the seven that need nothing from the boss they come from. The HUD shows which |
+| **The Twin Kings** (new, two mermen) | Atlantis, room 6 | **The chain.** Two fighters with one health bar. Run the tight chain round both and they are bound back to back: one blow hits both, and both lose poise | **Divided.** Charms with more than one copy count one less |
 | **The Sleeper** | The Sunless Throne | **Nightmares.** Once in every phase it dreams of a boss you've beaten this run, and that boss's ghost makes one attack | **Dread.** The whale meter fills half as fast |
 
-The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern and the man in Atlantis pay an epic or rare charm and two breaths
+The Shipworm, the Morning Star and the Countess take the place of the sixth fight in the first three depths, so a run stays 24 rooms long. They, the Stargazer, the Lantern, the man in Atlantis and the Twin Kings pay an epic or rare charm and two breaths
 of air, and a rest stop comes right after them. Every other boss leaves one breath behind.
 
 ### The Shipworm
@@ -305,12 +306,32 @@ moment, never his looks, and it stops being funny at 60%. About 60 to 180 s. Pha
 - **Last stretch.** Both at once: two punches and then the flop, or a throw, a flex and another throw without a pause.
 - **The end.** Round again, he shrugs, smiles, waves and swims off.
 
+### The Twin Kings
+
+In the old story five pairs of twin kings ruled Atlantis. These are the last pair: bronze-skinned mermen in white linen. The elder is broad, bearded and gold, with a long spear; the
+younger is slim, long-haired and turquoise, with a bowl of lightning. They get up from two thrones in a wide hall. Phases at 62% and 28%.
+
+- **The elder** comes close. Marked thrusts, two and later three in a row; a leap that ends point first in a marked ring; a charge that turns once at the far end, each stretch marked
+  before he runs it. A tight chain across the way trips him, as it does the Undertaker.
+- **The younger** keeps his distance. His lightning forks in three after 58 px and lies on the floor as thin red lines for 0.5 to 0.7 s first. His ring of 26 sparks closes round the diver in
+  2 s, slowly at first, with a gap of 60 to 77 degrees that points at open floor. Nobody starts anything else for the first second of it.
+- **Together**, from phase 2, every 9 to 12 s: the elder leaps and plants the spear, the younger strikes it, and 6 or 7 lines run out from it over the floor, 0.85 s after they are marked. The next
+  set lies between the lines of the last. Knocking either of them down puts it out.
+- **Poise.** Each has 18 of it. A solid throw or haul takes 1, a Heave or a slam 1.5, the whale 5, and it comes back after 5 s of peace. On his feet a king takes 35% of the damage: he gives with
+  the blow. At nothing he goes down for 5 s and takes 1.2 times the damage.
+- **Brothers.** The one who still stands walks over and lifts the other in 1.1 s. A solid blow drives him off, but he answers it with a thrust or a fork before he tries again. Both down at
+  once: 3.2 s, twice the damage, then a marked blow clears the floor round them.
+- **Bound.** The chain has to be tight, the anchor in the floor and the diver running. It catches on the first king it touches for 1.6 s, and if it touches the other in that time both are pulled together
+  for 1.2 s and lose 7 poise each. They don't fall for it again for 7 s. The first thing the fight explains is this.
+- **One crown**, last phase: whoever wears it is golden and nothing hurts him. After 6.5 s he throws it to his brother. It does nothing for a king who is lifting, bound or down.
+- They die together: they find each other, kneel back to back and put the crown on the floor.
+
 ### Harder, not longer
 
 Compared with 1.0.0 every boss hits more often, leaves shorter openings and has a second pattern overlapping the first in its last phase. The
 fair bot at skill 0.8 should need about 70 to 180 s and lose clearly more air than before.
 
-Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
+Health: Shipworm 3000, Bosun 3000, Morning Star 3100, Mother-of-Pearl 3200, Countess 3400, Undertow 5500, Stargazer 5000, Lantern 5500, Undertaker 4300, ??? 5000, Twin Kings 5500 between them, Sleeper 15000. In its last phase a boss takes 10% less damage (`Boss.HIDE`), except the Undertaker and the Sleeper, who have armour of their own. Every stun a boss suffers is 40% of what it
 was (`Boss.STUN`), about a second: time for a blow or two. The length is meant to be earned back: every
 boss takes extra damage while it lies open, and leaves 1 air behind with each phase that is broken, except the Countess.
 
@@ -389,6 +410,7 @@ One boss at a time, bot at 0.8 with the charms a run has by then. Hits are count
 | The Undertaker | 222 s | 9 | | loses every time |
 | ??? | 153 s | 7 | | loses every time |
 | The Sleeper | 626 s | 56 | | loses every time |
+| The Twin Kings | 178 s | 8 | | loses every time |
 
 - Clicking attack every 0.12 s (`--spam=left`) builds no streak, and at arm's length does 9 damage a second, against 38 for full throws and hauls (it was 20). With the bot's own dodging it still wins some single fights, always slower.
 - The Sleeper is optional and meant to be the wall at the end: very few should beat it. Last measured: 0 of 8 with the bot at 0.8 and 1.0. At 7000 health it was 4 of 38.

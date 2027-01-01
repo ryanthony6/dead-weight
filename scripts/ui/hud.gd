@@ -6,7 +6,7 @@ const AIR := Vector2(12, 12)
 const COIN := Vector2(10, 10)
 const CHARM := Vector2(20, 20)
 const WHALE := Vector2(20, 14)
-const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32], &"merman": [0.6, 0.25]}  # by enemy kind; other bosses have no marks on the bar
+const PHASES := {&"sleeper": [0.65, 0.3], &"countess": [0.6, 0.25], &"lantern": [0.65, 0.3], &"starfish": [0.6, 0.28], &"barreleye": [0.62, 0.3], &"isopod": [0.64, 0.3], &"shipworm": [0.64, 0.32], &"merman": [0.6, 0.25], &"kings": [0.62, 0.28]}  # by enemy kind; other bosses have no marks on the bar
 const DIAL := Vector2(16, 16)
 const SKILLS := [&"roll", &"zip", &"whale"]  # frames of skills.png
 const WEAK_HOLD := 1.0  ## how long a new weakness hangs over the diver
@@ -339,7 +339,8 @@ func _draw_place(run: Game.Run) -> void:
 
 ## In a boss room the bar has the bottom centre, so the charms keep to the left of it.
 func _charms_per_row() -> int:
-	return maxi(int(((_boss_bar().position.x if boss else size.x - 122.0) - 7.0) / 22.0), 1)
+	var crowns := 26.0 if boss is Kings else 0.0
+	return maxi(int(((_boss_bar().position.x - crowns if boss else size.x - 122.0) - 7.0) / 22.0), 1)
 
 
 ## Lowest line tips may reach down to: above the charm rows and the boss's name.
@@ -359,7 +360,8 @@ func _draw_charms(run: Game.Run) -> void:
 		var tone := Color(1, 1, 1, 0.4) if boss and i >= per_row and pop <= 0.0 else Color.WHITE  # don't hide the floor
 		UiKit.draw_icon(self, "charms", Charms.index(id), CHARM, p, 1.0, tone)
 		if run.charms[id] > 1:
-			UiKit.text(self, p + Vector2(22, 11), str(run.charms[id]), Color(UiKit.CREAM, tone.a), 10, UiKit.RIGHT)
+			var n := run.stacks(id)  # one less while divided
+			UiKit.text(self, p + Vector2(22, 11), str(n), Color(UiKit.CREAM if n == run.charms[id] else UiKit.CORAL, tone.a), 10, UiKit.RIGHT)
 		i += 1
 
 
@@ -491,3 +493,19 @@ func _draw_boss() -> void:
 		for d in range(-3, 4):
 			var h := 3 - absi(d)
 			draw_rect(Rect2(c.x + d, c.y - h, 1, h * 2 + 1), UiKit.STEEL if broken else UiKit.LIME)
+	if boss is Kings:
+		_draw_poise(bar, (boss as Kings).poise_marks())
+
+
+## One small crown at each end of the bar, the elder's on the left: it empties with his poise, goes grey while he lies on the floor
+## and turns into the shared one while nothing can hurt him.
+func _draw_poise(bar: Rect2, marks: Array) -> void:
+	var cell := Vector2(24, 24)
+	for i in 2:
+		var at := Vector2(bar.position.x - 26.0 if i == 0 else bar.end.x + 2.0, bar.position.y - 14.0)
+		var frame: int = 2 if marks[i][1] else i
+		UiKit.draw_icon(self, "king_crowns", frame, cell, at, 1.0, Color(0.3, 0.33, 0.42))
+		var high := 0.0 if marks[i][2] else ceilf(11.0 * marks[i][0])
+		draw_texture_rect_region(UiKit.tex("king_crowns"), Rect2(at + Vector2(0, 20.0 - high), Vector2(24, high)), Rect2(cell.x * frame, 20.0 - high, 24, high))
+		if marks[i][2] and sin(_t * 12.0) > 0.0:
+			UiKit.text(self, at + Vector2(12, 0), "Down", UiKit.CORAL, 10, UiKit.CENTER)

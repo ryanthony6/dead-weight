@@ -113,6 +113,7 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
 | The Undertaker | end of the Midnight | **Rusted:** the anchor comes home slower |
 | ??? | third room of Atlantis | **???:** nobody knows. It is another one in every phase, and the name under your air says which |
 | The Sleeper | the Sunless Throne | **Dread:** the whale meter fills half as fast |
+| The Twin Kings | sixth room of Atlantis | **Divided:** charms you have more than once count one less |
 
 - **The Shipworm.** It gnaws along under the planks and bursts up in the marked circle, leaving a hole. While its head is out, throw past it, let the anchor land, then haul:
   the whole worm comes out like a cork and lies there. Later it holds on, and it takes two hauls. When the tail comes up as well, hit that and the head comes to you.
@@ -149,6 +150,12 @@ leaves 1 more behind when it dies, the ones on the way 2. In its last phase ever
   When he jumps, get into one of the two lighted lanes, and hit him while he lies there. When he has his lunch, knock the sandwich out of his hand.
   Later he gets serious. Leave the anchor in the floor and hold on when the golden circle opens round him. When his own anchor is stuck, throw yours over the chain and
   haul, and he goes down with it. Every attack costs him breath. Watch his face: once it is red he will soon pop back into his old shape, and then everything counts double.
+- **The Twin Kings.** Two men, one health bar. On their feet they take only a third of the damage, so knock them down: the small crowns beside the bar empty with
+  every solid blow. When one is down his brother comes to lift him. Drive that one off, or knock him down as well: with both on the floor everything hits twice as hard.
+  The quick way is the chain. Leave the anchor in the floor, keep the chain tight and run until it has touched them both. A loop round the first one shows how long it holds. They
+  are tied back to back for a moment, one throw hits both, and both are a good deal closer to the floor.
+  A tight chain also trips the elder when he charges. When he plants his spear, lightning runs out from it, so stand between the red lines. Leave the ring of sparks through its gap.
+  In the last phase they share one crown. Whoever wears it glows and can't be hurt, not even by the whale, so go for the other. The crown is no help to him while he lifts his brother or is tied up.
 
 Beating the Undertow wins the run, and the win is saved at once. After that you can surface, or go deeper: four
 fights and three bosses in the Midnight, one last shop, and the Sleeper on the Sunless Throne. Or take the third hatch, to Atlantis.
